@@ -660,78 +660,84 @@
       render();
     }
 
-    const [profRes, spRes, wrRes, rdRes, sessRes, metaRes] = await Promise.all([
-      fetchAllRows(() => client.from("profiles").select("id, email, full_name, last_active_at").order("full_name", { ascending: true })),
-      fetchAllRows(() => client.from("speaking_attempts").select("id, user_id, topic_id, question_id, is_submitted, submitted_at, created_at").or("is_submitted.eq.true,submitted_at.not.is.null")),
-      fetchAllRows(() => client.from("writing_submissions").select("id, user_id, task_type, lesson_id, word_count, is_submitted, submitted_at, updated_at")),
-      fetchAllRows(() => client.from("reading_submissions").select("id, user_id, test_id, part_id, score, total, score_10, submitted_at")),
-      fetchAllRows(() => client.from("class_sessions").select("*").order("session_date", { ascending: false })),
-      fetchAllRows(() => client.from("class_meta").select("*"))
-    ]);
+    try {
+      const [profRes, spRes, wrRes, rdRes, sessRes, metaRes] = await Promise.all([
+        fetchAllRows(() => client.from("profiles").select("id, email, full_name, last_active_at").order("full_name", { ascending: true })),
+        fetchAllRows(() => client.from("speaking_attempts").select("id, user_id, topic_id, question_id, is_submitted, submitted_at, created_at").or("is_submitted.eq.true,submitted_at.not.is.null")),
+        fetchAllRows(() => client.from("writing_submissions").select("id, user_id, task_type, lesson_id, word_count, is_submitted, submitted_at, updated_at")),
+        fetchAllRows(() => client.from("reading_submissions").select("id, user_id, test_id, part_id, score, total, score_10, submitted_at")),
+        fetchAllRows(() => client.from("class_sessions").select("*").order("session_date", { ascending: false })),
+        fetchAllRows(() => client.from("class_meta").select("*"))
+      ]);
 
-    const profiles = (profRes.data || []).filter(p => !isHiddenAdmin(p.email, p.full_name));
-    if (profiles.length > 0 || state.cloudConnected) {
-      state.cloudStudents = profiles
-        .map(p => {
-          const parsed = parseFullNameAndClass(p.full_name);
-          return {
-            id: p.id,
-            name: parsed.fullName || p.email || "Học viên",
-            className: parsed.className || "",
-            email: p.email || "",
-            lastActiveAt: p.last_active_at || "",
-            source: "cloud"
-          };
-        })
-        .filter(s => s.className && !isExcludedClass(s.className));
+      const profiles = (profRes.data || []).filter(p => !isHiddenAdmin(p.email, p.full_name));
+      if (profiles.length > 0 || state.cloudConnected) {
+        state.cloudStudents = profiles
+          .map(p => {
+            const parsed = parseFullNameAndClass(p.full_name);
+            return {
+              id: p.id,
+              name: parsed.fullName || p.email || "Học viên",
+              className: parsed.className || "",
+              email: p.email || "",
+              lastActiveAt: p.last_active_at || "",
+              source: "cloud"
+            };
+          })
+          .filter(s => s.className && !isExcludedClass(s.className));
 
-      state.submissions = {
-        speaking: spRes.data || [],
-        writing: wrRes.data || [],
-        reading: rdRes.data || []
-      };
-    }
-
-    if (!sessRes.error && !metaRes.error && state.cloudConnected) {
-      state.cloudSessionsReady = true;
-      state.dbNotice = "";
-      // Merge local unsynced sessions if cloud is empty or combine by id
-      const byId = {};
-      const migratedRows = [];
-      (sessRes.data || []).forEach(r => {
-        const norm = normalizeLegacyDeadline(r);
-        if (norm !== r) migratedRows.push(norm);
-        byId[norm.id] = norm;
-      });
-      state.sessions = Object.values(byId);
-      saveLocalJson(LS_SESSIONS_KEY, state.sessions);
-      if (migratedRows.length > 0 && state.cloudSessionsReady) {
-        client.from("class_sessions").upsert(migratedRows, { onConflict: "id" }).catch(() => {});
+        state.submissions = {
+          speaking: spRes.data || [],
+          writing: wrRes.data || [],
+          reading: rdRes.data || []
+        };
       }
 
-      const metaMap = {};
-      (metaRes.data || []).forEach(row => {
-        metaMap[row.class_code] = {
-          display_note: row.display_note || "",
-          extra_students: Array.isArray(row.extra_students) ? row.extra_students : []
-        };
-      });
-      state.classMeta = metaMap;
-      saveLocalJson(LS_META_KEY, state.classMeta);
-    } else if (state.cloudConnected && (sessRes.error || metaRes.error)) {
-      state.cloudSessionsReady = false;
-      state.dbNotice = "Bảng class_sessions chưa tạo trên Supabase — nhật ký dạy đang lưu trên trình duyệt này.";
-    }
+      if (!sessRes.error && !metaRes.error && state.cloudConnected) {
+        state.cloudSessionsReady = true;
+        state.dbNotice = "";
+        const byId = {};
+        const migratedRows = [];
+        (sessRes.data || []).forEach(r => {
+          const norm = normalizeLegacyDeadline(r);
+          if (norm !== r) migratedRows.push(norm);
+          byId[norm.id] = norm;
+        });
+        state.sessions = Object.values(byId);
+        saveLocalJson(LS_SESSIONS_KEY, state.sessions);
+        // PostgrestFilterBuilder is a thenable, not a full Promise with .catch()
+        if (migratedRows.length > 0 && state.cloudSessionsReady) {
+          Promise.resolve(client.from("class_sessions").upsert(migratedRows, { onConflict: "id" })).catch(() => {});
+        }
 
-    const classes = getAllClasses();
-    if (!classes.includes(state.activeClass) && classes.length > 0) {
-      state.activeClass = classes[0];
-      state.expandedClasses[state.activeClass] = true;
-    }
+        const metaMap = {};
+        (metaRes.data || []).forEach(row => {
+          metaMap[row.class_code] = {
+            display_note: row.display_note || "",
+            extra_students: Array.isArray(row.extra_students) ? row.extra_students : []
+          };
+        });
+        state.classMeta = metaMap;
+        saveLocalJson(LS_META_KEY, state.classMeta);
+      } else if (state.cloudConnected && (sessRes.error || metaRes.error)) {
+        state.cloudSessionsReady = false;
+        state.dbNotice = "Bảng class_sessions chưa tạo trên Supabase — nhật ký dạy đang lưu trên trình duyệt này.";
+      }
 
-    state.lastSyncedAt = new Date();
-    state.loading = false;
-    render();
+      const classes = getAllClasses();
+      if (!classes.includes(state.activeClass) && classes.length > 0) {
+        state.activeClass = classes[0];
+        state.expandedClasses[state.activeClass] = true;
+      }
+
+      state.lastSyncedAt = new Date();
+    } catch (err) {
+      console.error("loadCloudData error:", err);
+      state.dbNotice = "Lỗi đồng bộ dữ liệu: " + (err && err.message ? err.message : String(err));
+    } finally {
+      state.loading = false;
+      render();
+    }
   }
 
   function startRealtimeSubscriptions() {
