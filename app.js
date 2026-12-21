@@ -1362,6 +1362,19 @@
             ${absenceList.map(a => `<span class="absent-tag" style="margin-right:6px;">${escapeHtml(a.name)}: vắng ${a.count} buổi</span>`).join("")}
           </div>
         ` : `<p class="card-hint">Chưa có ghi nhận vắng mặt nào ở lớp ${escapeHtml(state.activeClass)}.</p>`}
+
+        ${students.length > 0 ? `
+          <div class="roster-chips">
+            ${students.map((st, idx) => `
+              <span class="roster-chip">
+                <span>${idx + 1}. ${escapeHtml(st.name)}</span>
+                ${st.source === "cloud" && state.cloudConnected
+                  ? `<button type="button" class="roster-chip-edit" data-rename-student="${escapeHtml(st.id)}" data-current-name="${escapeHtml(st.name)}">Sửa</button>`
+                  : ""}
+              </span>
+            `).join("")}
+          </div>
+        ` : ""}
       </div>
 
       ${sessions.length === 0
@@ -1804,6 +1817,31 @@ grant select, insert, update, delete on table public.class_meta to authenticated
           render();
           window.scrollTo(0, 0);
           showToast("Đã lưu buổi dạy thành công!");
+        }
+        return;
+      }
+
+      // Rename cloud student across all 4 VSTEP projects (updates shared public.profiles)
+      const renameBtn = target.closest("[data-rename-student]");
+      if (renameBtn) {
+        const stId = renameBtn.getAttribute("data-rename-student");
+        const curName = renameBtn.getAttribute("data-current-name") || "";
+        const nextName = window.prompt("Nhập họ tên mới (sẽ đồng bộ cho cả 4 web VSTEP):", curName);
+        if (nextName && nextName.trim() && nextName.trim() !== curName) {
+          const clean = nextName.trim();
+          const stored = `[${state.activeClass}] ${clean}`;
+          const client = getClient();
+          if (client) {
+            const { error } = await client.from("profiles").update({ full_name: stored }).eq("id", stId);
+            if (error) {
+              showToast("Lỗi đổi tên: " + error.message);
+            } else {
+              const found = state.cloudStudents.find(s => s.id === stId);
+              if (found) found.name = clean;
+              render();
+              showToast(`Đã đổi tên thành "${clean}" cho tất cả dự án VSTEP.`);
+            }
+          }
         }
         return;
       }
