@@ -1223,13 +1223,16 @@
           ? `<p class="card-hint">Chưa có học viên trong lớp ${escapeHtml(state.activeClass)}. Thêm học viên ở mục "Lịch sử" hoặc bấm "Đồng bộ bài nộp VSTEP" ở góc dưới sidebar.</p>`
           : `
             <div class="attendance-grid">
-              ${students.map(st => {
+              ${students.map((st, idx) => {
                 const isAbsent = Boolean(f.absentMap[st.id]);
                 const reason = isAbsent ? (f.absentMap[st.id].reason || "") : "";
                 return `
                   <div class="attendance-card ${isAbsent ? "absent" : ""}">
                     <div class="attendance-top" data-toggle-absent="${escapeHtml(st.id)}" data-absent-name="${escapeHtml(st.name)}">
-                      <span class="attendance-name">${escapeHtml(st.name)}</span>
+                      <span class="attendance-left">
+                        <span class="attendance-idx">${idx + 1}.</span>
+                        <span class="attendance-name" title="${escapeHtml(st.name)}">${escapeHtml(st.name)}</span>
+                      </span>
                       <span class="attendance-pill">${isAbsent ? "Vắng" : "Có mặt"}</span>
                     </div>
                     ${isAbsent ? `
