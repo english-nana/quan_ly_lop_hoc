@@ -4,7 +4,11 @@
   const ADMIN_EMAIL = "mtung0208@gmail.com";
   const LS_SESSIONS_KEY = "vstep_cm_sessions_v1";
   const LS_META_KEY = "vstep_cm_meta_v1";
-  const ZALO_BRIDGE_URL = "http://127.0.0.1:4891";
+  const loc = window.location || {};
+  const ZALO_BRIDGE_ENDPOINTS =
+    loc.port === "4891" && (loc.hostname === "localhost" || loc.hostname === "127.0.0.1")
+      ? ["/send"]
+      : ["http://localhost:4891/send", "http://127.0.0.1:4891/send"];
 
   const TAB_TITLES = {
     log: "Nội dung buổi học",
@@ -1359,29 +1363,45 @@
     state.sendingZalo = true;
     render();
 
-    try {
-      const resp = await fetch(`${ZALO_BRIDGE_URL}/send`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ groupName, message, autoSend: true })
-      });
-      const data = await resp.json().catch(() => ({}));
-      if (!resp.ok || !data.ok) {
-        if (navigator.clipboard) {
-          try { await navigator.clipboard.writeText(message); } catch (_e) {}
+    const bodyText = JSON.stringify({ groupName, message, autoSend: true });
+    let lastNetworkError = true;
+    let serverError = "";
+
+    for (const endpoint of ZALO_BRIDGE_ENDPOINTS) {
+      try {
+        const resp = await fetch(endpoint, {
+          method: "POST",
+          // text/plain avoids unnecessary CORS preflight while server still parses JSON
+          headers: { "Content-Type": "text/plain;charset=UTF-8" },
+          body: bodyText
+        });
+        lastNetworkError = false;
+        const data = await resp.json().catch(() => ({}));
+        if (resp.ok && data.ok) {
+          state.sendingZalo = false;
+          render();
+          showToast(`Đã tự động gửi thông báo lên nhóm Zalo "${groupName}"!`);
+          return;
         }
-        showToast(data.error || "Không gửi được Zalo (đã copy sẵn thông báo).");
-      } else {
-        showToast(`Đã tự động gửi thông báo lên nhóm Zalo "${groupName}"!`);
+        serverError = data.error || `Lỗi cầu nối (${resp.status})`;
+        break;
+      } catch (_err) {
+        lastNetworkError = true;
       }
-    } catch (_err) {
-      if (navigator.clipboard) {
-        try { await navigator.clipboard.writeText(message); } catch (_e) {}
-      }
+    }
+
+    if (navigator.clipboard) {
+      try { await navigator.clipboard.writeText(message); } catch (_e) {}
+    }
+
+    state.sendingZalo = false;
+    render();
+    if (!lastNetworkError && serverError) {
+      showToast(serverError + " (đã copy sẵn thông báo).");
+    } else if (window.location.protocol === "https:") {
+      showToast("Trình duyệt đang chặn HTTPS gọi máy Mac — hãy mở http://localhost:4891 (đã copy sẵn thông báo).");
+    } else {
       showToast("Chưa bật cầu nối Zalo Mac (Chay-Zalo-Bridge.command) — đã copy sẵn thông báo.");
-    } finally {
-      state.sendingZalo = false;
-      render();
     }
   }
 

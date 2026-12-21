@@ -1,12 +1,21 @@
 #!/usr/bin/env node
-// Cầu nối nội bộ macOS: nhận thông báo từ web Quản lý lớp và tự động gửi vào nhóm trên Zalo Desktop
+// Cầu nối nội bộ macOS: vừa chạy web Quản lý lớp tại http://localhost:4891 vừa tự động gửi thông báo vào Zalo Desktop
 const http = require("http");
+const fs = require("fs");
+const path = require("path");
 const { execFileSync } = require("child_process");
 
-const HOST = "127.0.0.1";
 const PORT = Number(process.env.ZALO_BRIDGE_PORT || 4891);
-
+const BASE_DIR = __dirname;
 const ALLOWED_ORIGIN_RE = /^(https:\/\/english-nana\.github\.io|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)$/;
+
+const MIME = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "application/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".sql": "text/plain; charset=utf-8"
+};
 
 function setCorsHeaders(req, res) {
   const origin = String(req.headers.origin || "");
@@ -46,13 +55,13 @@ function sendToZaloDesktop(groupName, message, autoSend) {
   if (!cleanGroup) throw new Error("Thiếu tên nhóm Zalo.");
   if (!cleanMsg) throw new Error("Thiếu nội dung thông báo.");
 
-  // Bước 1: Mở Zalo, bấm Cmd+F, dán tên nhóm và nhấn Enter mở nhóm đầu tiên khớp tên
+  // Bước 1: Mở Zalo, nhấn Cmd+F, dán tên nhóm và nhấn Enter mở nhóm khớp đầu tiên
   copyUtf8ToClipboard(cleanGroup);
   runAppleScript([
     'tell application "Zalo" to activate',
     'delay 0.5',
     'tell application "System Events"',
-    '  key code 53', // Esc để đóng khung tìm kiếm / popup cũ nếu có
+    '  key code 53',
     '  delay 0.15',
     '  keystroke "f" using command down',
     '  delay 0.3',
@@ -60,7 +69,7 @@ function sendToZaloDesktop(groupName, message, autoSend) {
     '  delay 0.1',
     '  keystroke "v" using command down',
     '  delay 0.9',
-    '  key code 36', // Enter mở cuộc trò chuyện khớp đầu tiên
+    '  key code 36',
     'end tell'
   ]);
 
@@ -81,8 +90,9 @@ function sendToZaloDesktop(groupName, message, autoSend) {
 
 let busy = false;
 
-const server = http.createServer((req, res) => {
+function handleRequest(req, res) {
   setCorsHeaders(req, res);
+  const urlPath = (req.url || "/").split("?")[0];
 
   if (req.method === "OPTIONS") {
     res.writeHead(204);
@@ -90,12 +100,13 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  if (req.method === "GET" && req.url === "/health") {
+  if (req.method === "GET" && urlPath === "/health") {
     sendJson(res, 200, { ok: true, app: "vstep-zalo-bridge", port: PORT });
     return;
   }
 
-  if (req.method === "POST" && req.url === "/send") {
+  if (req.method === "POST" && urlPath === "/send") {
+    console.log(`[Zalo Bridge] POST /send from origin="${req.headers.origin || "same-origin"}"`);
     if (busy) {
       sendJson(res, 429, { ok: false, error: "Đang gửi tin nhắn trước đó, vui lòng chờ 2 giây." });
       return;
@@ -111,9 +122,11 @@ const server = http.createServer((req, res) => {
       try {
         const payload = JSON.parse(body || "{}");
         sendToZaloDesktop(payload.groupName, payload.message, payload.autoSend !== false);
+        console.log(`[Zalo Bridge] Đã gửi thành công tới nhóm "${payload.groupName}"`);
         sendJson(res, 200, { ok: true, groupName: payload.groupName });
       } catch (err) {
         const msg = String((err && (err.stderr || err.message)) || err || "Lỗi không xác định");
+        console.error("[Zalo Bridge] Lỗi:", msg);
         const hint = /not allowed assistive access|1002|assistive/i.test(msg)
           ? "Chưa cấp quyền Trợ năng (Accessibility): vào System Settings -> Privacy & Security -> Accessibility và bật cho Terminal / ứng dụng đang chạy cầu nối."
           : msg;
@@ -125,9 +138,35 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  // Phục vụ trực tiếp web app tại http://localhost:4891 để tránh lỗi chặn Mixed Content trên Safari/HTTPS
+  if (req.method === "GET") {
+    const rel = urlPath === "/" ? "index.html" : urlPath.replace(/^\/+/, "");
+    const safePath = path.resolve(BASE_DIR, rel);
+    if (!safePath.startsWith(BASE_DIR + path.sep) && safePath !== BASE_DIR) {
+      res.writeHead(403);
+      res.end("Forbidden");
+      return;
+    }
+    if (fs.existsSync(safePath) && fs.statSync(safePath).isFile()) {
+      const ext = path.extname(safePath).toLowerCase();
+      res.writeHead(200, {
+        "Content-Type": MIME[ext] || "application/octet-stream",
+        "Cache-Control": "no-cache"
+      });
+      fs.createReadStream(safePath).pipe(res);
+      return;
+    }
+  }
+
   sendJson(res, 404, { ok: false, error: "Not found" });
+}
+
+const serverV4 = http.createServer(handleRequest);
+serverV4.listen(PORT, "127.0.0.1", () => {
+  console.log(`[Zalo Bridge] Đang chạy tại http://localhost:${PORT} (và http://127.0.0.1:${PORT})`);
 });
 
-server.listen(PORT, HOST, () => {
-  console.log(`[Zalo Bridge] Đang chạy tại http://${HOST}:${PORT} (dùng cho VSTEP Class Manager)`);
-});
+// Lắng nghe thêm IPv6 ::1 vì macOS thường phân giải "localhost" sang ::1 trước
+const serverV6 = http.createServer(handleRequest);
+serverV6.on("error", () => {});
+serverV6.listen({ port: PORT, host: "::1", ipv6Only: true });
