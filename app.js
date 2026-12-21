@@ -381,6 +381,16 @@
     return lines.join("\n");
   }
 
+  function toZaloDesktopUrl(rawLink) {
+    const clean = String(rawLink || "").trim();
+    if (!clean) return "zalo://";
+    if (/^zalo:\/\//i.test(clean)) return clean;
+    if (/^https?:\/\/(www\.)?zalo\.me\//i.test(clean)) {
+      return `zalo://qr/link/${clean}`;
+    }
+    return clean;
+  }
+
   window.__VSTEP_CM_CORE__ = {
     normalizeText,
     parseFullNameAndClass,
@@ -389,7 +399,8 @@
     stepSessionDateForClass,
     querySuggestions,
     evaluateHomeworkStatus,
-    formatZaloAnnouncement
+    formatZaloAnnouncement,
+    toZaloDesktopUrl
   };
 
   if (typeof document === "undefined") return;
@@ -1337,7 +1348,7 @@
   function getZaloGroupLink(classCode) {
     const meta = state.classMeta[classCode];
     const saved = meta && typeof meta.display_note === "string" ? meta.display_note.trim() : "";
-    return /^https?:\/\//i.test(saved) ? saved : "";
+    return /^(https?:\/\/|zalo:\/\/)/i.test(saved) ? saved : "";
   }
 
   async function copyTextSafe(text) {
@@ -1362,16 +1373,30 @@
     }
   }
 
+  function openExternalUri(uri) {
+    if (/^zalo:\/\//i.test(uri)) {
+      const a = document.createElement("a");
+      a.href = uri;
+      a.style.display = "none";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      return;
+    }
+    window.open(uri, "_blank", "noopener,noreferrer");
+  }
+
   async function exportSessionToZalo(session) {
     const message = formatZaloAnnouncement(session);
     const copied = await copyTextSafe(message);
-    const zaloUrl = getZaloGroupLink(session.class_code);
-    if (zaloUrl) {
-      window.open(zaloUrl, "_blank", "noopener,noreferrer");
-      showToast(copied ? "Đã copy thông báo & mở nhóm Zalo — chỉ cần Cmd+V rồi Enter!" : "Đã mở nhóm Zalo (không tự copy được).");
-    } else {
-      showToast(copied ? `Đã copy thông báo lớp ${session.class_code} — dán vào Zalo (Cmd+V).` : "Không copy được, vui lòng thử lại.");
-    }
+    const rawLink = getZaloGroupLink(session.class_code);
+    const targetUri = toZaloDesktopUrl(rawLink);
+    openExternalUri(targetUri);
+    showToast(
+      copied
+        ? "Đã copy thông báo & mở ứng dụng Zalo — chỉ cần Cmd+V rồi Enter!"
+        : "Đã mở ứng dụng Zalo (không tự copy được)."
+    );
   }
 
   function buildSessionRowFromForm() {
@@ -1495,7 +1520,7 @@
           ${state.editingSessionId ? "Lưu thay đổi" : "Chỉ lưu"}
         </button>
         <button type="button" class="btn btn-primary" id="btn-save-and-zalo">
-          ${getZaloGroupLink(state.activeClass) ? "Lưu & Mở Zalo" : "Lưu & Copy Zalo"}
+          Lưu &amp; Mở Zalo
         </button>
       </div>
     `;
@@ -1532,7 +1557,7 @@
         <form id="form-zalo-link" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
           <label for="inp-zalo-link" class="card-hint" style="font-weight:700;color:var(--text-muted);">Link nhóm Zalo lớp:</label>
           <input
-            type="url"
+            type="text"
             id="inp-zalo-link"
             class="input"
             style="width:260px;padding:5px 9px;font-size:13px;"
@@ -1578,7 +1603,7 @@
                 </div>
                 <div style="display:flex;gap:6px;flex-wrap:wrap;">
                   <button type="button" class="btn btn-sm btn-primary" data-export-zalo="${escapeHtml(s.id)}">
-                    ${getZaloGroupLink(state.activeClass) ? "Copy & Mở Zalo" : "Copy Zalo"}
+                    Copy &amp; Mở Zalo
                   </button>
                   <button type="button" class="btn btn-sm" data-view-session-progress="${escapeHtml(s.id)}">Xem tiến độ</button>
                   <button type="button" class="btn btn-sm" data-edit-session="${escapeHtml(s.id)}">Sửa</button>
@@ -2203,8 +2228,8 @@ grant select, insert, update, delete on table public.class_meta to authenticated
         e.preventDefault();
         const inp = document.getElementById("inp-zalo-link");
         const val = String((inp ? inp.value : state.zaloLinkDraft) || "").trim();
-        if (val && !/^https?:\/\//i.test(val)) {
-          showToast("Link nhóm Zalo cần bắt đầu bằng https:// (VD: https://zalo.me/g/...).");
+        if (val && !/^(https?:\/\/|zalo:\/\/)/i.test(val)) {
+          showToast("Link nhóm Zalo cần bắt đầu bằng https://zalo.me/g/... hoặc zalo://");
           return;
         }
         const meta = state.classMeta[state.activeClass] || { display_note: "", extra_students: [] };

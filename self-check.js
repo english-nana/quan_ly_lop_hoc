@@ -130,4 +130,8 @@ assert.ok(zaloText.includes("Speaking Part 1: Advertising (câu 1-3)"));
 assert.ok(zaloText.includes("Writing Task 1 · Thư phàn nàn: Đề 1: Dịch vụ dọn dẹp nhà cửa"));
 assert.ok(zaloText.includes("Vắng (1): Dương Đăng Khoa (Xin phép)"));
 
+assert.strictEqual(core.toZaloDesktopUrl("https://zalo.me/g/abc123"), "zalo://qr/link/https://zalo.me/g/abc123");
+assert.strictEqual(core.toZaloDesktopUrl(""), "zalo://");
+assert.strictEqual(core.toZaloDesktopUrl("zalo://open"), "zalo://open");
+
 console.log("ALL SELF-CHECKS PASSED!");
