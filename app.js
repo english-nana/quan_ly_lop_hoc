@@ -8,7 +8,29 @@
   const TAB_TITLES = {
     log: "Nội dung buổi học",
     progress: "Tiến độ bài tập",
-    history: "Lịch sử"
+    history: "Lịch sử",
+    links: "Link bài giảng"
+  };
+
+  const LECTURE_LINKS = {
+    river: {
+      badge: "Anh ngữ River",
+      title: "Link bài giảng VSTEP",
+      items: [
+        { label: "Nền tảng", url: "https://english-nana.github.io/vstep_foundation/" },
+        { label: "Speaking", url: "https://english-nana.github.io/vstep_speaking/" },
+        { label: "Writing", url: "https://english-nana.github.io/vstep_writing/" },
+        { label: "Listening & Reading", url: "https://english-nana.github.io/vstep_listening.reading/" }
+      ]
+    },
+    ielts: {
+      badge: "Dạy thêm",
+      title: "Link bài giảng IELTS",
+      items: [
+        { label: "Speaking & Listening", url: "https://english-nana.github.io/Ielts_speaking.listening/" },
+        { label: "Writing & Reading", url: "https://english-nana.github.io/Ielts_writing.reading/" }
+      ]
+    }
   };
 
   // ---------------------------------------------------------------------------
@@ -658,8 +680,7 @@
     progressSessionFilter: "latest",
     progressStatusFilter: "all",
 
-    addingClass: false,
-    newClassInput: "",
+    linksGroup: "river",
     newExtraStudentName: "",
 
     cloudStudents: [],
@@ -1192,7 +1213,7 @@
   // Sidebar & Tab Renderers
   // ---------------------------------------------------------------------------
   function renderSidebarClassItem(c) {
-    const isActiveClass = c === state.activeClass;
+    const isActiveClass = c === state.activeClass && state.activeTab !== "links";
     const isExpanded = Boolean(state.expandedClasses[c]);
     const stuCount = getStudentsInClass(c).length;
     const sessCount = getSessionsInClass(c).length;
@@ -1259,20 +1280,20 @@
         <nav class="sidebar-nav">
           <div class="sidebar-section-label">Anh ngữ River</div>
           ${riverClasses.map(renderSidebarClassItem).join("")}
-
-          ${state.addingClass
-            ? `
-              <form id="form-add-class" class="sb-add-form">
-                <input type="text" id="inp-new-class" value="${escapeHtml(state.newClassInput)}" placeholder="VD: ONB107" maxlength="14" />
-                <button type="submit" class="btn btn-sm btn-primary">Lưu</button>
-                <button type="button" class="btn btn-sm" id="btn-cancel-add-class">✕</button>
-              </form>
-            `
-            : `<button type="button" class="sb-add-class-btn" id="btn-start-add-class">+ Thêm lớp mới</button>`}
+          <button
+            type="button"
+            class="sb-add-class-btn ${state.activeTab === "links" && state.linksGroup === "river" ? "active" : ""}"
+            data-open-links="river"
+          >Link bài giảng</button>
 
           ${extraClasses.length > 0 ? `
             <div class="sidebar-section-label spaced">Dạy thêm</div>
             ${extraClasses.map(renderSidebarClassItem).join("")}
+            <button
+              type="button"
+              class="sb-add-class-btn ${state.activeTab === "links" && state.linksGroup === "ielts" ? "active" : ""}"
+              data-open-links="ielts"
+            >Link bài giảng</button>
           ` : ""}
         </nav>
 
@@ -2089,11 +2110,36 @@ grant select, insert, update, delete on table public.class_meta to authenticated
     `;
   }
 
+  function renderLinksTab() {
+    const group = LECTURE_LINKS[state.linksGroup] || LECTURE_LINKS.river;
+    return `
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">${escapeHtml(group.title)}</div>
+          <span class="sb-sub-badge">${group.items.length} link</span>
+        </div>
+        <div class="lecture-links-list">
+          ${group.items.map(it => `
+            <a class="lecture-link-row" href="${escapeHtml(it.url)}" target="_blank" rel="noopener noreferrer">
+              <div class="lecture-link-body">
+                <span class="lecture-link-title">${escapeHtml(it.label)}</span>
+                <span class="lecture-link-url">${escapeHtml(it.url)}</span>
+              </div>
+              <span class="lecture-link-action">Mở ↗</span>
+            </a>
+          `).join("")}
+        </div>
+      </div>
+    `;
+  }
+
   function render() {
     const root = document.getElementById("app");
     if (!root) return;
 
     const classes = getAllClasses();
+    const isLinks = state.activeTab === "links";
+    const linkGroup = LECTURE_LINKS[state.linksGroup] || LECTURE_LINKS.river;
     const students = getStudentsInClass(state.activeClass);
     const sessions = getSessionsInClass(state.activeClass);
     const syncedLabel = state.lastSyncedAt ? formatDateTimeVi(state.lastSyncedAt) : "";
@@ -2106,17 +2152,17 @@ grant select, insert, update, delete on table public.class_meta to authenticated
           <header class="main-topbar">
             <div class="main-heading">
               <button type="button" class="mobile-menu-btn" id="btn-mobile-menu">☰</button>
-              <span class="main-class-badge">${escapeHtml(state.activeClass)}</span>
+              <span class="main-class-badge">${escapeHtml(isLinks ? linkGroup.badge : state.activeClass)}</span>
               <span class="main-page-title">${escapeHtml(TAB_TITLES[state.activeTab] || "")}</span>
-              ${getClassSchedule(state.activeClass) && getClassSchedule(state.activeClass).stage === "foundation" ? `<span class="schedule-tag" style="background:#F0FDFA;color:#0F766E;">Foundation</span>` : ""}
+              ${!isLinks && getClassSchedule(state.activeClass) && getClassSchedule(state.activeClass).stage === "foundation" ? `<span class="schedule-tag" style="background:#F0FDFA;color:#0F766E;">Foundation</span>` : ""}
             </div>
             <div class="main-sub-meta">
-              ${students.length} học viên${syncedLabel ? ` · Cập nhật ${syncedLabel}` : ""}
+              ${isLinks ? `${linkGroup.items.length} link` : `${students.length} học viên${syncedLabel ? ` · Cập nhật ${syncedLabel}` : ""}`}
             </div>
           </header>
 
           <main class="shell">
-            ${state.dbNotice ? `
+            ${!isLinks && state.dbNotice ? `
               <div class="notice-bar">
                 <span>${escapeHtml(state.dbNotice)}</span>
                 <button type="button" class="btn btn-sm" id="btn-open-sql-modal">Xem SQL đồng bộ Cloud</button>
@@ -2126,6 +2172,7 @@ grant select, insert, update, delete on table public.class_meta to authenticated
             ${state.activeTab === "progress" ? renderProgressTab(students, sessions) : ""}
             ${state.activeTab === "log" ? renderLogTab(students) : ""}
             ${state.activeTab === "history" ? renderHistoryTab(students, sessions) : ""}
+            ${isLinks ? renderLinksTab() : ""}
           </main>
         </div>
       </div>
@@ -2227,10 +2274,11 @@ grant select, insert, update, delete on table public.class_meta to authenticated
       const toggleClassBtn = target.closest("[data-toggle-class]");
       if (toggleClassBtn) {
         const cls = toggleClassBtn.getAttribute("data-toggle-class");
-        if (cls === state.activeClass) {
+        if (cls === state.activeClass && state.activeTab !== "links") {
           state.expandedClasses = state.expandedClasses[cls] ? {} : { [cls]: true };
         } else {
           state.activeClass = cls;
+          if (state.activeTab === "links") state.activeTab = "log";
           state.expandedClasses = { [cls]: true };
           state.progressSessionFilter = "latest";
           state.form = createEmptyForm(cls);
@@ -2267,18 +2315,15 @@ grant select, insert, update, delete on table public.class_meta to authenticated
         return;
       }
 
-      // Add class
-      if (target.closest("#btn-start-add-class")) {
-        state.addingClass = true;
-        state.newClassInput = "";
+      // Open lecture links view
+      const linksBtn = target.closest("[data-open-links]");
+      if (linksBtn) {
+        state.linksGroup = linksBtn.getAttribute("data-open-links") || "river";
+        state.activeTab = "links";
+        state.expandedClasses = {};
+        state.mobileSidebarOpen = false;
         render();
-        const inp = document.getElementById("inp-new-class");
-        if (inp) inp.focus();
-        return;
-      }
-      if (target.closest("#btn-cancel-add-class")) {
-        state.addingClass = false;
-        render();
+        window.scrollTo(0, 0);
         return;
       }
 
@@ -2507,7 +2552,6 @@ grant select, insert, update, delete on table public.class_meta to authenticated
       }
       if (t.id === "inp-session-date") state.form.sessionDate = t.value;
       else if (t.id === "inp-deadline-at") state.form.deadlineAt = t.value;
-      else if (t.id === "inp-new-class") state.newClassInput = t.value;
       else if (t.id === "inp-extra-student") state.newExtraStudentName = t.value;
     });
 
@@ -2546,24 +2590,6 @@ grant select, insert, update, delete on table public.class_meta to authenticated
     });
 
     app.addEventListener("submit", async e => {
-      if (e.target.id === "form-add-class") {
-        e.preventDefault();
-        const code = state.newClassInput.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
-        if (!code) return;
-        if (isExcludedClass(code)) {
-          showToast(`Lớp ${code} đang nằm trong danh sách lớp đã bỏ.`);
-          return;
-        }
-        if (!state.classMeta[code]) state.classMeta[code] = { display_note: "", extra_students: [] };
-        await persistClassMeta(code);
-        state.activeClass = code;
-        state.expandedClasses = { [code]: true };
-        state.addingClass = false;
-        state.newClassInput = "";
-        render();
-        showToast(`Đã thêm lớp ${code}`);
-        return;
-      }
       if (e.target.id === "form-add-extra-student") {
         e.preventDefault();
         const name = state.newExtraStudentName.trim();
