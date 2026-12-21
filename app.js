@@ -842,7 +842,7 @@
       const classes = getAllClasses();
       if (!classes.includes(state.activeClass) && classes.length > 0) {
         state.activeClass = classes[0];
-        state.expandedClasses[state.activeClass] = true;
+        state.expandedClasses = { [state.activeClass]: true };
       }
 
       state.lastSyncedAt = new Date();
@@ -2228,10 +2228,10 @@ grant select, insert, update, delete on table public.class_meta to authenticated
       if (toggleClassBtn) {
         const cls = toggleClassBtn.getAttribute("data-toggle-class");
         if (cls === state.activeClass) {
-          state.expandedClasses[cls] = !state.expandedClasses[cls];
+          state.expandedClasses = state.expandedClasses[cls] ? {} : { [cls]: true };
         } else {
           state.activeClass = cls;
-          state.expandedClasses[cls] = true;
+          state.expandedClasses = { [cls]: true };
           state.progressSessionFilter = "latest";
           state.form = createEmptyForm(cls);
           state.calViewYm = "";
@@ -2251,7 +2251,7 @@ grant select, insert, update, delete on table public.class_meta to authenticated
         const classChanged = cls !== state.activeClass;
         state.activeClass = cls;
         state.activeTab = tab;
-        state.expandedClasses[cls] = true;
+        state.expandedClasses = { [cls]: true };
         state.mobileSidebarOpen = false;
         if (classChanged) {
           state.progressSessionFilter = "latest";
@@ -2557,7 +2557,7 @@ grant select, insert, update, delete on table public.class_meta to authenticated
         if (!state.classMeta[code]) state.classMeta[code] = { display_note: "", extra_students: [] };
         await persistClassMeta(code);
         state.activeClass = code;
-        state.expandedClasses[code] = true;
+        state.expandedClasses = { [code]: true };
         state.addingClass = false;
         state.newClassInput = "";
         render();
