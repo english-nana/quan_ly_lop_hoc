@@ -454,15 +454,34 @@
 
   function getStudentsInClass(classCode) {
     const fromCloud = state.cloudStudents.filter(s => s.className === classCode);
+    const seenNames = new Set(fromCloud.map(s => normalizeText(s.name)));
+
+    // Static class roster (used for Foundation classes before students register on B1 web apps)
+    const staticList = ((CATALOG.CLASS_ROSTERS && CATALOG.CLASS_ROSTERS[classCode]) || [])
+      .filter(r => !seenNames.has(normalizeText(r.name)))
+      .map(r => {
+        seenNames.add(normalizeText(r.name));
+        return {
+          id: r.id,
+          name: r.name,
+          className: classCode,
+          email: "",
+          source: "roster"
+        };
+      });
+
     const meta = state.classMeta[classCode];
-    const extras = (meta && Array.isArray(meta.extra_students) ? meta.extra_students : []).map(e => ({
-      id: e.id,
-      name: e.name,
-      className: classCode,
-      email: "",
-      source: "manual"
-    }));
-    const combined = [...fromCloud, ...extras];
+    const extras = (meta && Array.isArray(meta.extra_students) ? meta.extra_students : [])
+      .filter(e => !seenNames.has(normalizeText(e.name)))
+      .map(e => ({
+        id: e.id,
+        name: e.name,
+        className: classCode,
+        email: "",
+        source: "manual"
+      }));
+
+    const combined = [...fromCloud, ...staticList, ...extras];
     combined.sort((a, b) => a.name.localeCompare(b.name, "vi"));
     return combined;
   }
@@ -731,7 +750,7 @@
     const subObj = pk.subSkill ? CATALOG.SUBSKILLS.find(s => s.id === pk.subSkill) : null;
     const header = subObj
       ? `Chọn chủ đề / bài học trong ${escapeHtml(subObj.label)} (Enter để chọn)`
-      : `Gõ mã nhanh: sp, wr, rd, ls hoặc tên chủ đề`;
+      : `Gõ mã nhanh: fn, sp, wr, rd, ls hoặc tên bài học`;
 
     return `
       <div class="smart-dropdown">
@@ -1037,7 +1056,7 @@
                           ${escapeHtml(row.student.name)}
                           ${row.absentInScope ? `<span class="absent-tag">Vắng buổi</span>` : ""}
                         </div>
-                        <div class="student-meta">${escapeHtml(row.student.email || "Học viên thêm thủ công")}</div>
+                        <div class="student-meta">${escapeHtml(row.student.email || (row.student.source === "roster" ? "Giai đoạn lấy nền (Foundation)" : "Học viên thêm thủ công"))}</div>
                       </td>
                       <td>
                         <strong>${row.doneCount}/${hwColumns.length}</strong>
@@ -1152,14 +1171,18 @@
       ${renderSmartPickerBlock(
         "learned",
         "1. Nội dung đã học",
-        "VD: gõ 'sp' -> chọn Speaking Part 1 -> gõ 'advertising'...",
+        sched && sched.stage === "foundation"
+          ? "VD: gõ 'fn' hoặc 'danh tu', 'cau don', 'menh de'..."
+          : "VD: gõ 'sp' -> chọn Speaking Part 1 -> gõ 'advertising'...",
         f.learnedItems
       )}
 
       ${renderSmartPickerBlock(
         "homework",
         "2. Bài tập về nhà",
-        "VD: gõ 'sp', 'wr', 'rd', 'ls' để giao bài trên hệ thống VSTEP...",
+        sched && sched.stage === "foundation"
+          ? "VD: gõ 'fn' chọn bài Foundation (check thủ công ở Tiến độ bài tập)..."
+          : "VD: gõ 'sp', 'wr', 'rd', 'ls' để giao bài trên hệ thống VSTEP...",
         f.homeworkItems
       )}
 
@@ -1404,6 +1427,7 @@ grant select, insert, update, delete on table public.class_meta to authenticated
               <span class="main-class-badge">${escapeHtml(state.activeClass)}</span>
               <span class="main-page-title">${escapeHtml(TAB_TITLES[state.activeTab] || "")}</span>
               ${getClassSchedule(state.activeClass) ? `<span class="schedule-tag">${escapeHtml(getClassSchedule(state.activeClass).label)}</span>` : ""}
+              ${getClassSchedule(state.activeClass) && getClassSchedule(state.activeClass).stage === "foundation" ? `<span class="schedule-tag" style="background:#F0FDFA;color:#0F766E;">Foundation</span>` : ""}
             </div>
             <div class="main-sub-meta">
               ${students.length} học viên${syncedLabel ? ` · Cập nhật ${syncedLabel}` : ""}
@@ -1646,7 +1670,7 @@ grant select, insert, update, delete on table public.class_meta to authenticated
       // Form save / reset / cancel edit
       if (target.closest("#btn-reset-form") || target.closest("#btn-cancel-edit")) {
         state.editingSessionId = "";
-        state.form = createEmptyForm();
+        state.form = createEmptyForm(state.activeClass);
         render();
         return;
       }
@@ -1676,7 +1700,7 @@ grant select, insert, update, delete on table public.class_meta to authenticated
         const ok = await persistSession(row);
         if (ok) {
           state.editingSessionId = "";
-          state.form = createEmptyForm(cls);
+          state.form = createEmptyForm(state.activeClass);
           state.activeTab = row.homework_items.length > 0 ? "progress" : "history";
           state.progressSessionFilter = row.id;
           render();

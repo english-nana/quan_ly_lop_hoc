@@ -4,11 +4,32 @@ window.VSTEP_CATALOG = {
   EXCLUDED_CLASSES: ["C1", "ONB102", "ONB104", "B210", "CB212"],
   CLASS_SCHEDULES: {
     CB221: { days: [1, 3, 5], label: "Thứ 2, 4, 6" },
-    ONB106: { days: [1, 3, 5], label: "Thứ 2, 4, 6" },
-    ONB105: { days: [2, 4, 6], label: "Thứ 3, 5, 7" },
+    ONB106: { days: [1, 3, 5], label: "Thứ 2, 4, 6", stage: "foundation" },
+    ONB105: { days: [2, 4, 6], label: "Thứ 3, 5, 7", stage: "foundation" },
     ONB204: { days: [2, 4, 6], label: "Thứ 3, 5, 7" }
   },
+  CLASS_ROSTERS: {
+    ONB105: [
+      { id: "roster-onb105-1", name: "Nguyễn Kim Trinh" },
+      { id: "roster-onb105-2", name: "Khương Thùy Trang" },
+      { id: "roster-onb105-3", name: "Trần Anh Thư" },
+      { id: "roster-onb105-4", name: "Lai La Gia Nghi" },
+      { id: "roster-onb105-5", name: "Trương Thành Nhân" },
+      { id: "roster-onb105-6", name: "Quách Minh Thư" },
+      { id: "roster-onb105-7", name: "Nguyễn Anh Thư" },
+      { id: "roster-onb105-8", name: "Tạ Phúc Kim" }
+    ],
+    ONB106: [
+      { id: "roster-onb106-1", name: "Phạm Thu Hương" },
+      { id: "roster-onb106-2", name: "Nguyễn Phúc Lợi" },
+      { id: "roster-onb106-3", name: "Nguyễn Ngọc Gia Ngân" },
+      { id: "roster-onb106-4", name: "Võ Phước Thịnh" },
+      { id: "roster-onb106-5", name: "Trương Quyền Trân" },
+      { id: "roster-onb106-6", name: "Lê Ngọc Tường Vy" }
+    ]
+  },
   SKILLS: {
+    foundation: { id: "foundation", label: "Foundation", short: "FN", color: "#0F766E", bg: "#F0FDFA", border: "#99F6E4" },
     speaking: { id: "speaking", label: "Speaking", short: "SP", color: "#2563EB", bg: "#EFF6FF", border: "#BFDBFE" },
     writing: { id: "writing", label: "Writing", short: "WR", color: "#7C3AED", bg: "#F5F3FF", border: "#DDD6FE" },
     reading: { id: "reading", label: "Reading", short: "RD", color: "#059669", bg: "#ECFDF5", border: "#A7F3D0" },
@@ -16,8 +37,22 @@ window.VSTEP_CATALOG = {
     other: { id: "other", label: "Khác", short: "KH", color: "#475569", bg: "#F1F5F9", border: "#CBD5E1" }
   },
   SUBSKILLS: [
-  {
-    "id": "sp1",
+    {
+      "id": "fn_word",
+      "skill": "foundation",
+      "label": "Foundation · Từ & Cụm từ",
+      "desc": "8 bài ngữ pháp từ loại (VSTEP Foundation)",
+      "aliases": ["fn", "foundation", "nen", "lay nen", "ngu phap", "tu", "tu loai", "cum tu"]
+    },
+    {
+      "id": "fn_sent",
+      "skill": "foundation",
+      "label": "Foundation · Cấu trúc câu",
+      "desc": "4 bài cấu trúc câu (VSTEP Foundation)",
+      "aliases": ["fn", "foundation", "nen", "lay nen", "ngu phap", "cau", "cau truc cau", "menh de"]
+    },
+    {
+      "id": "sp1",
     "skill": "speaking",
     "label": "Speaking Part 1",
     "desc": "Tương tác xã hội (40 chủ đề)",
@@ -189,8 +224,140 @@ window.VSTEP_CATALOG = {
   }
 ],
   ITEMS: [
-  {
-    "id": "sp1:topic-travelling",
+    {
+      "id": "fn:danh-tu",
+      "skill": "foundation",
+      "subSkill": "fn_word",
+      "subLabel": "Foundation · Từ & Cụm từ",
+      "title": "Danh từ",
+      "subtitle": "Nouns (VSTEP Foundation)",
+      "source": "foundation",
+      "match": null,
+      "meta": "Check thủ công"
+    },
+    {
+      "id": "fn:cum-danh-tu",
+      "skill": "foundation",
+      "subSkill": "fn_word",
+      "subLabel": "Foundation · Từ & Cụm từ",
+      "title": "Cụm Danh Từ",
+      "subtitle": "Noun Phrases (VSTEP Foundation)",
+      "source": "foundation",
+      "match": null,
+      "meta": "Check thủ công"
+    },
+    {
+      "id": "fn:dai-tu",
+      "skill": "foundation",
+      "subSkill": "fn_word",
+      "subLabel": "Foundation · Từ & Cụm từ",
+      "title": "Đại từ",
+      "subtitle": "Pronouns (VSTEP Foundation)",
+      "source": "foundation",
+      "match": null,
+      "meta": "Check thủ công"
+    },
+    {
+      "id": "fn:dong-tu",
+      "skill": "foundation",
+      "subSkill": "fn_word",
+      "subLabel": "Foundation · Từ & Cụm từ",
+      "title": "Động từ",
+      "subtitle": "Verbs (VSTEP Foundation)",
+      "source": "foundation",
+      "match": null,
+      "meta": "Check thủ công"
+    },
+    {
+      "id": "fn:tinh-tu",
+      "skill": "foundation",
+      "subSkill": "fn_word",
+      "subLabel": "Foundation · Từ & Cụm từ",
+      "title": "Tính từ",
+      "subtitle": "Adjectives (VSTEP Foundation)",
+      "source": "foundation",
+      "match": null,
+      "meta": "Check thủ công"
+    },
+    {
+      "id": "fn:trang-tu",
+      "skill": "foundation",
+      "subSkill": "fn_word",
+      "subLabel": "Foundation · Từ & Cụm từ",
+      "title": "Trạng từ",
+      "subtitle": "Adverbs (VSTEP Foundation)",
+      "source": "foundation",
+      "match": null,
+      "meta": "Check thủ công"
+    },
+    {
+      "id": "fn:gioi-tu",
+      "skill": "foundation",
+      "subSkill": "fn_word",
+      "subLabel": "Foundation · Từ & Cụm từ",
+      "title": "Giới từ",
+      "subtitle": "Prepositions (VSTEP Foundation)",
+      "source": "foundation",
+      "match": null,
+      "meta": "Check thủ công"
+    },
+    {
+      "id": "fn:tu-noi",
+      "skill": "foundation",
+      "subSkill": "fn_word",
+      "subLabel": "Foundation · Từ & Cụm từ",
+      "title": "Từ nối",
+      "subtitle": "Conjunctions / Connectors (VSTEP Foundation)",
+      "source": "foundation",
+      "match": null,
+      "meta": "Check thủ công"
+    },
+    {
+      "id": "fn:cau-don",
+      "skill": "foundation",
+      "subSkill": "fn_sent",
+      "subLabel": "Foundation · Cấu trúc câu",
+      "title": "Câu đơn",
+      "subtitle": "Simple Sentences (VSTEP Foundation)",
+      "source": "foundation",
+      "match": null,
+      "meta": "Check thủ công"
+    },
+    {
+      "id": "fn:cau-ghep",
+      "skill": "foundation",
+      "subSkill": "fn_sent",
+      "subLabel": "Foundation · Cấu trúc câu",
+      "title": "Câu ghép",
+      "subtitle": "Compound Sentences (VSTEP Foundation)",
+      "source": "foundation",
+      "match": null,
+      "meta": "Check thủ công"
+    },
+    {
+      "id": "fn:cau-phuc",
+      "skill": "foundation",
+      "subSkill": "fn_sent",
+      "subLabel": "Foundation · Cấu trúc câu",
+      "title": "Câu phức",
+      "subtitle": "Complex Sentences (VSTEP Foundation)",
+      "source": "foundation",
+      "match": null,
+      "meta": "Check thủ công"
+    },
+    {
+      "id": "fn:menh-de-quan-he",
+      "skill": "foundation",
+      "subSkill": "fn_sent",
+      "subLabel": "Foundation · Cấu trúc câu",
+      "title": "Mệnh đề quan hệ",
+      "subtitle": "Relative Clauses (VSTEP Foundation)",
+      "source": "foundation",
+      "match": null,
+      "meta": "Check thủ công"
+    },
+    {
+      "id": "sp1:topic-travelling",
     "skill": "speaking",
     "subSkill": "sp1",
     "subLabel": "Speaking Part 1",

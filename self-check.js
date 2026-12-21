@@ -57,6 +57,15 @@ assert.deepEqual(wrOpts.filter(o => o.kind === "subskill").map(o => o.sub.id), [
 const lsOpts = core.querySuggestions("ls", "", catalog);
 assert.deepEqual(lsOpts.filter(o => o.kind === "subskill").map(o => o.sub.id), ["ls_qt", "ls_part"]);
 
+const fnOpts = core.querySuggestions("fn", "", catalog);
+assert.deepEqual(fnOpts.filter(o => o.kind === "subskill").map(o => o.sub.id), ["fn_word", "fn_sent"]);
+const fnNoun = core.querySuggestions("danh tu", "fn_word", catalog);
+assert.ok(fnNoun.some(o => o.kind === "item" && o.item.id === "fn:danh-tu"));
+
+// 2b. Foundation class rosters
+assert.strictEqual(catalog.CLASS_ROSTERS.ONB105.length, 8);
+assert.strictEqual(catalog.CLASS_ROSTERS.ONB106.length, 6);
+
 // 3. Homework status matching across Speaking, Writing, Reading, Listening, Custom
 const spHw = catalog.ITEMS.find(i => i.id === "sp1:topic-advertising");
 const wrHw = catalog.ITEMS.find(i => i.id === "wr:advice-1");
