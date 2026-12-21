@@ -492,7 +492,8 @@
 
     editingSessionId: "",
     form: createEmptyForm("CB221"),
-    calViewYm: "", // "YYYY-MM" override when browsing months in iOS calendar widget
+    calViewYm: "",
+    calPopoverOpen: false,
 
     pickers: {
       learned: { subSkill: "", group: "", query: "", open: false, hi: 0 },
@@ -1263,70 +1264,58 @@
   function renderIosCalendarWidget(selectedIso, sched) {
     const selDate = parseIsoDateLocal(selectedIso);
     const todayIso = todayIsoDate();
-    const viewYm = state.calViewYm || selectedIso.slice(0, 7);
-    const [vy, vm] = viewYm.split("-").map(Number);
-    const viewYear = vy || selDate.getFullYear();
-    const viewMonthIdx = (vm ? vm - 1 : selDate.getMonth());
-
-    const firstDow = new Date(viewYear, viewMonthIdx, 1).getDay(); // 0=Sun..6=Sat
-    const startOffset = (firstDow + 6) % 7; // Mon=0..Sun=6
-    const daysInMonth = new Date(viewYear, viewMonthIdx + 1, 0).getDate();
-
+    const shortDow = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
     const loggedDates = new Set(
       getSessionsInClass(state.activeClass).map(s => String(s.session_date || "").slice(0, 10))
     );
 
-    const dows = [
-      { label: "T2", day: 1 },
-      { label: "T3", day: 2 },
-      { label: "T4", day: 3 },
-      { label: "T5", day: 4 },
-      { label: "T6", day: 5 },
-      { label: "T7", day: 6 },
-      { label: "CN", day: 0 }
-    ];
-
-    const cells = [];
-    for (let i = 0; i < startOffset; i++) {
-      cells.push(`<span></span>`);
-    }
-    for (let dayNum = 1; dayNum <= daysInMonth; dayNum++) {
-      const dObj = new Date(viewYear, viewMonthIdx, dayNum, 12, 0, 0, 0);
+    // Build Monday-Sunday 7-day strip containing the selected date
+    const offsetToMon = (selDate.getDay() + 6) % 7;
+    const monday = new Date(selDate.getFullYear(), selDate.getMonth(), selDate.getDate() - offsetToMon, 12, 0, 0);
+    const weekDays = [];
+    for (let i = 0; i < 7; i++) {
+      const dObj = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i, 12, 0, 0);
       const iso = toIsoDate(dObj);
-      const isSelected = iso === selectedIso;
-      const isToday = iso === todayIso;
-      const isScheduled = Boolean(sched && sched.days.includes(dObj.getDay()));
-      const isLogged = loggedDates.has(iso);
-      const cls = [
-        "ios-cal-cell",
-        isScheduled ? "scheduled" : "",
-        isToday ? "today" : "",
-        isSelected ? "selected" : "",
-        isLogged ? "logged" : ""
-      ].filter(Boolean).join(" ");
-      cells.push(`<button type="button" class="${cls}" data-pick-date="${iso}">${dayNum}</button>`);
+      weekDays.push({
+        iso,
+        dow: shortDow[dObj.getDay()],
+        num: dObj.getDate(),
+        isSelected: iso === selectedIso,
+        isToday: iso === todayIso,
+        isScheduled: Boolean(sched && sched.days.includes(dObj.getDay())),
+        isLogged: loggedDates.has(iso)
+      });
     }
 
-    return `
-      <div class="ios-cal-widget">
-        <div class="ios-cal-left">
-          <div>
-            <div class="ios-cal-weekday">${escapeHtml(DAY_NAMES_VI[selDate.getDay()])}</div>
-            <div class="ios-cal-daynum">${selDate.getDate()}</div>
-            <div class="ios-cal-monthyear">Tháng ${selDate.getMonth() + 1}, ${selDate.getFullYear()}</div>
-            <div class="ios-cal-meta">
-              ${sched ? `<span class="schedule-tag">${escapeHtml(sched.label)}</span>` : ""}
-              ${state.editingSessionId ? `<button type="button" class="btn btn-sm" id="btn-cancel-edit">Hủy sửa</button>` : ""}
-            </div>
-          </div>
-
-          <div class="ios-cal-step-row">
-            <button type="button" class="ios-cal-step-btn" data-step-date="-1">‹ Buổi trước</button>
-            <button type="button" class="ios-cal-step-btn" data-step-date="1">Buổi sau ›</button>
-          </div>
-        </div>
-
-        <div class="ios-cal-right">
+    let popoverHtml = "";
+    if (state.calPopoverOpen) {
+      const viewYm = state.calViewYm || selectedIso.slice(0, 7);
+      const [vy, vm] = viewYm.split("-").map(Number);
+      const viewYear = vy || selDate.getFullYear();
+      const viewMonthIdx = vm ? vm - 1 : selDate.getMonth();
+      const firstDow = new Date(viewYear, viewMonthIdx, 1).getDay();
+      const startOffset = (firstDow + 6) % 7;
+      const daysInMonth = new Date(viewYear, viewMonthIdx + 1, 0).getDate();
+      const dows = [
+        { label: "T2", day: 1 }, { label: "T3", day: 2 }, { label: "T4", day: 3 },
+        { label: "T5", day: 4 }, { label: "T6", day: 5 }, { label: "T7", day: 6 }, { label: "CN", day: 0 }
+      ];
+      const cells = [];
+      for (let i = 0; i < startOffset; i++) cells.push(`<span></span>`);
+      for (let dayNum = 1; dayNum <= daysInMonth; dayNum++) {
+        const dObj = new Date(viewYear, viewMonthIdx, dayNum, 12, 0, 0);
+        const iso = toIsoDate(dObj);
+        const cls = [
+          "ios-cal-cell",
+          sched && sched.days.includes(dObj.getDay()) ? "scheduled" : "",
+          iso === todayIso ? "today" : "",
+          iso === selectedIso ? "selected" : "",
+          loggedDates.has(iso) ? "logged" : ""
+        ].filter(Boolean).join(" ");
+        cells.push(`<button type="button" class="${cls}" data-pick-date="${iso}">${dayNum}</button>`);
+      }
+      popoverHtml = `
+        <div class="ios-month-popover" id="ios-month-popover">
           <div class="ios-cal-month-head">
             <span class="ios-cal-month-title">Tháng ${viewMonthIdx + 1} · ${viewYear}</span>
             <div class="ios-cal-month-nav">
@@ -1339,6 +1328,48 @@
             ${cells.join("")}
           </div>
         </div>
+      `;
+    }
+
+    return `
+      <div class="ios-cal-bar" id="ios-cal-bar">
+        <div class="ios-cal-identity">
+          <div class="ios-cal-tile">
+            <div class="ios-cal-tile-head">${escapeHtml(shortDow[selDate.getDay()])}</div>
+            <div class="ios-cal-tile-num">${selDate.getDate()}</div>
+          </div>
+          <div>
+            <div class="ios-cal-title">${escapeHtml(DAY_NAMES_VI[selDate.getDay()])}, ${selDate.getDate()} tháng ${selDate.getMonth() + 1}, ${selDate.getFullYear()}</div>
+            <div class="ios-cal-sub">
+              <span>${sched ? `Lịch cố định: ${escapeHtml(sched.label)}` : "Ngày dạy"}</span>
+              ${state.editingSessionId ? `<button type="button" class="btn btn-sm" id="btn-cancel-edit">Hủy sửa</button>` : ""}
+            </div>
+          </div>
+        </div>
+
+        <div class="ios-week-controls">
+          <button type="button" class="step-btn" data-step-date="-1" title="Buổi học trước">‹</button>
+          <div class="ios-week-strip">
+            ${weekDays.map(d => {
+              const cls = [
+                "ios-week-day",
+                d.isScheduled ? "scheduled" : "",
+                d.isToday ? "today" : "",
+                d.isSelected ? "selected" : "",
+                d.isLogged ? "logged" : ""
+              ].filter(Boolean).join(" ");
+              return `
+                <button type="button" class="${cls}" data-pick-date="${d.iso}">
+                  <span class="dow">${d.dow}</span>
+                  <span class="num">${d.num}</span>
+                </button>
+              `;
+            }).join("")}
+          </div>
+          <button type="button" class="step-btn" data-step-date="1" title="Buổi học sau">›</button>
+          <button type="button" class="btn btn-sm" id="btn-toggle-month-cal">${state.calPopoverOpen ? "Đóng" : "Tháng"}</button>
+        </div>
+        ${popoverHtml}
       </div>
     `;
   }
@@ -1932,9 +1963,17 @@ grant select, insert, update, delete on table public.class_meta to authenticated
         const iso = pickDateBtn.getAttribute("data-pick-date");
         state.form.sessionDate = iso;
         state.calViewYm = iso.slice(0, 7);
+        state.calPopoverOpen = false;
         if (!state.editingSessionId) {
           state.form.deadlineAt = getDefaultDeadlineForSession(state.activeClass, iso);
         }
+        render();
+        return;
+      }
+
+      if (target.closest("#btn-toggle-month-cal")) {
+        state.calPopoverOpen = !state.calPopoverOpen;
+        state.calViewYm = state.form.sessionDate.slice(0, 7);
         render();
         return;
       }
@@ -2092,6 +2131,13 @@ grant select, insert, update, delete on table public.class_meta to authenticated
           render();
           showToast("Đã xóa buổi dạy.");
         }
+        return;
+      }
+
+      // Close month popover when clicking outside calendar bar
+      if (state.calPopoverOpen && !target.closest("#ios-cal-bar")) {
+        state.calPopoverOpen = false;
+        render();
         return;
       }
 

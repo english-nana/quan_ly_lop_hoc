@@ -904,91 +904,178 @@ button {
   white-space: nowrap;
 }
 
-/* iOS Calendar Widget for session date */
-.ios-cal-widget {
-  display: grid;
-  grid-template-columns: 205px minmax(0, 1fr);
-  gap: 18px;
-  align-items: stretch;
+/* Compact iOS Calendar Bar + Tight Month Popover */
+.ios-cal-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 16px 18px;
-  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  border-radius: 14px;
+  padding: 12px 16px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
   margin-bottom: 16px;
 }
 
-.ios-cal-left {
+.ios-cal-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ios-cal-tile {
+  width: 48px;
+  height: 48px;
+  border-radius: 11px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.07);
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  padding-right: 18px;
-  border-right: 1px solid var(--border);
+  flex-shrink: 0;
 }
 
-.ios-cal-weekday {
-  font-size: 11.5px;
+.ios-cal-tile-head {
+  background: #ef4444;
+  color: #ffffff;
+  font-size: 9.5px;
   font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: #ef4444;
+  letter-spacing: 0.05em;
+  text-align: center;
+  line-height: 16px;
+  height: 16px;
 }
 
-.ios-cal-daynum {
-  font-size: 46px;
+.ios-cal-tile-num {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 21px;
   font-weight: 800;
-  line-height: 1.05;
-  letter-spacing: -0.04em;
   color: var(--text);
-  margin: 2px 0 4px;
+  letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
 }
 
-.ios-cal-monthyear {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-muted);
+.ios-cal-title {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.3;
 }
 
-.ios-cal-meta {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-  margin-top: 10px;
-}
-
-.ios-cal-step-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 12px;
-}
-
-.ios-cal-step-btn {
-  flex: 1;
-  padding: 5px 8px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--bg);
-  color: var(--text-muted);
+.ios-cal-sub {
   font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
-  transition: background 0.12s, border-color 0.12s, color 0.12s;
+  color: var(--text-soft);
+  margin-top: 2px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
-.ios-cal-step-btn:hover {
-  border-color: var(--border-strong);
-  background: var(--surface-alt);
+.ios-week-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ios-week-strip {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 4px;
+}
+
+.ios-week-day {
+  position: relative;
+  width: 38px;
+  padding: 5px 0 6px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  transition: background 0.12s, color 0.12s;
+}
+
+.ios-week-day:hover {
+  background: var(--surface);
+}
+
+.ios-week-day .dow {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-soft);
+}
+
+.ios-week-day .num {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.ios-week-day.scheduled .dow {
+  color: var(--primary);
+}
+
+.ios-week-day.scheduled .num {
   color: var(--text);
 }
 
-.ios-cal-right {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-width: 0;
+.ios-week-day.today .num {
+  color: #ef4444;
+}
+
+.ios-week-day.selected {
+  background: #ef4444;
+  box-shadow: 0 2px 6px rgba(239, 68, 68, 0.3);
+}
+
+.ios-week-day.selected .dow,
+.ios-week-day.selected .num {
+  color: #ffffff;
+}
+
+.ios-week-day.logged::after,
+.ios-cal-cell.logged::after {
+  content: "";
+  position: absolute;
+  bottom: 2px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #2563eb;
+}
+
+.ios-week-day.selected.logged::after,
+.ios-cal-cell.selected.logged::after {
+  background: #ffffff;
+}
+
+/* Tight floating iOS Month Popover (fixed 272px width, never stretched) */
+.ios-month-popover {
+  position: absolute;
+  right: 16px;
+  top: calc(100% + 6px);
+  width: 272px;
+  z-index: 35;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  padding: 12px 14px;
+  box-shadow: var(--shadow-lg);
 }
 
 .ios-cal-month-head {
@@ -999,7 +1086,7 @@ button {
 }
 
 .ios-cal-month-title {
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -1014,7 +1101,7 @@ button {
 
 .ios-cal-grid {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: repeat(7, 1fr);
   gap: 2px;
   text-align: center;
 }
@@ -1023,7 +1110,7 @@ button {
   font-size: 10.5px;
   font-weight: 700;
   color: var(--text-soft);
-  padding: 2px 0 5px;
+  padding: 2px 0 4px;
 }
 
 .ios-cal-dow.scheduled {
@@ -1033,6 +1120,8 @@ button {
 .ios-cal-cell {
   position: relative;
   height: 30px;
+  width: 30px;
+  margin: 0 auto;
   border: none;
   border-radius: 999px;
   background: transparent;
@@ -1042,10 +1131,7 @@ button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  margin: 0 auto;
-  width: 30px;
   font-variant-numeric: tabular-nums;
-  transition: background 0.12s, color 0.12s;
 }
 
 .ios-cal-cell:hover {
@@ -1068,21 +1154,6 @@ button {
   background: #ef4444;
   color: #ffffff;
   font-weight: 800;
-  box-shadow: 0 2px 6px rgba(239, 68, 68, 0.35);
-}
-
-.ios-cal-cell.logged::after {
-  content: "";
-  position: absolute;
-  bottom: 2px;
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: #2563eb;
-}
-
-.ios-cal-cell.selected.logged::after {
-  background: #ffffff;
 }
 
 .schedule-tag {
@@ -1095,10 +1166,10 @@ button {
 }
 
 .step-btn {
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
   border: 1px solid var(--border);
-  border-radius: 7px;
+  border-radius: 8px;
   background: var(--surface);
   color: var(--text-muted);
   font-weight: 700;
@@ -1110,19 +1181,30 @@ button {
 
 .step-btn:hover {
   border-color: var(--border-strong);
+  background: var(--surface-alt);
   color: var(--text);
 }
 
-@media (max-width: 640px) {
-  .ios-cal-widget {
-    grid-template-columns: 1fr;
-    gap: 14px;
+@media (max-width: 680px) {
+  .ios-cal-bar {
+    padding: 12px;
   }
-  .ios-cal-left {
-    padding-right: 0;
-    padding-bottom: 14px;
-    border-right: none;
-    border-bottom: 1px solid var(--border);
+  .ios-week-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .ios-week-strip {
+    flex: 1;
+    justify-content: space-between;
+  }
+  .ios-week-day {
+    flex: 1;
+    width: auto;
+  }
+  .ios-month-popover {
+    right: 0;
+    left: 0;
+    margin: 0 auto;
   }
 }
 
