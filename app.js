@@ -1292,30 +1292,28 @@
         <nav class="sidebar-nav">
           <div class="sidebar-section-label">Anh ngữ River</div>
           ${riverClasses.map(renderSidebarClassItem).join("")}
-          <button
-            type="button"
-            class="sb-add-class-btn ${state.activeTab === "links" && state.linksGroup === "river" ? "active" : ""}"
-            data-open-links="river"
-          >Link bài giảng</button>
 
           ${extraClasses.length > 0 ? `
             <div class="sidebar-section-label spaced">Dạy thêm</div>
             ${extraClasses.map(renderSidebarClassItem).join("")}
-            <button
-              type="button"
-              class="sb-add-class-btn ${state.activeTab === "links" && state.linksGroup === "ielts" ? "active" : ""}"
-              data-open-links="ielts"
-            >Link bài giảng</button>
           ` : ""}
         </nav>
 
-        ${showConnectFooter ? `
-          <div class="sidebar-footer">
-            ${activeIsIelts
-              ? `<button type="button" class="btn btn-sm btn-full" id="btn-connect-ielts" title="Kết nối 1 lần để tự động lấy danh sách học viên và bài nộp từ 2 web IELTS">Đồng bộ bài nộp IELTS</button>`
-              : `<button type="button" class="btn btn-sm btn-full" id="btn-connect-cloud" title="Kết nối 1 lần để tự động lấy danh sách học viên và bài nộp từ 3 web VSTEP">Đồng bộ bài nộp VSTEP</button>`}
-          </div>
-        ` : ""}
+        <div class="sidebar-footer">
+          <button
+            type="button"
+            class="sb-add-class-btn ${state.activeTab === "links" && state.linksGroup === "river" ? "active" : ""}"
+            data-open-links="river"
+          >Link bài giảng VSTEP</button>
+          <button
+            type="button"
+            class="sb-add-class-btn ${state.activeTab === "links" && state.linksGroup === "ielts" ? "active" : ""}"
+            data-open-links="ielts"
+          >Link bài giảng IELTS</button>
+          ${showConnectFooter ? (activeIsIelts
+            ? `<button type="button" class="btn btn-sm btn-full" id="btn-connect-ielts" title="Kết nối 1 lần để tự động lấy danh sách học viên và bài nộp từ 2 web IELTS">Đồng bộ bài nộp IELTS</button>`
+            : `<button type="button" class="btn btn-sm btn-full" id="btn-connect-cloud" title="Kết nối 1 lần để tự động lấy danh sách học viên và bài nộp từ 3 web VSTEP">Đồng bộ bài nộp VSTEP</button>`) : ""}
+        </div>
       </aside>
       <div class="sidebar-backdrop ${state.mobileSidebarOpen ? "open" : ""}" id="sidebar-backdrop"></div>
     `;
