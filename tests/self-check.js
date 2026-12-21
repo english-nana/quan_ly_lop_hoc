@@ -3,11 +3,11 @@ const fs = require("fs");
 const vm = require("vm");
 const path = require("path");
 
-const dir = __dirname;
+const rootDir = path.join(__dirname, "..");
 const ctx = { window: {}, console };
 ctx.globalThis = ctx;
-vm.runInNewContext(fs.readFileSync(path.join(dir, "catalog.js"), "utf8"), ctx);
-vm.runInNewContext(fs.readFileSync(path.join(dir, "app.js"), "utf8"), ctx);
+vm.runInNewContext(fs.readFileSync(path.join(rootDir, "data", "catalog.js"), "utf8"), ctx);
+vm.runInNewContext(fs.readFileSync(path.join(rootDir, "js", "core.js"), "utf8"), ctx);
 
 const core = ctx.window.__VSTEP_CM_CORE__;
 const catalog = ctx.window.VSTEP_CATALOG;

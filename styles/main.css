@@ -47,7 +47,8 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-body.sidebar-open {
+body.sidebar-open,
+body.modal-open {
   overflow: hidden;
 }
 
@@ -99,16 +100,6 @@ button {
 .btn-primary:hover:not(:disabled) {
   background: var(--primary-hover);
   border-color: var(--primary-hover);
-}
-
-.btn-danger {
-  color: var(--danger);
-  border-color: var(--danger-border);
-  background: #fff;
-}
-
-.btn-danger:hover:not(:disabled) {
-  background: var(--danger-bg);
 }
 
 .btn-sm {
@@ -397,23 +388,6 @@ button {
   color: var(--primary);
 }
 
-.sb-add-form {
-  display: flex;
-  gap: 5px;
-  margin-top: 8px;
-}
-
-.sb-add-form input {
-  flex: 1;
-  min-width: 0;
-  padding: 6px 8px;
-  border: 1px solid var(--border-strong);
-  border-radius: 7px;
-  font-size: 12.5px;
-  font-family: "Lexend", sans-serif;
-  text-transform: uppercase;
-}
-
 .sidebar-footer {
   padding: 12px 14px;
   border-top: 1px solid var(--border);
@@ -427,39 +401,6 @@ button {
   margin-top: 0;
 }
 
-.sync-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-}
-
-.live-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 3px 9px;
-  border-radius: 999px;
-  font-size: 11.5px;
-  font-weight: 600;
-  background: var(--ok-bg);
-  color: var(--ok);
-  border: 1px solid var(--ok-border);
-}
-
-.live-pill.local {
-  background: var(--surface-alt);
-  color: var(--text-muted);
-  border-color: var(--border-strong);
-}
-
-.live-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
-}
-
 /* Main workspace */
 .main-area {
   flex: 1;
@@ -471,7 +412,7 @@ button {
 .main-topbar {
   position: sticky;
   top: 0;
-  z-index: 30;
+  z-index: 32;
   height: 60px;
   background: var(--surface);
   border-bottom: 1px solid var(--border);
@@ -683,15 +624,6 @@ button {
   color: var(--primary);
 }
 
-.select-sm {
-  padding: 6px 10px;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  font-size: 13px;
-  max-width: 100%;
-}
-
 .table-wrap {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
@@ -785,14 +717,6 @@ button {
   flex-wrap: wrap;
 }
 
-.hw-col-title {
-  font-weight: 700;
-  color: var(--text);
-  font-size: 13px;
-  line-height: 1.35;
-  margin-top: 4px;
-}
-
 .hw-col-meta {
   font-size: 11.5px;
   font-weight: 600;
@@ -869,22 +793,7 @@ button {
 }
 
 /* Smart Picker */
-.form-row {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 12px;
-  margin-bottom: 14px;
-}
-
-.field label {
-  display: block;
-  font-size: 12.5px;
-  font-weight: 700;
-  color: var(--text-muted);
-  margin-bottom: 5px;
-}
-
-.input, .textarea {
+.input {
   width: 100%;
   padding: 9px 11px;
   border: 1px solid var(--border-strong);
@@ -895,7 +804,7 @@ button {
   transition: border-color 0.12s, box-shadow 0.12s;
 }
 
-.input:focus, .textarea:focus {
+.input:focus {
   border-color: var(--primary);
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
 }
@@ -905,6 +814,8 @@ button {
   min-width: 0;
   max-width: 100%;
   min-height: 42px;
+  background: var(--surface);
+  text-align: left;
   -webkit-appearance: none;
   appearance: none;
 }
@@ -1037,7 +948,7 @@ button {
   left: 0;
   right: 0;
   top: calc(100% + 4px);
-  z-index: 30;
+  z-index: 25;
   background: var(--surface);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
@@ -1344,6 +1255,7 @@ button {
     font-size: 18px;
   }
   .ios-cal-nav-btn {
+    min-height: 36px;
     padding: 6px 10px;
     font-size: 13px;
   }
@@ -1360,6 +1272,22 @@ button {
   }
   .stat-val {
     font-size: 19px;
+  }
+  .missing-chip {
+    padding: 4px 9px;
+    font-size: 12px;
+  }
+  .session-list {
+    gap: 12px;
+  }
+  .session-list li {
+    flex-direction: column;
+    gap: 4px;
+  }
+  .absent-tag {
+    padding: 3px 8px;
+    line-height: 1.4;
+    border-radius: 7px;
   }
 }
 
@@ -1883,15 +1811,24 @@ button {
   }
   /* Keep 16px+ on editable controls so iOS Safari does not zoom on focus */
   .input,
-  .textarea,
-  .select-sm,
   .smart-input,
   .selected-item-detail,
   .attendance-reason {
     font-size: 16px;
   }
   .smart-input {
-    min-width: 120px;
+    min-width: 150px;
+  }
+  .smart-step-chip {
+    padding: 3px 4px 3px 9px;
+  }
+  .smart-step-chip button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    min-height: 24px;
+    border-radius: 4px;
   }
   .smart-dropdown {
     max-height: min(260px, 42dvh);
@@ -1903,10 +1840,29 @@ button {
   .selected-item-detail {
     width: 100%;
   }
+  .ios-cal-month-arrow {
+    width: 32px;
+    height: 32px;
+    font-size: 16px;
+  }
+  .ios-cal-nav-btn {
+    min-height: 34px;
+    padding: 6px 9px;
+  }
+  .ios-cal-cell {
+    width: 34px;
+    height: 34px;
+  }
   .preset-row .shortcut-btn {
-    padding: 10px 8px;
+    min-height: 38px;
+    padding: 9px 8px;
+  }
+  .btn-sm {
+    min-height: 38px;
+    padding: 7px 12px;
   }
   .filter-pill {
+    min-height: 34px;
     padding: 7px 12px;
   }
   .icon-btn,
@@ -1918,16 +1874,21 @@ button {
   .matrix-table td {
     padding: 10px 11px;
   }
+  .matrix-table .col-progress {
+    width: 68px;
+    white-space: nowrap;
+  }
   .matrix-table .col-student,
   .matrix-table .student-cell {
     position: sticky;
     left: 0;
     z-index: 2;
     width: auto;
-    min-width: 132px;
-    max-width: 160px;
+    min-width: 128px;
+    max-width: 146px;
     background: var(--surface);
-    box-shadow: 1px 0 0 var(--border);
+    border-right: 1px solid var(--border);
+    box-shadow: 2px 0 6px -2px rgba(15, 23, 42, 0.08);
   }
   .matrix-table thead th.col-student {
     z-index: 3;
@@ -1981,6 +1942,8 @@ button {
     left: 12px;
     right: 12px;
     bottom: calc(14px + env(safe-area-inset-bottom));
+    padding: 9px 14px;
+    font-size: 13px;
     text-align: center;
   }
 }
@@ -1988,5 +1951,21 @@ button {
 @media (max-width: 480px) {
   .main-topbar .schedule-tag {
     display: none;
+  }
+}
+
+@media (max-width: 860px) and (max-height: 500px) {
+  .sidebar-header {
+    height: 50px;
+  }
+  .sidebar-footer {
+    padding: 8px 12px;
+    gap: 6px;
+  }
+  .sidebar-footer .btn-sm,
+  .sidebar-footer .sb-add-class-btn {
+    min-height: 34px;
+    padding: 5px 10px;
+    font-size: 12.5px;
   }
 }
