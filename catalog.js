@@ -22,10 +22,11 @@ window.VSTEP_CATALOG = {
     ONB106: [
       { id: "roster-onb106-1", name: "Phạm Thu Hương" },
       { id: "roster-onb106-2", name: "Nguyễn Phúc Lợi" },
-      { id: "roster-onb106-3", name: "Nguyễn Ngọc Gia Ngân" },
-      { id: "roster-onb106-4", name: "Võ Phước Thịnh" },
-      { id: "roster-onb106-5", name: "Trương Quyền Trân" },
-      { id: "roster-onb106-6", name: "Lê Ngọc Tường Vy" }
+      { id: "roster-onb106-3", name: "Kim Hải Đăng" },
+      { id: "roster-onb106-4", name: "Nguyễn Ngọc Gia Ngân" },
+      { id: "roster-onb106-5", name: "Võ Phước Thịnh" },
+      { id: "roster-onb106-6", name: "Trương Quyền Trân" },
+      { id: "roster-onb106-7", name: "Lê Ngọc Tường Vy" }
     ]
   },
   SKILLS: {

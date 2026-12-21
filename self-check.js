@@ -64,7 +64,7 @@ assert.ok(fnNoun.some(o => o.kind === "item" && o.item.id === "fn:danh-tu"));
 
 // 2b. Foundation class rosters
 assert.strictEqual(catalog.CLASS_ROSTERS.ONB105.length, 8);
-assert.strictEqual(catalog.CLASS_ROSTERS.ONB106.length, 6);
+assert.strictEqual(catalog.CLASS_ROSTERS.ONB106.length, 7);
 
 // 3. Homework status matching across Speaking, Writing, Reading, Listening, Custom
 const spHw = catalog.ITEMS.find(i => i.id === "sp1:topic-advertising");
