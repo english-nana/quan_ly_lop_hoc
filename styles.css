@@ -145,7 +145,7 @@ button {
   width: 34px;
   height: 34px;
   border-radius: 9px;
-  background: var(--primary);
+  background: #0f172a;
   color: #fff;
   display: flex;
   align-items: center;
