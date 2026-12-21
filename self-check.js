@@ -172,9 +172,11 @@ const linesWithAbsent = core.buildAnnouncementLines({
 });
 assert.strictEqual(linesWithAbsent[2].segments[1].text, "Nguyễn Kim Trinh");
 
-// 6. IELTS Foundation (extra group, T3/5/6, separate catalog & listening table)
+// 6. IELTS Foundation (extra group, T3/5/6, deadline 23:00, separate catalog & listening/reading tables)
 assert.strictEqual(core.isIeltsClass("IELTS Foundation"), true);
 assert.strictEqual(core.isIeltsClass("CB221"), false);
+assert.strictEqual(core.getClassDeadlineHour("IELTS Foundation"), 23);
+assert.strictEqual(core.getDefaultDeadlineForSession("IELTS Foundation", "2026-12-22"), "2026-12-24T23:00");
 assert.strictEqual(core.getDefaultSessionDateForClass("IELTS Foundation", mon), "2026-12-18"); // Mon -> Fri (most recent T3/5/6)
 assert.strictEqual(core.stepSessionDateForClass("IELTS Foundation", "2026-12-22", 1), "2026-12-24"); // Tue -> Thu
 assert.strictEqual(core.stepSessionDateForClass("IELTS Foundation", "2026-12-24", 1), "2026-12-25"); // Thu -> Fri
@@ -189,13 +191,18 @@ const ieltsWr1Opts = core.querySuggestions("w1", "", ieltsCat);
 assert.ok(ieltsWr1Opts.some(o => o.kind === "subskill" && o.sub.id === "ielts_w1"));
 
 const ieltsLsHw = ieltsCat.ITEMS.find(i => i.id === "ielts-ls:ex-01");
+const ieltsRdHw = ieltsCat.ITEMS.find(i => i.id === "ielts-rd:gf-1");
+assert.deepEqual(ieltsRdHw.match, { table: "ielts_reading_submissions", exerciseId: "gf-1" });
 const ieltsSubs = {
   speaking: [],
   writing: [],
-  listening: [{ user_id: "s1", exercise_id: "ex-01", correct_count: 8, total_questions: 10, estimated_band: "6.5", is_submitted: true, submitted_at: "2026-12-22T10:00:00Z" }]
+  listening: [{ user_id: "s1", exercise_id: "ex-01", correct_count: 8, total_questions: 10, estimated_band: "6.5", is_submitted: true, submitted_at: "2026-12-22T10:00:00Z" }],
+  reading: [{ user_id: "s1", exercise_id: "gf-1", correct_count: 11, total_questions: 13, score_percent: 85, is_submitted: true, submitted_at: "2026-12-22T11:00:00Z" }]
 };
 assert.strictEqual(core.evaluateHomeworkStatus("s1", ieltsLsHw, {}, ieltsSubs).status, "done");
 assert.strictEqual(core.evaluateHomeworkStatus("s2", ieltsLsHw, {}, ieltsSubs).status, "missing");
+assert.strictEqual(core.evaluateHomeworkStatus("s1", ieltsRdHw, {}, ieltsSubs).status, "done");
+assert.strictEqual(core.evaluateHomeworkStatus("s2", ieltsRdHw, {}, ieltsSubs).status, "missing");
 
 const ieltsLines = core.buildAnnouncementLines({
   class_code: "IELTS Foundation",

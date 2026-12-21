@@ -59,7 +59,7 @@ window.VSTEP_CATALOG = {
         5
       ],
       "label": "Thứ 3, 5, 6",
-      "deadlineHour": 18,
+      "deadlineHour": 23,
       "group": "extra",
       "track": "ielts"
     }
@@ -4808,7 +4808,10 @@ window.VSTEP_CATALOG = {
         "title": "01. Cork – The Extraordinary Bark of the Cork Oak",
         "subtitle": "Vỏ cây sồi bần (Cork) — Chuẩn Passage 1 · Bài tập 1/4 · Note Completion",
         "meta": "Part gap-filling",
-        "match": null
+        "match": {
+          "table": "ielts_reading_submissions",
+          "exerciseId": "gf-1"
+        }
       },
       {
         "id": "ielts-rd:gf-2",
@@ -4818,7 +4821,10 @@ window.VSTEP_CATALOG = {
         "title": "02. The Coconut Palm – A Tree with Many Uses",
         "subtitle": "Cây dừa — Điền bảng (Có 1 từ và/hoặc 1 con số) · Bài tập 2/4 · Table Completion",
         "meta": "Part gap-filling",
-        "match": null
+        "match": {
+          "table": "ielts_reading_submissions",
+          "exerciseId": "gf-2"
+        }
       },
       {
         "id": "ielts-rd:gf-3",
@@ -4828,7 +4834,10 @@ window.VSTEP_CATALOG = {
         "title": "03. Indoor Vertical Farming",
         "subtitle": "Nông nghiệp thẳng đứng trong nhà — Tối đa 2 từ · Bài tập 3/4 · Summary Completion",
         "meta": "Part gap-filling",
-        "match": null
+        "match": {
+          "table": "ielts_reading_submissions",
+          "exerciseId": "gf-3"
+        }
       },
       {
         "id": "ielts-rd:gf-4",
@@ -4838,7 +4847,10 @@ window.VSTEP_CATALOG = {
         "title": "04. The Science of Human Laughter",
         "subtitle": "Khoa học về tiếng cười — Hộp từ A–H (Chuẩn Passage 2) · Bài tập 4/4 · Word Box (A–H)",
         "meta": "Part gap-filling",
-        "match": null
+        "match": {
+          "table": "ielts_reading_submissions",
+          "exerciseId": "gf-4"
+        }
       },
       {
         "id": "ielts-rd:mn-1",
@@ -4848,7 +4860,10 @@ window.VSTEP_CATALOG = {
         "title": "01. The Value of Children's Play",
         "subtitle": "Giá trị của vui chơi ở trẻ em — Có 1 tên bẫy thừa (A–E) · Bài tập 1/4 · Có phương án nhiễu",
         "meta": "Part matching-names",
-        "match": null
+        "match": {
+          "table": "ielts_reading_submissions",
+          "exerciseId": "mn-1"
+        }
       },
       {
         "id": "ielts-rd:mn-2",
@@ -4858,7 +4873,10 @@ window.VSTEP_CATALOG = {
         "title": "02. Remote Work and the Future of the Office",
         "subtitle": "Làm việc từ xa & Tương lai văn phòng — Luyện mẹo Tên xuất hiện 1 lần & Họ · Bài tập 2/4 · Mẹo Tên 1 lần & Họ",
         "meta": "Part matching-names",
-        "match": null
+        "match": {
+          "table": "ielts_reading_submissions",
+          "exerciseId": "mn-2"
+        }
       },
       {
         "id": "ielts-rd:mn-3",
@@ -4868,7 +4886,10 @@ window.VSTEP_CATALOG = {
         "title": "03. How Migrating Birds Find Their Way",
         "subtitle": "Cách chim di cư định hướng — Có dòng NB dùng lặp chữ cái! · Bài tập 3/4 · Có NB dùng lặp",
         "meta": "Part matching-names",
-        "match": null
+        "match": {
+          "table": "ielts_reading_submissions",
+          "exerciseId": "mn-3"
+        }
       },
       {
         "id": "ielts-rd:mn-4",
@@ -4878,7 +4899,10 @@ window.VSTEP_CATALOG = {
         "title": "04. Rethinking Modern Museums",
         "subtitle": "Tái định nghĩa bảo tàng hiện đại — Cẩn thận bẫy thái độ (A–F) · Bài tập 4/4 · Bẫy Đồng tình / Bác bỏ",
         "meta": "Part matching-names",
-        "match": null
+        "match": {
+          "table": "ielts_reading_submissions",
+          "exerciseId": "mn-4"
+        }
       },
       {
         "id": "ielts-rd:mc-1",
@@ -4888,7 +4912,10 @@ window.VSTEP_CATALOG = {
         "title": "01. Ecotourism",
         "subtitle": "Du lịch sinh thái — Phân biệt bẫy thông tin không được nhắc đến · Bài tập 1/8 · Chọn 1 đáp án (A–C)",
         "meta": "Part multiple-choice",
-        "match": null
+        "match": {
+          "table": "ielts_reading_submissions",
+          "exerciseId": "mc-1"
+        }
       },
       {
         "id": "ielts-rd:mc-2",
@@ -4898,7 +4925,10 @@ window.VSTEP_CATALOG = {
         "title": "02. The Placebo Effect",
         "subtitle": "Hiệu ứng giả dược — Phân biệt định nghĩa và đối tượng kê đơn · Bài tập 2/8 · Chọn 1 đáp án (A–C)",
         "meta": "Part multiple-choice",
-        "match": null
+        "match": {
+          "table": "ielts_reading_submissions",
+          "exerciseId": "mc-2"
+        }
       },
       {
         "id": "ielts-rd:mc-3",
@@ -4908,7 +4938,10 @@ window.VSTEP_CATALOG = {
         "title": "03. Super-Earth HD 40307g and the 'Goldilocks' Zone",
         "subtitle": "Siêu Trái Đất HD 40307g — Phân biệt vùng quỹ đạo và bề mặt hành tinh · Bài tập 3/8 · Chọn 1 đáp án (A–D)",
         "meta": "Part multiple-choice",
-        "match": null
+        "match": {
+          "table": "ielts_reading_submissions",
+          "exerciseId": "mc-3"
+        }
       },
       {
         "id": "ielts-rd:mc-4",
@@ -4918,7 +4951,10 @@ window.VSTEP_CATALOG = {
         "title": "04. IQ and the Flynn Effect",
         "subtitle": "Chỉ số IQ và Hiệu ứng Flynn — Nhận diện từ đồng nghĩa về định nghĩa & xu hướng · Bài tập 4/8 · Chọn 1 đáp án (A–C)",
         "meta": "Part multiple-choice",
-        "match": null
+        "match": {
+          "table": "ielts_reading_submissions",
+          "exerciseId": "mc-4"
+        }
       },
       {
         "id": "ielts-rd:mc-5",
@@ -4928,7 +4964,10 @@ window.VSTEP_CATALOG = {
         "title": "05. Learning Styles",
         "subtitle": "Phong cách học tập — Nhận diện bẫy từ tuyệt đối (all / never) · Bài tập 5/8 · Chọn 1 đáp án (A–C)",
         "meta": "Part multiple-choice",
-        "match": null
+        "match": {
+          "table": "ielts_reading_submissions",
+          "exerciseId": "mc-5"
+        }
       },
       {
         "id": "ielts-rd:mc-6",
@@ -4938,7 +4977,10 @@ window.VSTEP_CATALOG = {
         "title": "06. Mindsets and Success (Carol Dweck)",
         "subtitle": "Tư duy cố định & Tư duy phát triển — Dạng chọn 2 đáp án đúng · Bài tập 6/8 · Chọn TWO đáp án (A–D)",
         "meta": "Part multiple-choice",
-        "match": null
+        "match": {
+          "table": "ielts_reading_submissions",
+          "exerciseId": "mc-6"
+        }
       },
       {
         "id": "ielts-rd:mc-7",
@@ -4948,7 +4990,10 @@ window.VSTEP_CATALOG = {
         "title": "07. The Thames Tunnel",
         "subtitle": "Đường hầm sông Thames — Dạng chọn 3 đáp án đúng · Bài tập 7/8 · Chọn THREE đáp án (A–F)",
         "meta": "Part multiple-choice",
-        "match": null
+        "match": {
+          "table": "ielts_reading_submissions",
+          "exerciseId": "mc-7"
+        }
       },
       {
         "id": "ielts-rd:mc-8",
@@ -4958,7 +5003,10 @@ window.VSTEP_CATALOG = {
         "title": "08. Behaviour Management in US Schools",
         "subtitle": "Quản lý hành vi ở trường học Mỹ — Dạng chọn tiêu đề đúng nhất · Bài tập 8/8 · Chọn Tiêu đề (Choose the title)",
         "meta": "Part multiple-choice",
-        "match": null
+        "match": {
+          "table": "ielts_reading_submissions",
+          "exerciseId": "mc-8"
+        }
       },
       {
         "id": "ielts-rd:mi-1",
@@ -4968,7 +5016,10 @@ window.VSTEP_CATALOG = {
         "title": "01. Five Reviews of the Wellington Hotel",
         "subtitle": "Năm bài đánh giá về khách sạn Wellington — Đề thật Cambridge IELTS 14 · Bài tập 1/4 · Cambridge IELTS 14 GT (Test 2 · A–E)",
         "meta": "Part matching-info",
-        "match": null
+        "match": {
+          "table": "ielts_reading_submissions",
+          "exerciseId": "mi-1"
+        }
       },
       {
         "id": "ielts-rd:mi-2",
@@ -4978,7 +5029,10 @@ window.VSTEP_CATALOG = {
         "title": "02. What's the Best Rice Cooker for You?",
         "subtitle": "Chọn nồi cơm điện phù hợp nhất — Đề thật Cambridge IELTS 15 · Bài tập 2/4 · Cambridge IELTS 15 GT (Test 1 · A–E)",
         "meta": "Part matching-info",
-        "match": null
+        "match": {
+          "table": "ielts_reading_submissions",
+          "exerciseId": "mi-2"
+        }
       },
       {
         "id": "ielts-rd:mi-3",
@@ -4988,7 +5042,10 @@ window.VSTEP_CATALOG = {
         "title": "03. Local Museums",
         "subtitle": "Năm bảo tàng địa phương ở Anh — Đề thật Cambridge IELTS 15 · Bài tập 3/4 · Cambridge IELTS 15 GT (Test 2 · A–E)",
         "meta": "Part matching-info",
-        "match": null
+        "match": {
+          "table": "ielts_reading_submissions",
+          "exerciseId": "mi-3"
+        }
       },
       {
         "id": "ielts-rd:mi-4",
@@ -4998,7 +5055,10 @@ window.VSTEP_CATALOG = {
         "title": "04. Which Keyboard Should You Buy?",
         "subtitle": "Nên mua loại bàn phím máy tính nào? — Đề thật Cambridge IELTS 15 · Bài tập 4/4 · Cambridge IELTS 15 GT (Test 3 · A–F)",
         "meta": "Part matching-info",
-        "match": null
+        "match": {
+          "table": "ielts_reading_submissions",
+          "exerciseId": "mi-4"
+        }
       },
       {
         "id": "ielts-w1:wr-t1-1",

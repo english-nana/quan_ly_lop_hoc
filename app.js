@@ -397,6 +397,26 @@
       return { status: "missing", label: "Chưa làm", subtext: "Chưa nộp bài nghe", manual: false, submittedAt: null };
     }
 
+    if (m.table === "ielts_reading_submissions") {
+      const row = (subs.reading || []).find(
+        r => r.user_id === studentId && r.exercise_id === m.exerciseId && r.is_submitted !== false
+      );
+      if (row) {
+        const ts = row.submitted_at || row.updated_at;
+        const scoreStr = row.total_questions
+          ? `${row.correct_count || 0}/${row.total_questions}${row.score_percent != null ? " (" + row.score_percent + "%)" : ""}`
+          : "Đã nộp";
+        return {
+          status: "done",
+          label: "Xong",
+          subtext: `${scoreStr}${ts ? " · " + formatDateTimeVi(ts) : ""}`,
+          manual: false,
+          submittedAt: ts ? new Date(ts).getTime() : null
+        };
+      }
+      return { status: "missing", label: "Chưa làm", subtext: "Chưa nộp bài đọc", manual: false, submittedAt: null };
+    }
+
     return { status: "missing", label: "Chưa làm", subtext: "", manual: false, submittedAt: null };
   }
 
@@ -636,7 +656,7 @@
     })(),
     classMeta: loadLocalJson(LS_META_KEY, {}),
     submissions: { speaking: [], writing: [], reading: [] },
-    ieltsSubmissions: { speaking: [], writing: [], listening: [] },
+    ieltsSubmissions: { speaking: [], writing: [], listening: [], reading: [] },
 
     form: createEmptyForm("CB221"),
     calViewYm: "",
@@ -868,10 +888,11 @@
     const client = getIeltsClient();
     if (!client) return;
     try {
-      const [profRes, spRes, lsRes, wrRes] = await Promise.all([
+      const [profRes, spRes, lsRes, rdRes, wrRes] = await Promise.all([
         fetchAllRows(() => client.from("profiles").select("id, email, full_name, last_active_at").order("full_name", { ascending: true })),
         fetchAllRows(() => client.from("speaking_attempts").select("id, user_id, topic_id, question_id, is_submitted, submitted_at, created_at").or("is_submitted.eq.true,submitted_at.not.is.null")),
         fetchAllRows(() => client.from("ielts_listening_submissions").select("id, user_id, exercise_id, correct_count, total_questions, score_percent, estimated_band, is_submitted, submitted_at, updated_at")),
+        fetchAllRows(() => client.from("ielts_reading_submissions").select("id, user_id, exercise_id, correct_count, total_questions, score_percent, is_submitted, submitted_at, updated_at")),
         fetchAllRows(() => client.from("writing_submissions").select("id, user_id, lesson_id, word_count, is_submitted, submitted_at, updated_at"))
       ]);
       const profiles = (profRes.data || []).filter(p => !isHiddenAdmin(p.email, p.full_name));
@@ -886,6 +907,7 @@
       state.ieltsSubmissions = {
         speaking: spRes.data || [],
         listening: lsRes.data || [],
+        reading: rdRes.error ? [] : (rdRes.data || []),
         writing: wrRes.data || []
       };
       state.lastSyncedAt = new Date();
@@ -913,6 +935,7 @@
       .channel("ielts-class-manager-live")
       .on("postgres_changes", { event: "*", schema: "public", table: "speaking_attempts" }, refresh)
       .on("postgres_changes", { event: "*", schema: "public", table: "ielts_listening_submissions" }, refresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "ielts_reading_submissions" }, refresh)
       .on("postgres_changes", { event: "*", schema: "public", table: "writing_submissions" }, refresh)
       .subscribe();
   }
