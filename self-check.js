@@ -213,4 +213,13 @@ const ieltsLines = core.buildAnnouncementLines({
 });
 assert.strictEqual(ieltsLines[0].text, "LỚP IELTS FOUNDATION (Thứ 3, 22/12/2026)");
 
+// 6b. IELTS student cleanup (hide testing, strip IELTS Basic prefix)
+assert.strictEqual(core.stripIeltsPrefix("[IELTS Basic] Nguyễn Minh Anh"), "Nguyễn Minh Anh");
+assert.strictEqual(core.stripIeltsPrefix("IELTS Basic - Trần Lan"), "Trần Lan");
+assert.strictEqual(core.stripIeltsPrefix("IELTS Basic Lê Vy"), "Lê Vy");
+assert.strictEqual(core.stripIeltsPrefix("Nguyễn An"), "Nguyễn An");
+assert.strictEqual(core.isHiddenIeltsStudent("testing@gmail.com", "Testing"), true);
+assert.strictEqual(core.isHiddenIeltsStudent("abc@gmail.com", "[IELTS Basic] Testing"), true);
+assert.strictEqual(core.isHiddenIeltsStudent("abc@gmail.com", "[IELTS Basic] Nguyễn An"), false);
+
 console.log("ALL SELF-CHECKS PASSED!");

@@ -520,6 +520,8 @@
     isPastDeadline,
     isIeltsClass,
     getCatalogForClass,
+    stripIeltsPrefix,
+    isHiddenIeltsStudent,
     querySuggestions,
     evaluateHomeworkStatus,
     buildAnnouncementLines,
@@ -591,6 +593,20 @@
     const e = String(email || "").trim().toLowerCase();
     const n = String(rawName || "").trim().toLowerCase();
     return e === ADMIN_EMAIL || e.startsWith("mtung0208@") || n === "mtung0208";
+  }
+
+  function stripIeltsPrefix(rawName) {
+    return String(rawName || "")
+      .trim()
+      .replace(/^(?:\[\s*ielts(?:\s+(?:basic|foundation))?\s*\]|ielts\s+(?:basic|foundation))(?:\s*[-:–·]\s*|\s+)/i, "")
+      .trim();
+  }
+
+  function isHiddenIeltsStudent(email, rawName) {
+    const e = String(email || "").trim().toLowerCase();
+    const n = stripIeltsPrefix(rawName).toLowerCase();
+    const raw = String(rawName || "").trim().toLowerCase();
+    return isHiddenAdmin(email, rawName) || n === "testing" || raw.includes("testing") || e.startsWith("testing@");
   }
 
   function loadLocalJson(key, fallback) {
@@ -895,15 +911,18 @@
         fetchAllRows(() => client.from("ielts_reading_submissions").select("id, user_id, exercise_id, correct_count, total_questions, score_percent, is_submitted, submitted_at, updated_at")),
         fetchAllRows(() => client.from("writing_submissions").select("id, user_id, lesson_id, word_count, is_submitted, submitted_at, updated_at"))
       ]);
-      const profiles = (profRes.data || []).filter(p => !isHiddenAdmin(p.email, p.full_name));
-      state.ieltsStudents = profiles.map(p => ({
-        id: p.id,
-        name: String(p.full_name || p.email || "Học viên").trim(),
-        className: "IELTS Foundation",
-        email: p.email || "",
-        lastActiveAt: p.last_active_at || "",
-        source: "ielts"
-      }));
+      const profiles = (profRes.data || []).filter(p => !isHiddenIeltsStudent(p.email, p.full_name));
+      state.ieltsStudents = profiles.map(p => {
+        const cleanName = stripIeltsPrefix(p.full_name) || String(p.email || "Học viên").trim();
+        return {
+          id: p.id,
+          name: cleanName,
+          className: "IELTS Foundation",
+          email: p.email || "",
+          lastActiveAt: p.last_active_at || "",
+          source: "ielts"
+        };
+      });
       state.ieltsSubmissions = {
         speaking: spRes.data || [],
         listening: lsRes.data || [],
