@@ -4,11 +4,6 @@
   const ADMIN_EMAIL = "mtung0208@gmail.com";
   const LS_SESSIONS_KEY = "vstep_cm_sessions_v1";
   const LS_META_KEY = "vstep_cm_meta_v1";
-  const loc = window.location || {};
-  const ZALO_BRIDGE_ENDPOINTS =
-    loc.port === "4891" && (loc.hostname === "localhost" || loc.hostname === "127.0.0.1")
-      ? ["/send"]
-      : ["http://localhost:4891/send", "http://127.0.0.1:4891/send"];
 
   const TAB_TITLES = {
     log: "Nội dung buổi học",
@@ -464,8 +459,7 @@
       homeworkItems: [],
       deadlineAt: getDefaultDeadlineForSession(cls, sessionDate),
       deadlineNote: "",
-      absentMap: {},
-      sessionNote: ""
+      absentMap: {}
     };
   }
 
@@ -478,9 +472,7 @@
     dbNotice: "",
     showSqlModal: false,
     mobileSidebarOpen: false,
-    sendingZalo: false,
-    zaloBridgeOk: null, // null | true | false
-    zaloGroupDraft: "",
+    zaloLinkDraft: "",
 
     activeClass: "CB221",
     activeTab: "log", // "log" | "progress" | "history"
@@ -1005,12 +997,6 @@
                 Đồng bộ bài nộp VSTEP
               </button>`
             : ""}
-          <div class="sync-row" style="font-size:11.5px;color:var(--text-soft);">
-            <span>Zalo Mac:</span>
-            <strong style="color:${state.zaloBridgeOk === true ? "var(--ok)" : (state.zaloBridgeOk === false ? "var(--danger)" : "var(--text-soft)")};">
-              ${state.zaloBridgeOk === true ? "Đã kết nối" : (state.zaloBridgeOk === false ? "Chưa kết nối" : "Đang kiểm tra...")}
-            </strong>
-          </div>
         </div>
       </aside>
       <div class="sidebar-backdrop ${state.mobileSidebarOpen ? "open" : ""}" id="sidebar-backdrop"></div>
@@ -1357,83 +1343,44 @@
     `;
   }
 
-  function getZaloGroupName(classCode) {
+  function getZaloGroupLink(classCode) {
     const meta = state.classMeta[classCode];
     const saved = meta && typeof meta.display_note === "string" ? meta.display_note.trim() : "";
-    return saved || classCode;
+    return /^https?:\/\//i.test(saved) ? saved : "";
   }
 
-  async function sendSessionToZalo(session) {
-    if (state.sendingZalo) return;
-    const message = formatZaloAnnouncement(session);
-    const groupName = getZaloGroupName(session.class_code);
-    state.sendingZalo = true;
-    render();
-
-    const bodyText = JSON.stringify({ groupName, message, autoSend: true });
-    let lastNetworkError = true;
-    let serverError = "";
-
-    for (const endpoint of ZALO_BRIDGE_ENDPOINTS) {
+  async function copyTextSafe(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
       try {
-        const opts = {
-          method: "POST",
-          // text/plain avoids unnecessary CORS preflight while server still parses JSON
-          headers: { "Content-Type": "text/plain;charset=UTF-8" },
-          body: bodyText
-        };
-        if (endpoint.startsWith("http://")) opts.targetAddressSpace = "loopback";
-        const resp = await fetch(endpoint, opts);
-        lastNetworkError = false;
-        const data = await resp.json().catch(() => ({}));
-        if (resp.ok && data.ok) {
-          state.sendingZalo = false;
-          state.zaloBridgeOk = true;
-          render();
-          showToast(`Đã tự động gửi thông báo lên nhóm Zalo "${groupName}"!`, 4000);
-          return;
-        }
-        serverError = data.error || `Lỗi cầu nối (${resp.status})`;
-        break;
-      } catch (_err) {
-        lastNetworkError = true;
-      }
-    }
-
-    if (navigator.clipboard) {
-      try { await navigator.clipboard.writeText(message); } catch (_e) {}
-    }
-
-    state.sendingZalo = false;
-    if (lastNetworkError) state.zaloBridgeOk = false;
-    render();
-    if (!lastNetworkError && serverError) {
-      showToast(serverError + " (đã copy sẵn thông báo).", 9000);
-    } else if (window.location.protocol === "https:") {
-      showToast("Chrome đang chặn HTTPS gọi localhost:4891 — bấm biểu tượng cài đặt bên trái thanh địa chỉ chọn Local network: Allow, hoặc mở http://localhost:4891 (đã copy sẵn thông báo).", 9000);
-    } else {
-      showToast("Chưa bật cầu nối Zalo Mac (Chay-Zalo-Bridge.command) — đã copy sẵn thông báo.", 7000);
-    }
-  }
-
-  async function checkZaloBridgeHealth() {
-    const healthUrls =
-      loc.port === "4891" && (loc.hostname === "localhost" || loc.hostname === "127.0.0.1")
-        ? ["/health"]
-        : ["http://localhost:4891/health", "http://127.0.0.1:4891/health"];
-    for (const url of healthUrls) {
-      try {
-        const opts = url.startsWith("http://") ? { targetAddressSpace: "loopback" } : {};
-        const resp = await fetch(url, opts);
-        if (resp.ok) {
-          state.zaloBridgeOk = true;
-          render();
-          return;
-        }
+        await navigator.clipboard.writeText(text);
+        return true;
       } catch (_e) {}
     }
-    state.zaloBridgeOk = false;
-    render();
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return ok;
+    } catch (_e) {
+      return false;
+    }
+  }
+
+  async function exportSessionToZalo(session) {
+    const message = formatZaloAnnouncement(session);
+    const copied = await copyTextSafe(message);
+    const zaloUrl = getZaloGroupLink(session.class_code);
+    if (zaloUrl) {
+      window.open(zaloUrl, "_blank", "noopener,noreferrer");
+      showToast(copied ? "Đã copy thông báo & mở nhóm Zalo — chỉ cần Cmd+V rồi Enter!" : "Đã mở nhóm Zalo (không tự copy được).");
+    } else {
+      showToast(copied ? `Đã copy thông báo lớp ${session.class_code} — dán vào Zalo (Cmd+V).` : "Không copy được, vui lòng thử lại.");
+    }
   }
 
   function buildSessionRowFromForm() {
@@ -1556,8 +1503,8 @@
         <button type="button" class="btn" id="btn-save-session">
           ${state.editingSessionId ? "Lưu thay đổi" : "Chỉ lưu"}
         </button>
-        <button type="button" class="btn btn-primary" id="btn-save-and-zalo" ${state.sendingZalo ? "disabled" : ""}>
-          ${state.sendingZalo ? "Đang gửi Zalo..." : `Lưu & Gửi Zalo (${escapeHtml(getZaloGroupName(state.activeClass))})`}
+        <button type="button" class="btn btn-primary" id="btn-save-and-zalo">
+          ${getZaloGroupLink(state.activeClass) ? "Lưu & Mở Zalo" : "Lưu & Copy Zalo"}
         </button>
       </div>
     `;
@@ -1591,17 +1538,17 @@
           </form>
         </div>
 
-        <form id="form-zalo-group" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-          <label for="inp-zalo-group" class="card-hint" style="font-weight:700;color:var(--text-muted);">Tên nhóm Zalo tự động gửi:</label>
+        <form id="form-zalo-link" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <label for="inp-zalo-link" class="card-hint" style="font-weight:700;color:var(--text-muted);">Link nhóm Zalo lớp:</label>
           <input
-            type="text"
-            id="inp-zalo-group"
+            type="url"
+            id="inp-zalo-link"
             class="input"
-            style="width:230px;padding:5px 9px;font-size:13px;"
-            value="${escapeHtml(state.zaloGroupDraft || getZaloGroupName(state.activeClass))}"
-            placeholder="Tên chính xác của nhóm Zalo..."
+            style="width:260px;padding:5px 9px;font-size:13px;"
+            value="${escapeHtml(state.zaloLinkDraft || getZaloGroupLink(state.activeClass))}"
+            placeholder="https://zalo.me/g/..."
           />
-          <button type="submit" class="btn btn-sm">Lưu tên nhóm</button>
+          <button type="submit" class="btn btn-sm">Lưu link</button>
         </form>
 
         ${absenceList.length > 0 ? `
@@ -1639,7 +1586,9 @@
                     : `<span class="status-badge done">Đủ lớp</span>`}
                 </div>
                 <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                  <button type="button" class="btn btn-sm btn-primary" data-send-zalo="${escapeHtml(s.id)}" ${state.sendingZalo ? "disabled" : ""}>Gửi Zalo</button>
+                  <button type="button" class="btn btn-sm btn-primary" data-export-zalo="${escapeHtml(s.id)}">
+                    ${getZaloGroupLink(state.activeClass) ? "Copy & Mở Zalo" : "Copy Zalo"}
+                  </button>
                   <button type="button" class="btn btn-sm" data-view-session-progress="${escapeHtml(s.id)}">Xem tiến độ</button>
                   <button type="button" class="btn btn-sm" data-edit-session="${escapeHtml(s.id)}">Sửa</button>
                   <button type="button" class="btn btn-sm btn-danger" data-delete-session="${escapeHtml(s.id)}">Xóa</button>
@@ -1824,7 +1773,6 @@ grant select, insert, update, delete on table public.class_meta to authenticated
       }
 
       if (target.closest("#btn-refresh")) {
-        checkZaloBridgeHealth();
         await loadCloudData(false);
         showToast("Đã đồng bộ dữ liệu mới nhất.");
         return;
@@ -1863,7 +1811,7 @@ grant select, insert, update, delete on table public.class_meta to authenticated
           state.editingSessionId = "";
           state.form = createEmptyForm(cls);
           state.calViewYm = "";
-          state.zaloGroupDraft = "";
+          state.zaloLinkDraft = "";
         }
         render();
         return;
@@ -1883,7 +1831,7 @@ grant select, insert, update, delete on table public.class_meta to authenticated
           state.editingSessionId = "";
           state.form = createEmptyForm(cls);
           state.calViewYm = "";
-          state.zaloGroupDraft = "";
+          state.zaloLinkDraft = "";
         }
         render();
         window.scrollTo(0, 0);
@@ -2065,7 +2013,7 @@ grant select, insert, update, delete on table public.class_meta to authenticated
           render();
           window.scrollTo(0, 0);
           if (shouldSendZalo) {
-            await sendSessionToZalo(row);
+            await exportSessionToZalo(row);
           } else {
             showToast("Đã lưu buổi dạy thành công!");
           }
@@ -2073,10 +2021,10 @@ grant select, insert, update, delete on table public.class_meta to authenticated
         return;
       }
 
-      const sendZaloBtn = target.closest("[data-send-zalo]");
-      if (sendZaloBtn) {
-        const sess = state.sessions.find(x => x.id === sendZaloBtn.getAttribute("data-send-zalo"));
-        if (sess) await sendSessionToZalo(sess);
+      const exportZaloBtn = target.closest("[data-export-zalo]");
+      if (exportZaloBtn) {
+        const sess = state.sessions.find(x => x.id === exportZaloBtn.getAttribute("data-export-zalo"));
+        if (sess) await exportSessionToZalo(sess);
         return;
       }
 
@@ -2128,8 +2076,7 @@ grant select, insert, update, delete on table public.class_meta to authenticated
             homeworkItems: JSON.parse(JSON.stringify(s.homework_items || [])),
             deadlineAt: s.deadline_at ? toLocalInputValue(s.deadline_at) : "",
             deadlineNote: s.deadline_note || "",
-            absentMap,
-            sessionNote: s.session_note || ""
+            absentMap
           };
           state.activeTab = "log";
           render();
@@ -2194,12 +2141,11 @@ grant select, insert, update, delete on table public.class_meta to authenticated
         return;
       }
       if (t.id === "inp-session-date") state.form.sessionDate = t.value;
-      else if (t.id === "inp-session-note") state.form.sessionNote = t.value;
       else if (t.id === "inp-deadline-at") state.form.deadlineAt = t.value;
       else if (t.id === "inp-deadline-note") state.form.deadlineNote = t.value;
       else if (t.id === "inp-new-class") state.newClassInput = t.value;
       else if (t.id === "inp-extra-student") state.newExtraStudentName = t.value;
-      else if (t.id === "inp-zalo-group") state.zaloGroupDraft = t.value;
+      else if (t.id === "inp-zalo-link") state.zaloLinkDraft = t.value;
     });
 
     app.addEventListener("keydown", e => {
@@ -2262,17 +2208,21 @@ grant select, insert, update, delete on table public.class_meta to authenticated
         showToast(`Đã thêm lớp ${code}`);
         return;
       }
-      if (e.target.id === "form-zalo-group") {
+      if (e.target.id === "form-zalo-link") {
         e.preventDefault();
-        const inp = document.getElementById("inp-zalo-group");
-        const val = String((inp ? inp.value : state.zaloGroupDraft) || "").trim();
+        const inp = document.getElementById("inp-zalo-link");
+        const val = String((inp ? inp.value : state.zaloLinkDraft) || "").trim();
+        if (val && !/^https?:\/\//i.test(val)) {
+          showToast("Link nhóm Zalo cần bắt đầu bằng https:// (VD: https://zalo.me/g/...).");
+          return;
+        }
         const meta = state.classMeta[state.activeClass] || { display_note: "", extra_students: [] };
         meta.display_note = val;
         state.classMeta[state.activeClass] = meta;
-        state.zaloGroupDraft = "";
+        state.zaloLinkDraft = "";
         await persistClassMeta(state.activeClass);
         render();
-        showToast(`Đã lưu tên nhóm Zalo: "${val || state.activeClass}"`);
+        showToast(val ? "Đã lưu link nhóm Zalo!" : "Đã xóa link nhóm Zalo.");
         return;
       }
       if (e.target.id === "form-add-extra-student") {
@@ -2293,5 +2243,4 @@ grant select, insert, update, delete on table public.class_meta to authenticated
   bindEvents();
   render();
   initBackgroundSync();
-  checkZaloBridgeHealth();
 })();
