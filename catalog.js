@@ -1,4 +1,4 @@
-// Tự động tổng hợp từ VSTEP Foundation, VSTEP Speaking, VSTEP Writing và VSTEP Reading & Listening
+// Tự động tổng hợp từ VSTEP (Foundation/Speaking/Writing/Reading & Listening) và IELTS Foundation
 window.VSTEP_CATALOG = {
   "DEFAULT_CLASSES": [
     "CB221",
@@ -51,6 +51,17 @@ window.VSTEP_CATALOG = {
       ],
       "label": "Thứ 3, 5, 7",
       "deadlineHour": 19
+    },
+    "IELTS Foundation": {
+      "days": [
+        2,
+        4,
+        5
+      ],
+      "label": "Thứ 3, 5, 6",
+      "deadlineHour": 18,
+      "group": "extra",
+      "track": "ielts"
     }
   },
   "CLASS_ROSTERS": {
@@ -3580,5 +3591,1688 @@ window.VSTEP_CATALOG = {
         "07"
       ]
     }
-  ]
+  ],
+  "IELTS_CATALOG": {
+    "SUBSKILLS": [
+      {
+        "id": "ielts_sp1",
+        "skill": "speaking",
+        "label": "Speaking Part 1",
+        "desc": "45 chủ đề (IELTS Speaking Part 1)",
+        "aliases": [
+          "sp",
+          "sp1",
+          "s1",
+          "speaking",
+          "speaking 1",
+          "speaking part 1",
+          "noi",
+          "part 1"
+        ]
+      },
+      {
+        "id": "ielts_ls",
+        "skill": "listening",
+        "label": "Listening",
+        "desc": "15 bài Survival English (Unit Three)",
+        "aliases": [
+          "ls",
+          "listening",
+          "nghe",
+          "ex",
+          "survival",
+          "unit 3",
+          "unit three"
+        ]
+      },
+      {
+        "id": "ielts_rd",
+        "skill": "reading",
+        "label": "Reading",
+        "desc": "20 bài IELTS Reading Tinh Gọn",
+        "aliases": [
+          "rd",
+          "reading",
+          "doc",
+          "passage",
+          "gap fill",
+          "tfng"
+        ]
+      },
+      {
+        "id": "ielts_w1",
+        "skill": "writing",
+        "label": "Writing Task 1",
+        "desc": "11 bài học & biểu đồ Task 1",
+        "aliases": [
+          "wr",
+          "wr1",
+          "w1",
+          "t1",
+          "task 1",
+          "writing 1",
+          "writing task 1",
+          "viet",
+          "chart",
+          "bieu do"
+        ]
+      },
+      {
+        "id": "ielts_w2",
+        "skill": "writing",
+        "label": "Writing Foundation",
+        "desc": "10 Unit cơ bản (Units 01–10)",
+        "aliases": [
+          "wr",
+          "wrf",
+          "fn",
+          "foundation",
+          "writing",
+          "viet",
+          "unit"
+        ]
+      }
+    ],
+    "SUBSKILL_GROUPS": [],
+    "ITEMS": [
+      {
+        "id": "ielts-sp1:topic-home",
+        "skill": "speaking",
+        "subSkill": "ielts_sp1",
+        "subLabel": "Speaking Part 1",
+        "title": "Home & Accommodation",
+        "subtitle": "Nhà ở & Không gian sống · Nhóm 1: Nhà ở & Đô thị",
+        "meta": "10 câu",
+        "match": {
+          "table": "speaking_attempts",
+          "topicId": "topic-home",
+          "questionIds": [
+            "home_q2",
+            "home_q3",
+            "home_q5",
+            "home_q6",
+            "home_q8",
+            "home_q15",
+            "home_q16",
+            "home_q18",
+            "home_q19",
+            "home_q20"
+          ]
+        }
+      },
+      {
+        "id": "ielts-sp1:topic-area",
+        "skill": "speaking",
+        "subSkill": "ielts_sp1",
+        "subLabel": "Speaking Part 1",
+        "title": "The area you live in",
+        "subtitle": "Khu vực bạn đang sống · Nhóm 1: Nhà ở & Đô thị",
+        "meta": "7 câu",
+        "match": {
+          "table": "speaking_attempts",
+          "topicId": "topic-area",
+          "questionIds": [
+            "area_q1",
+            "area_q2",
+            "area_q3",
+            "area_q4",
+            "area_q5",
+            "area_q6",
+            "area_q7"
+          ]
+        }
+      },
+      {
+        "id": "ielts-sp1:topic-hometown",
+        "skill": "speaking",
+        "subSkill": "ielts_sp1",
+        "subLabel": "Speaking Part 1",
+        "title": "Hometown",
+        "subtitle": "Quê hương của bạn · Nhóm 1: Nhà ở & Đô thị",
+        "meta": "8 câu",
+        "match": {
+          "table": "speaking_attempts",
+          "topicId": "topic-hometown",
+          "questionIds": [
+            "hometown_q1",
+            "hometown_q2",
+            "hometown_q8",
+            "hometown_q9",
+            "hometown_q15",
+            "hometown_q16",
+            "hometown_q17",
+            "hometown_q18"
+          ]
+        }
+      },
+      {
+        "id": "ielts-sp1:topic-city",
+        "skill": "speaking",
+        "subSkill": "ielts_sp1",
+        "subLabel": "Speaking Part 1",
+        "title": "The city you live in",
+        "subtitle": "Thành phố bạn đang sống · Nhóm 1: Nhà ở & Đô thị",
+        "meta": "9 câu",
+        "match": {
+          "table": "speaking_attempts",
+          "topicId": "topic-city",
+          "questionIds": [
+            "city_q1",
+            "city_q3",
+            "city_q4",
+            "city_q6",
+            "city_q7",
+            "city_q8",
+            "city_q9",
+            "city_q10",
+            "city_q11"
+          ]
+        }
+      },
+      {
+        "id": "ielts-sp1:topic-parks",
+        "skill": "speaking",
+        "subSkill": "ielts_sp1",
+        "subLabel": "Speaking Part 1",
+        "title": "Public gardens and parks",
+        "subtitle": "Công viên & Vườn công cộng · Nhóm 1: Nhà ở & Đô thị",
+        "meta": "6 câu",
+        "match": {
+          "table": "speaking_attempts",
+          "topicId": "topic-parks",
+          "questionIds": [
+            "parks_q1",
+            "parks_q2",
+            "parks_q4",
+            "parks_q6",
+            "parks_q7",
+            "parks_q8"
+          ]
+        }
+      },
+      {
+        "id": "ielts-sp1:topic-work-studies",
+        "skill": "speaking",
+        "subSkill": "ielts_sp1",
+        "subLabel": "Speaking Part 1",
+        "title": "Work or Studies",
+        "subtitle": "Công việc & Học tập · Nhóm 2: Công việc & Học tập",
+        "meta": "10 câu",
+        "match": {
+          "table": "speaking_attempts",
+          "topicId": "topic-work-studies",
+          "questionIds": [
+            "work_q1",
+            "work_q2",
+            "work_q3",
+            "work_q9",
+            "work_q8",
+            "work_q12",
+            "work_q4",
+            "work_q5",
+            "work_q10",
+            "work_q23"
+          ]
+        }
+      },
+      {
+        "id": "ielts-sp1:topic-secondary-school",
+        "skill": "speaking",
+        "subSkill": "ielts_sp1",
+        "subLabel": "Speaking Part 1",
+        "title": "Secondary school",
+        "subtitle": "Trường cấp 2 · Nhóm 2: Công việc & Học tập",
+        "meta": "4 câu",
+        "match": {
+          "table": "speaking_attempts",
+          "topicId": "topic-secondary-school",
+          "questionIds": [
+            "sec_q1",
+            "sec_q2",
+            "sec_q3",
+            "sec_q4"
+          ]
+        }
+      },
+      {
+        "id": "ielts-sp1:topic-teachers",
+        "skill": "speaking",
+        "subSkill": "ielts_sp1",
+        "subLabel": "Speaking Part 1",
+        "title": "Teachers",
+        "subtitle": "Thầy cô giáo · Nhóm 2: Công việc & Học tập",
+        "meta": "6 câu",
+        "match": {
+          "table": "speaking_attempts",
+          "topicId": "topic-teachers",
+          "questionIds": [
+            "teach_q1",
+            "teach_q2",
+            "teach_q3",
+            "teach_q4",
+            "teach_q5",
+            "teach_q6"
+          ]
+        }
+      },
+      {
+        "id": "ielts-sp1:topic-dream-ambition",
+        "skill": "speaking",
+        "subSkill": "ielts_sp1",
+        "subLabel": "Speaking Part 1",
+        "title": "Dream and ambition",
+        "subtitle": "Ước mơ & Hoài bão · Nhóm 2: Công việc & Học tập",
+        "meta": "4 câu",
+        "match": {
+          "table": "speaking_attempts",
+          "topicId": "topic-dream-ambition",
+          "questionIds": [
+            "dream_q1",
+            "dream_q2",
+            "dream_q3",
+            "dream_q4"
+          ]
+        }
+      },
+      {
+        "id": "ielts-sp1:topic-daily-routine",
+        "skill": "speaking",
+        "subSkill": "ielts_sp1",
+        "subLabel": "Speaking Part 1",
+        "title": "Daily routine/ Morning Time",
+        "subtitle": "Thói quen hằng ngày & Buổi sáng · Nhóm 3: Nhịp sống & Thói quen",
+        "meta": "10 câu",
+        "match": {
+          "table": "speaking_attempts",
+          "topicId": "topic-daily-routine",
+          "questionIds": [
+            "routine_q1",
+            "routine_q2",
+            "routine_q3",
+            "routine_q4",
+            "routine_q5",
+            "routine_q6",
+            "routine_q7",
+            "routine_q8",
+            "routine_q9",
+            "routine_q10"
+          ]
+        }
+      },
+      {
+        "id": "ielts-sp1:topic-evenings",
+        "skill": "speaking",
+        "subSkill": "ielts_sp1",
+        "subLabel": "Speaking Part 1",
+        "title": "Evenings",
+        "subtitle": "Buổi tối & Thư giãn cuối ngày · Nhóm 3: Nhịp sống & Thói quen",
+        "meta": "6 câu",
+        "match": {
+          "table": "speaking_attempts",
+          "topicId": "topic-evenings",
+          "questionIds": [
+            "evening_q1",
+            "evening_q2",
+            "evening_q3",
+            "evening_q4",
+            "evening_q5",
+            "evening_q6"
+          ]
+        }
+      },
+      {
+        "id": "ielts-sp1:topic-tiredness",
+        "skill": "speaking",
+        "subSkill": "ielts_sp1",
+        "subLabel": "Speaking Part 1",
+        "title": "Tiredness",
+        "subtitle": "Sự mệt mỏi & Nghỉ ngơi · Nhóm 3: Nhịp sống & Thói quen",
+        "meta": "4 câu",
+        "match": {
+          "table": "speaking_attempts",
+          "topicId": "topic-tiredness",
+          "questionIds": [
+            "tired_q1",
+            "tired_q2",
+            "tired_q3",
+            "tired_q4"
+          ]
+        }
+      },
+      {
+        "id": "ielts-sp1:topic-tidiness",
+        "skill": "speaking",
+        "subSkill": "ielts_sp1",
+        "subLabel": "Speaking Part 1",
+        "title": "Tidiness",
+        "subtitle": "Sự gọn gàng & Ngăn nắp · Nhóm 3: Nhịp sống & Thói quen",
+        "meta": "4 câu",
+        "match": {
+          "table": "speaking_attempts",
+          "topicId": "topic-tidiness",
+          "questionIds": [
+            "tidy_q1",
+            "tidy_q2",
+            "tidy_q3",
+            "tidy_q4"
+          ]
+        }
+      },
+      {
+        "id": "ielts-sp1:topic-boredom",
+        "skill": "speaking",
+        "subSkill": "ielts_sp1",
+        "subLabel": "Speaking Part 1",
+        "title": "Boredom",
+        "subtitle": "Sự nhàm chán & Giải tỏa · Nhóm 3: Nhịp sống & Thói quen",
+        "meta": "6 câu",
+        "match": {
+          "table": "speaking_attempts",
+          "topicId": "topic-boredom",
+          "questionIds": [
+            "boredom_q1",
+            "boredom_q2",
+            "boredom_q3",
+            "boredom_q4",
+            "boredom_q5",
+            "boredom_q6"
+          ]
+        }
+      },
+      {
+        "id": "ielts-sp1:topic-friends",
+        "skill": "speaking",
+        "subSkill": "ielts_sp1",
+        "subLabel": "Speaking Part 1",
+        "title": "Friends",
+        "subtitle": "Bạn bè & Gặp gỡ · Nhóm 4: Bạn bè & Giao tiếp",
+        "meta": "9 câu",
+        "match": {
+          "table": "speaking_attempts",
+          "topicId": "topic-friends",
+          "questionIds": [
+            "friends_q1",
+            "friends_q2",
+            "friends_q3",
+            "friends_q4",
+            "friends_q5",
+            "friends_q6",
+            "friends_q7",
+            "friends_q8",
+            "friends_q9"
+          ]
+        }
+      },
+      {
+        "id": "ielts-sp1:topic-name",
+        "skill": "speaking",
+        "subSkill": "ielts_sp1",
+        "subLabel": "Speaking Part 1",
+        "title": "Name",
+        "subtitle": "Tên gọi & Cách nhớ tên · Nhóm 4: Bạn bè & Giao tiếp",
+        "meta": "4 câu",
+        "match": {
+          "table": "speaking_attempts",
+          "topicId": "topic-name",
+          "questionIds": [
+            "name_q1",
+            "name_q2",
+            "name_q3",
+            "name_q4"
+          ]
+        }
+      },
+      {
+        "id": "ielts-sp1:topic-politeness",
+        "skill": "speaking",
+        "subSkill": "ielts_sp1",
+        "subLabel": "Speaking Part 1",
+        "title": "Politeness",
+        "subtitle": "Phép lịch sự & Ứng xử · Nhóm 4: Bạn bè & Giao tiếp",
+        "meta": "4 câu",
+        "match": {
+          "table": "speaking_attempts",
+          "topicId": "topic-politeness",
+          "questionIds": [
+            "polite_q1",
+            "polite_q2",
+            "polite_q3",
+            "polite_q4"
+          ]
+        }
+      },
+      {
+        "id": "ielts-sp1:topic-music",
+        "skill": "speaking",
+        "subSkill": "ielts_sp1",
+        "subLabel": "Speaking Part 1",
+        "title": "Music",
+        "subtitle": "Âm nhạc & Sở thích nghe nhạc · Nhóm 5: Âm nhạc & Âm thanh",
+        "meta": "4 câu",
+        "match": {
+          "table": "speaking_attempts",
+          "topicId": "topic-music",
+          "questionIds": [
+            "music_q1",
+            "music_q2",
+            "music_q3",
+            "music_q4"
+          ]
+        }
+      },
+      {
+        "id": "ielts-sp1:topic-headphones",
+        "skill": "speaking",
+        "subSkill": "ielts_sp1",
+        "subLabel": "Speaking Part 1",
+        "title": "Headphones",
+        "subtitle": "Tai nghe & Không gian riêng · Nhóm 5: Âm nhạc & Âm thanh",
+        "meta": "5 câu",
+        "match": {
+          "table": "speaking_attempts",
+          "topicId": "topic-headphones",
+          "questionIds": [
+            "headphone_q1",
+            "headphone_q2",
+            "headphone_q3",
+            "headphone_q4",
+            "headphone_q5"
+          ]
+        }
+      },
+      {
+        "id": "ielts-sp1:topic-singing",
+        "skill": "speaking",
+        "subSkill": "ielts_sp1",
+        "subLabel": "Speaking Part 1",
+        "title": "Singing",
+        "subtitle": "Ca hát & Âm thanh · Nhóm 5: Âm nhạc & Âm thanh",
+        "meta": "6 câu",
+        "match": {
+          "table": "speaking_attempts",
+          "topicId": "topic-singing",
+          "questionIds": [
+            "singing_q1",
+            "singing_q2",
+            "singing_q3",
+            "singing_q4",
+            "singing_q5",
+            "singing_q6"
+          ]
+        }
+      },
+      {
+        "id": "ielts-sp1:topic-films",
+        "skill": "speaking",
+        "subSkill": "ielts_sp1",
+        "subLabel": "Speaking Part 1",
+        "title": "Films",
+        "subtitle": "Phim ảnh & Rạp chiếu phim · Nhóm 6: Phim ảnh & Giải trí",
+        "meta": "7 câu",
+        "match": {
+          "table": "speaking_attempts",
+          "topicId": "topic-films",
+          "questionIds": [
+            "films_q1",
+            "films_q2",
+            "films_q3",
+            "films_q4",
+            "films_q5",
+            "films_q6",
+            "films_q7"
+          ]
+        }
+      },
+      {
+        "id": "ielts-sp1:topic-sports-programs",
+        "skill": "speaking",
+        "subSkill": "ielts_sp1",
+        "subLabel": "Speaking Part 1",
+        "title": "Sports programs",
+        "subtitle": "Chương trình thể thao · Nhóm 6: Phim ảnh & Giải trí",
+        "meta": "6 câu",
+        "match": {
+          "table": "speaking_attempts",
+          "topicId": "topic-sports-programs",
+          "questionIds": [
+            "sports_q1",
+            "sports_q2",
+            "sports_q3",
+            "sports_q4",
+            "sports_q5",
+            "sports_q6"
+          ]
+        }
+      },
+      {
+        "id": "ielts-sp1:topic-jokes-comedies",
+        "skill": "speaking",
+        "subSkill": "ielts_sp1",
+        "subLabel": "Speaking Part 1",
+        "title": "Jokes & Comedies",
+        "subtitle": "Truyện cười & Hài kịch · Nhóm 6: Phim ảnh & Giải trí",
+        "meta": "5 câu",
+        "match": {
+          "table": "speaking_attempts",
+          "topicId": "topic-jokes-comedies",
+          "questionIds": [
+            "comedy_q1",
+            "comedy_q2",
+            "comedy_q3",
+            "comedy_q4",
+            "comedy_q5"
+          ]
+        }
+      },
+      {
+        "id": "ielts-sp1:topic-clothing",
+        "skill": "speaking",
+        "subSkill": "ielts_sp1",
+        "subLabel": "Speaking Part 1",
+        "title": "Clothing",
+        "subtitle": "Quần áo & Phong cách ăn mặc · Nhóm 7: Thời trang & Phụ kiện",
+        "meta": "6 câu",
+        "match": {
+          "table": "speaking_attempts",
+          "topicId": "topic-clothing",
+          "questionIds": [
+            "clothing_q1",
+            "clothing_q2",
+            "clothing_q3",
+            "clothing_q4",
+            "clothing_q5",
+            "clothing_q6"
+          ]
+        }
+      },
+      {
+        "id": "ielts-sp1:topic-shoes",
+        "skill": "speaking",
+        "subSkill": "ielts_sp1",
+        "subLabel": "Speaking Part 1",
+        "title": "Shoes",
+        "subtitle": "Giày dép & Sự thoải mái · Nhóm 7: Thời trang & Phụ kiện",
+        "meta": "4 câu",
+        "match": {
+          "table": "speaking_attempts",
+          "topicId": "topic-shoes",
+          "questionIds": [
+            "shoes_q1",
+            "shoes_q2",
+            "shoes_q3",
+            "shoes_q4"
+          ]
+        }
+      },
+      {
+        "id": "ielts-sp1:topic-watches",
+        "skill": "speaking",
+        "subSkill": "ielts_sp1",
+        "subLabel": "Speaking Part 1",
+        "title": "Watches",
+        "subtitle": "Đồng hồ đeo tay · Nhóm 7: Thời trang & Phụ kiện",
+        "meta": "5 câu",
+        "match": {
+          "table": "speaking_attempts",
+          "topicId": "topic-watches",
+          "questionIds": [
+            "watches_q1",
+            "watches_q2",
+            "watches_q3",
+            "watches_q4",
+            "watches_q5"
+          ]
+        }
+      },
+      {
+        "id": "ielts-sp1:topic-mirrors",
+        "skill": "speaking",
+        "subSkill": "ielts_sp1",
+        "subLabel": "Speaking Part 1",
+        "title": "Mirrors",
+        "subtitle": "Gương soi & Trang trí phòng · Nhóm 7: Thời trang & Phụ kiện",
+        "meta": "4 câu",
+        "match": {
+          "table": "speaking_attempts",
+          "topicId": "topic-mirrors",
+          "questionIds": [
+            "mirrors_q1",
+            "mirrors_q2",
+            "mirrors_q3",
+            "mirrors_q4"
+          ]
+        }
+      },
+      {
+        "id": "ielts-sp1:topic-shopping",
+        "skill": "speaking",
+        "subSkill": "ielts_sp1",
+        "subLabel": "Speaking Part 1",
+        "title": "Shopping",
+        "subtitle": "Mua sắm trực tuyến & Trực tiếp · Nhóm 8: Mua sắm & Tiêu dùng",
+        "meta": "4 câu",
+        "match": {
+          "table": "speaking_attempts",
+          "topicId": "topic-shopping",
+          "questionIds": [
+            "shopping_q1",
+            "shopping_q2",
+            "shopping_q3",
+            "shopping_q4"
+          ]
+        }
+      },
+      {
+        "id": "ielts-sp1:topic-fruit-vegetables",
+        "skill": "speaking",
+        "subSkill": "ielts_sp1",
+        "subLabel": "Speaking Part 1",
+        "title": "Fruit and vegetables",
+        "subtitle": "Trái cây & Rau củ · Nhóm 8: Mua sắm & Tiêu dùng",
+        "meta": "5 câu",
+        "match": {
+          "table": "speaking_attempts",
+          "topicId": "topic-fruit-vegetables",
+          "questionIds": [
+            "fruitveg_q1",
+            "fruitveg_q2",
+            "fruitveg_q3",
+            "fruitveg_q4",
+            "fruitveg_q5"
+          ]
+        }
+      },
+      {
+        "id": "ielts-sp1:topic-street-market",
+        "skill": "speaking",
+        "subSkill": "ielts_sp1",
+        "subLabel": "Speaking Part 1",
+        "title": "Street market",
+        "subtitle": "Chợ truyền thống & Chợ đường phố · Nhóm 8: Mua sắm & Tiêu dùng",
+        "meta": "4 câu",
+        "match": {
+          "table": "speaking_attempts",
+          "topicId": "topic-street-market",
+          "questionIds": [
+            "market_q1",
+            "market_q2",
+            "market_q3",
+            "market_q4"
+          ]
+        }
+      },
+      {
+        "id": "ielts-sp1:topic-advertisements",
+        "skill": "speaking",
+        "subSkill": "ielts_sp1",
+        "subLabel": "Speaking Part 1",
+        "title": "Advertisements/commercials",
+        "subtitle": "Quảng cáo & Thương mại · Nhóm 8: Mua sắm & Tiêu dùng",
+        "meta": "10 câu",
+        "match": {
+          "table": "speaking_attempts",
+          "topicId": "topic-advertisements",
+          "questionIds": [
+            "ads_q1",
+            "ads_q2",
+            "ads_q3",
+            "ads_q4",
+            "ads_q5",
+            "ads_q6",
+            "ads_q7",
+            "ads_q8",
+            "ads_q9",
+            "ads_q10"
+          ]
+        }
+      },
+      {
+        "id": "ielts-sp1:topic-social-media",
+        "skill": "speaking",
+        "subSkill": "ielts_sp1",
+        "subLabel": "Speaking Part 1",
+        "title": "Social Media",
+        "subtitle": "Mạng xã hội · Nhóm 9: Công nghệ & Mạng xã hội",
+        "meta": "5 câu",
+        "match": {
+          "table": "speaking_attempts",
+          "topicId": "topic-social-media",
+          "questionIds": [
+            "social_q1",
+            "social_q2",
+            "social_q3",
+            "social_q4",
+            "social_q5"
+          ]
+        }
+      },
+      {
+        "id": "ielts-sp1:topic-websites",
+        "skill": "speaking",
+        "subSkill": "ielts_sp1",
+        "subLabel": "Speaking Part 1",
+        "title": "Websites",
+        "subtitle": "Trang web & Tìm kiếm thông tin · Nhóm 9: Công nghệ & Mạng xã hội",
+        "meta": "7 câu",
+        "match": {
+          "table": "speaking_attempts",
+          "topicId": "topic-websites",
+          "questionIds": [
+            "websites_q1",
+            "websites_q2",
+            "websites_q3",
+            "websites_q4",
+            "websites_q5",
+            "websites_q6",
+            "websites_q7"
+          ]
+        }
+      },
+      {
+        "id": "ielts-sp1:topic-computers-tablets",
+        "skill": "speaking",
+        "subSkill": "ielts_sp1",
+        "subLabel": "Speaking Part 1",
+        "title": "Computers/tablets",
+        "subtitle": "Máy tính & Máy tính bảng · Nhóm 9: Công nghệ & Mạng xã hội",
+        "meta": "5 câu",
+        "match": {
+          "table": "speaking_attempts",
+          "topicId": "topic-computers-tablets",
+          "questionIds": [
+            "computer_q1",
+            "computer_q2",
+            "computer_q3",
+            "computer_q4",
+            "computer_q5"
+          ]
+        }
+      },
+      {
+        "id": "ielts-sp1:topic-lost-found",
+        "skill": "speaking",
+        "subSkill": "ielts_sp1",
+        "subLabel": "Speaking Part 1",
+        "title": "Lost and Found",
+        "subtitle": "Thất lạc & Nhặt được đồ · Nhóm 10: Đồ vật & Lưu giữ",
+        "meta": "5 câu",
+        "match": {
+          "table": "speaking_attempts",
+          "topicId": "topic-lost-found",
+          "questionIds": [
+            "lost_q1",
+            "lost_q2",
+            "lost_q3",
+            "lost_q4",
+            "lost_q5"
+          ]
+        }
+      },
+      {
+        "id": "ielts-sp1:topic-collecting-things",
+        "skill": "speaking",
+        "subSkill": "ielts_sp1",
+        "subLabel": "Speaking Part 1",
+        "title": "Collecting things",
+        "subtitle": "Sưu tầm & Lưu giữ đồ vật · Nhóm 10: Đồ vật & Lưu giữ",
+        "meta": "4 câu",
+        "match": {
+          "table": "speaking_attempts",
+          "topicId": "topic-collecting-things",
+          "questionIds": [
+            "collect_q1",
+            "collect_q2",
+            "collect_q3",
+            "collect_q4"
+          ]
+        }
+      },
+      {
+        "id": "ielts-sp1:topic-paper",
+        "skill": "speaking",
+        "subSkill": "ielts_sp1",
+        "subLabel": "Speaking Part 1",
+        "title": "Paper",
+        "subtitle": "Giấy bút, Thủ công & Thư tay · Nhóm 10: Đồ vật & Lưu giữ",
+        "meta": "5 câu",
+        "match": {
+          "table": "speaking_attempts",
+          "topicId": "topic-paper",
+          "questionIds": [
+            "paper_q1",
+            "paper_q2",
+            "paper_q3",
+            "paper_q4",
+            "paper_q5"
+          ]
+        }
+      },
+      {
+        "id": "ielts-sp1:topic-travelling",
+        "skill": "speaking",
+        "subSkill": "ielts_sp1",
+        "subLabel": "Speaking Part 1",
+        "title": "Travelling",
+        "subtitle": "Du lịch & Những chuyến đi xa · Nhóm 11: Du lịch & Môi trường",
+        "meta": "2 câu",
+        "match": {
+          "table": "speaking_attempts",
+          "topicId": "topic-travelling",
+          "questionIds": [
+            "travel_q1",
+            "travel_q2"
+          ]
+        }
+      },
+      {
+        "id": "ielts-sp1:topic-cars",
+        "skill": "speaking",
+        "subSkill": "ielts_sp1",
+        "subLabel": "Speaking Part 1",
+        "title": "Cars",
+        "subtitle": "Xe hơi & Giao thông · Nhóm 11: Du lịch & Môi trường",
+        "meta": "6 câu",
+        "match": {
+          "table": "speaking_attempts",
+          "topicId": "topic-cars",
+          "questionIds": [
+            "cars_q1",
+            "cars_q2",
+            "cars_q3",
+            "cars_q4",
+            "cars_q5",
+            "cars_q6"
+          ]
+        }
+      },
+      {
+        "id": "ielts-sp1:topic-rubbish-recycling",
+        "skill": "speaking",
+        "subSkill": "ielts_sp1",
+        "subLabel": "Speaking Part 1",
+        "title": "Rubbish and recycling",
+        "subtitle": "Rác thải & Tái chế · Nhóm 11: Du lịch & Môi trường",
+        "meta": "4 câu",
+        "match": {
+          "table": "speaking_attempts",
+          "topicId": "topic-rubbish-recycling",
+          "questionIds": [
+            "recycle_q1",
+            "recycle_q2",
+            "recycle_q3",
+            "recycle_q4"
+          ]
+        }
+      },
+      {
+        "id": "ielts-sp1:topic-history",
+        "skill": "speaking",
+        "subSkill": "ielts_sp1",
+        "subLabel": "Speaking Part 1",
+        "title": "History",
+        "subtitle": "Lịch sử & Bảo tàng · Nhóm 12: Lịch sử & Nghệ thuật",
+        "meta": "4 câu",
+        "match": {
+          "table": "speaking_attempts",
+          "topicId": "topic-history",
+          "questionIds": [
+            "history_q1",
+            "history_q2",
+            "history_q3",
+            "history_q4"
+          ]
+        }
+      },
+      {
+        "id": "ielts-sp1:topic-art",
+        "skill": "speaking",
+        "subSkill": "ielts_sp1",
+        "subLabel": "Speaking Part 1",
+        "title": "Art",
+        "subtitle": "Nghệ thuật & Phòng trưng bày · Nhóm 12: Lịch sử & Nghệ thuật",
+        "meta": "4 câu",
+        "match": {
+          "table": "speaking_attempts",
+          "topicId": "topic-art",
+          "questionIds": [
+            "art_q1",
+            "art_q2",
+            "art_q3",
+            "art_q4"
+          ]
+        }
+      },
+      {
+        "id": "ielts-sp1:topic-old-buildings",
+        "skill": "speaking",
+        "subSkill": "ielts_sp1",
+        "subLabel": "Speaking Part 1",
+        "title": "Old buildings",
+        "subtitle": "Công trình kiến trúc cổ · Nhóm 12: Lịch sử & Nghệ thuật",
+        "meta": "4 câu",
+        "match": {
+          "table": "speaking_attempts",
+          "topicId": "topic-old-buildings",
+          "questionIds": [
+            "oldbldg_q1",
+            "oldbldg_q2",
+            "oldbldg_q3",
+            "oldbldg_q4"
+          ]
+        }
+      },
+      {
+        "id": "ielts-sp1:topic-outer-space",
+        "skill": "speaking",
+        "subSkill": "ielts_sp1",
+        "subLabel": "Speaking Part 1",
+        "title": "Outer space and stars",
+        "subtitle": "Vũ trụ & Các vì sao · Nhóm 13: Khoa học & Vũ trụ",
+        "meta": "4 câu",
+        "match": {
+          "table": "speaking_attempts",
+          "topicId": "topic-outer-space",
+          "questionIds": [
+            "space_q1",
+            "space_q2",
+            "space_q3",
+            "space_q4"
+          ]
+        }
+      },
+      {
+        "id": "ielts-sp1:topic-science",
+        "skill": "speaking",
+        "subSkill": "ielts_sp1",
+        "subLabel": "Speaking Part 1",
+        "title": "Science",
+        "subtitle": "Khoa học & Đời sống · Nhóm 13: Khoa học & Vũ trụ",
+        "meta": "10 câu",
+        "match": {
+          "table": "speaking_attempts",
+          "topicId": "topic-science",
+          "questionIds": [
+            "science_q1",
+            "science_q2",
+            "science_q3",
+            "science_q5",
+            "science_q6",
+            "science_q7",
+            "science_q8",
+            "science_q9",
+            "science_q10",
+            "science_q11"
+          ]
+        }
+      },
+      {
+        "id": "ielts-ls:ex-01",
+        "skill": "listening",
+        "subSkill": "ielts_ls",
+        "subLabel": "Listening",
+        "title": "Ex 01: Health problems",
+        "subtitle": "Các vấn đề sức khỏe & lời khuyên · Note Completion",
+        "meta": "53.MP3",
+        "match": {
+          "table": "ielts_listening_submissions",
+          "exerciseId": "ex-01"
+        }
+      },
+      {
+        "id": "ielts-ls:ex-02",
+        "skill": "listening",
+        "subSkill": "ielts_ls",
+        "subLabel": "Listening",
+        "title": "Ex 02: In a camera shop",
+        "subtitle": "Mua máy ảnh tại cửa hàng · Note Completion",
+        "meta": "54.MP3",
+        "match": {
+          "table": "ielts_listening_submissions",
+          "exerciseId": "ex-02"
+        }
+      },
+      {
+        "id": "ielts-ls:ex-03",
+        "skill": "listening",
+        "subSkill": "ielts_ls",
+        "subLabel": "Listening",
+        "title": "Ex 03: In the restaurant",
+        "subtitle": "Gọi món ăn tại nhà hàng · Table / Matching",
+        "meta": "55.MP3",
+        "match": {
+          "table": "ielts_listening_submissions",
+          "exerciseId": "ex-03"
+        }
+      },
+      {
+        "id": "ielts-ls:ex-04",
+        "skill": "listening",
+        "subSkill": "ielts_ls",
+        "subLabel": "Listening",
+        "title": "Ex 04: At the reception desk in a hotel",
+        "subtitle": "Làm thủ tục nhận phòng tại lễ tân khách sạn · Form Completion",
+        "meta": "56.MP3",
+        "match": {
+          "table": "ielts_listening_submissions",
+          "exerciseId": "ex-04"
+        }
+      },
+      {
+        "id": "ielts-ls:ex-05",
+        "skill": "listening",
+        "subSkill": "ielts_ls",
+        "subLabel": "Listening",
+        "title": "Ex 05: Christmas",
+        "subtitle": "Truyền thống Giáng sinh tại Anh · Sentence Completion",
+        "meta": "57.MP3",
+        "match": {
+          "table": "ielts_listening_submissions",
+          "exerciseId": "ex-05"
+        }
+      },
+      {
+        "id": "ielts-ls:ex-06",
+        "skill": "listening",
+        "subSkill": "ielts_ls",
+        "subLabel": "Listening",
+        "title": "Ex 06: Trip to Stonehenge",
+        "subtitle": "Chuyến tham quan bãi đá cổ Stonehenge · Summary Completion",
+        "meta": "58.MP3",
+        "match": {
+          "table": "ielts_listening_submissions",
+          "exerciseId": "ex-06"
+        }
+      },
+      {
+        "id": "ielts-ls:ex-07",
+        "skill": "listening",
+        "subSkill": "ielts_ls",
+        "subLabel": "Listening",
+        "title": "Ex 07: Marriage",
+        "subtitle": "Hôn nhân & số liệu gia đình · Summary Completion",
+        "meta": "59.MP3",
+        "match": {
+          "table": "ielts_listening_submissions",
+          "exerciseId": "ex-07"
+        }
+      },
+      {
+        "id": "ielts-ls:ex-08",
+        "skill": "listening",
+        "subSkill": "ielts_ls",
+        "subLabel": "Listening",
+        "title": "Ex 08: University campus",
+        "subtitle": "Chỉ đường & dán nhãn bản đồ khuôn viên đại học · Map Labelling",
+        "meta": "60.MP3",
+        "match": {
+          "table": "ielts_listening_submissions",
+          "exerciseId": "ex-08"
+        }
+      },
+      {
+        "id": "ielts-ls:ex-09",
+        "skill": "listening",
+        "subSkill": "ielts_ls",
+        "subLabel": "Listening",
+        "title": "Ex 09: Music in New Orleans",
+        "subtitle": "Lịch sử âm nhạc tại New Orleans · Summary Completion",
+        "meta": "61.MP3",
+        "match": {
+          "table": "ielts_listening_submissions",
+          "exerciseId": "ex-09"
+        }
+      },
+      {
+        "id": "ielts-ls:ex-10",
+        "skill": "listening",
+        "subSkill": "ielts_ls",
+        "subLabel": "Listening",
+        "title": "Ex 10: Talking to a landlady",
+        "subtitle": "Hỏi nội quy phòng trọ với bà chủ nhà · Table Completion",
+        "meta": "62.MP3",
+        "match": {
+          "table": "ielts_listening_submissions",
+          "exerciseId": "ex-10"
+        }
+      },
+      {
+        "id": "ielts-ls:ex-11",
+        "skill": "listening",
+        "subSkill": "ielts_ls",
+        "subLabel": "Listening",
+        "title": "Ex 11: The news",
+        "subtitle": "Bản tin thời sự 6 giờ · Pick from a List & Summary",
+        "meta": "63.MP3",
+        "match": {
+          "table": "ielts_listening_submissions",
+          "exerciseId": "ex-11"
+        }
+      },
+      {
+        "id": "ielts-ls:ex-12",
+        "skill": "listening",
+        "subSkill": "ielts_ls",
+        "subLabel": "Listening",
+        "title": "Ex 12: Some interesting places to go",
+        "subtitle": "Những địa điểm thú vị tại khu West End, London · MCQ & Note Completion",
+        "meta": "64.MP3",
+        "match": {
+          "table": "ielts_listening_submissions",
+          "exerciseId": "ex-12"
+        }
+      },
+      {
+        "id": "ielts-ls:ex-13",
+        "skill": "listening",
+        "subSkill": "ielts_ls",
+        "subLabel": "Listening",
+        "title": "Ex 13: Trip to Belfast",
+        "subtitle": "Chuyến du lịch 2 ngày tại Belfast & tàu Titanic · Note & Table Completion",
+        "meta": "65.MP3",
+        "match": {
+          "table": "ielts_listening_submissions",
+          "exerciseId": "ex-13"
+        }
+      },
+      {
+        "id": "ielts-ls:ex-14",
+        "skill": "listening",
+        "subSkill": "ielts_ls",
+        "subLabel": "Listening",
+        "title": "Ex 14: TV and radio",
+        "subtitle": "Hệ thống phát thanh & truyền hình tại Anh · Note, Table & Sentences",
+        "meta": "66.MP3",
+        "match": {
+          "table": "ielts_listening_submissions",
+          "exerciseId": "ex-14"
+        }
+      },
+      {
+        "id": "ielts-ls:ex-15",
+        "skill": "listening",
+        "subSkill": "ielts_ls",
+        "subLabel": "Listening",
+        "title": "Ex 15: Sports",
+        "subtitle": "Thể thao & thành ngữ thể thao trong đời sống Anh · Table & True/False",
+        "meta": "67.MP3",
+        "match": {
+          "table": "ielts_listening_submissions",
+          "exerciseId": "ex-15"
+        }
+      },
+      {
+        "id": "ielts-rd:gf-1",
+        "skill": "reading",
+        "subSkill": "ielts_rd",
+        "subLabel": "Reading",
+        "title": "01. Cork – The Extraordinary Bark of the Cork Oak",
+        "subtitle": "Vỏ cây sồi bần (Cork) — Chuẩn Passage 1 · Bài tập 1/4 · Note Completion",
+        "meta": "Part gap-filling",
+        "match": null
+      },
+      {
+        "id": "ielts-rd:gf-2",
+        "skill": "reading",
+        "subSkill": "ielts_rd",
+        "subLabel": "Reading",
+        "title": "02. The Coconut Palm – A Tree with Many Uses",
+        "subtitle": "Cây dừa — Điền bảng (Có 1 từ và/hoặc 1 con số) · Bài tập 2/4 · Table Completion",
+        "meta": "Part gap-filling",
+        "match": null
+      },
+      {
+        "id": "ielts-rd:gf-3",
+        "skill": "reading",
+        "subSkill": "ielts_rd",
+        "subLabel": "Reading",
+        "title": "03. Indoor Vertical Farming",
+        "subtitle": "Nông nghiệp thẳng đứng trong nhà — Tối đa 2 từ · Bài tập 3/4 · Summary Completion",
+        "meta": "Part gap-filling",
+        "match": null
+      },
+      {
+        "id": "ielts-rd:gf-4",
+        "skill": "reading",
+        "subSkill": "ielts_rd",
+        "subLabel": "Reading",
+        "title": "04. The Science of Human Laughter",
+        "subtitle": "Khoa học về tiếng cười — Hộp từ A–H (Chuẩn Passage 2) · Bài tập 4/4 · Word Box (A–H)",
+        "meta": "Part gap-filling",
+        "match": null
+      },
+      {
+        "id": "ielts-rd:mn-1",
+        "skill": "reading",
+        "subSkill": "ielts_rd",
+        "subLabel": "Reading",
+        "title": "01. The Value of Children's Play",
+        "subtitle": "Giá trị của vui chơi ở trẻ em — Có 1 tên bẫy thừa (A–E) · Bài tập 1/4 · Có phương án nhiễu",
+        "meta": "Part matching-names",
+        "match": null
+      },
+      {
+        "id": "ielts-rd:mn-2",
+        "skill": "reading",
+        "subSkill": "ielts_rd",
+        "subLabel": "Reading",
+        "title": "02. Remote Work and the Future of the Office",
+        "subtitle": "Làm việc từ xa & Tương lai văn phòng — Luyện mẹo Tên xuất hiện 1 lần & Họ · Bài tập 2/4 · Mẹo Tên 1 lần & Họ",
+        "meta": "Part matching-names",
+        "match": null
+      },
+      {
+        "id": "ielts-rd:mn-3",
+        "skill": "reading",
+        "subSkill": "ielts_rd",
+        "subLabel": "Reading",
+        "title": "03. How Migrating Birds Find Their Way",
+        "subtitle": "Cách chim di cư định hướng — Có dòng NB dùng lặp chữ cái! · Bài tập 3/4 · Có NB dùng lặp",
+        "meta": "Part matching-names",
+        "match": null
+      },
+      {
+        "id": "ielts-rd:mn-4",
+        "skill": "reading",
+        "subSkill": "ielts_rd",
+        "subLabel": "Reading",
+        "title": "04. Rethinking Modern Museums",
+        "subtitle": "Tái định nghĩa bảo tàng hiện đại — Cẩn thận bẫy thái độ (A–F) · Bài tập 4/4 · Bẫy Đồng tình / Bác bỏ",
+        "meta": "Part matching-names",
+        "match": null
+      },
+      {
+        "id": "ielts-rd:mc-1",
+        "skill": "reading",
+        "subSkill": "ielts_rd",
+        "subLabel": "Reading",
+        "title": "01. Ecotourism",
+        "subtitle": "Du lịch sinh thái — Phân biệt bẫy thông tin không được nhắc đến · Bài tập 1/8 · Chọn 1 đáp án (A–C)",
+        "meta": "Part multiple-choice",
+        "match": null
+      },
+      {
+        "id": "ielts-rd:mc-2",
+        "skill": "reading",
+        "subSkill": "ielts_rd",
+        "subLabel": "Reading",
+        "title": "02. The Placebo Effect",
+        "subtitle": "Hiệu ứng giả dược — Phân biệt định nghĩa và đối tượng kê đơn · Bài tập 2/8 · Chọn 1 đáp án (A–C)",
+        "meta": "Part multiple-choice",
+        "match": null
+      },
+      {
+        "id": "ielts-rd:mc-3",
+        "skill": "reading",
+        "subSkill": "ielts_rd",
+        "subLabel": "Reading",
+        "title": "03. Super-Earth HD 40307g and the 'Goldilocks' Zone",
+        "subtitle": "Siêu Trái Đất HD 40307g — Phân biệt vùng quỹ đạo và bề mặt hành tinh · Bài tập 3/8 · Chọn 1 đáp án (A–D)",
+        "meta": "Part multiple-choice",
+        "match": null
+      },
+      {
+        "id": "ielts-rd:mc-4",
+        "skill": "reading",
+        "subSkill": "ielts_rd",
+        "subLabel": "Reading",
+        "title": "04. IQ and the Flynn Effect",
+        "subtitle": "Chỉ số IQ và Hiệu ứng Flynn — Nhận diện từ đồng nghĩa về định nghĩa & xu hướng · Bài tập 4/8 · Chọn 1 đáp án (A–C)",
+        "meta": "Part multiple-choice",
+        "match": null
+      },
+      {
+        "id": "ielts-rd:mc-5",
+        "skill": "reading",
+        "subSkill": "ielts_rd",
+        "subLabel": "Reading",
+        "title": "05. Learning Styles",
+        "subtitle": "Phong cách học tập — Nhận diện bẫy từ tuyệt đối (all / never) · Bài tập 5/8 · Chọn 1 đáp án (A–C)",
+        "meta": "Part multiple-choice",
+        "match": null
+      },
+      {
+        "id": "ielts-rd:mc-6",
+        "skill": "reading",
+        "subSkill": "ielts_rd",
+        "subLabel": "Reading",
+        "title": "06. Mindsets and Success (Carol Dweck)",
+        "subtitle": "Tư duy cố định & Tư duy phát triển — Dạng chọn 2 đáp án đúng · Bài tập 6/8 · Chọn TWO đáp án (A–D)",
+        "meta": "Part multiple-choice",
+        "match": null
+      },
+      {
+        "id": "ielts-rd:mc-7",
+        "skill": "reading",
+        "subSkill": "ielts_rd",
+        "subLabel": "Reading",
+        "title": "07. The Thames Tunnel",
+        "subtitle": "Đường hầm sông Thames — Dạng chọn 3 đáp án đúng · Bài tập 7/8 · Chọn THREE đáp án (A–F)",
+        "meta": "Part multiple-choice",
+        "match": null
+      },
+      {
+        "id": "ielts-rd:mc-8",
+        "skill": "reading",
+        "subSkill": "ielts_rd",
+        "subLabel": "Reading",
+        "title": "08. Behaviour Management in US Schools",
+        "subtitle": "Quản lý hành vi ở trường học Mỹ — Dạng chọn tiêu đề đúng nhất · Bài tập 8/8 · Chọn Tiêu đề (Choose the title)",
+        "meta": "Part multiple-choice",
+        "match": null
+      },
+      {
+        "id": "ielts-rd:mi-1",
+        "skill": "reading",
+        "subSkill": "ielts_rd",
+        "subLabel": "Reading",
+        "title": "01. Five Reviews of the Wellington Hotel",
+        "subtitle": "Năm bài đánh giá về khách sạn Wellington — Đề thật Cambridge IELTS 14 · Bài tập 1/4 · Cambridge IELTS 14 GT (Test 2 · A–E)",
+        "meta": "Part matching-info",
+        "match": null
+      },
+      {
+        "id": "ielts-rd:mi-2",
+        "skill": "reading",
+        "subSkill": "ielts_rd",
+        "subLabel": "Reading",
+        "title": "02. What's the Best Rice Cooker for You?",
+        "subtitle": "Chọn nồi cơm điện phù hợp nhất — Đề thật Cambridge IELTS 15 · Bài tập 2/4 · Cambridge IELTS 15 GT (Test 1 · A–E)",
+        "meta": "Part matching-info",
+        "match": null
+      },
+      {
+        "id": "ielts-rd:mi-3",
+        "skill": "reading",
+        "subSkill": "ielts_rd",
+        "subLabel": "Reading",
+        "title": "03. Local Museums",
+        "subtitle": "Năm bảo tàng địa phương ở Anh — Đề thật Cambridge IELTS 15 · Bài tập 3/4 · Cambridge IELTS 15 GT (Test 2 · A–E)",
+        "meta": "Part matching-info",
+        "match": null
+      },
+      {
+        "id": "ielts-rd:mi-4",
+        "skill": "reading",
+        "subSkill": "ielts_rd",
+        "subLabel": "Reading",
+        "title": "04. Which Keyboard Should You Buy?",
+        "subtitle": "Nên mua loại bàn phím máy tính nào? — Đề thật Cambridge IELTS 15 · Bài tập 4/4 · Cambridge IELTS 15 GT (Test 3 · A–F)",
+        "meta": "Part matching-info",
+        "match": null
+      },
+      {
+        "id": "ielts-w1:wr-t1-1",
+        "skill": "writing",
+        "subSkill": "ielts_w1",
+        "subLabel": "Writing Task 1",
+        "title": "Lesson 01: Task 1 Basics & Introduction",
+        "subtitle": "Tổng quan Task 1 & Paraphrase Mở bài · Chặng 1 · Nền tảng",
+        "meta": "Nền tảng",
+        "match": {
+          "table": "writing_submissions",
+          "lessonId": "wr-t1-1"
+        }
+      },
+      {
+        "id": "ielts-w1:wr-t1-2",
+        "skill": "writing",
+        "subSkill": "ielts_w1",
+        "subLabel": "Writing Task 1",
+        "title": "Lesson 02: Writing a Band 6.5 Overview",
+        "subtitle": "Tìm ý nổi bật & Viết đoạn Tổng quan · Chặng 1 · Nền tảng",
+        "meta": "Nền tảng",
+        "match": {
+          "table": "writing_submissions",
+          "lessonId": "wr-t1-2"
+        }
+      },
+      {
+        "id": "ielts-w1:wr-t1-3",
+        "skill": "writing",
+        "subSkill": "ielts_w1",
+        "subLabel": "Writing Task 1",
+        "title": "Lesson 03: Language of Trends (Dynamic)",
+        "subtitle": "Ngôn ngữ mô tả Xu hướng theo thời gian · Chặng 1 · Nền tảng",
+        "meta": "Nền tảng",
+        "match": {
+          "table": "writing_submissions",
+          "lessonId": "wr-t1-3"
+        }
+      },
+      {
+        "id": "ielts-w1:wr-t1-4",
+        "skill": "writing",
+        "subSkill": "ielts_w1",
+        "subLabel": "Writing Task 1",
+        "title": "Lesson 04: Comparisons & Proportions",
+        "subtitle": "Ngôn ngữ So sánh & Tỷ lệ (Static Charts) · Chặng 1 · Nền tảng",
+        "meta": "Nền tảng",
+        "match": {
+          "table": "writing_submissions",
+          "lessonId": "wr-t1-4"
+        }
+      },
+      {
+        "id": "ielts-w1:wr-t1-5",
+        "skill": "writing",
+        "subSkill": "ielts_w1",
+        "subLabel": "Writing Task 1",
+        "title": "Lesson 05: Line Graph: Meat & Fish",
+        "subtitle": "Biểu đồ đường (Xu hướng theo năm) · Chặng 2 · 7 Dạng Đề IELTS",
+        "meta": "Biểu đồ",
+        "match": {
+          "table": "writing_submissions",
+          "lessonId": "wr-t1-5"
+        }
+      },
+      {
+        "id": "ielts-w1:wr-t1-6",
+        "skill": "writing",
+        "subSkill": "ielts_w1",
+        "subLabel": "Writing Task 1",
+        "title": "Lesson 06: Bar Chart: UK Phone Calls",
+        "subtitle": "Biểu đồ cột (So sánh & Xu hướng) · Chặng 2 · 7 Dạng Đề IELTS",
+        "meta": "Biểu đồ",
+        "match": {
+          "table": "writing_submissions",
+          "lessonId": "wr-t1-6"
+        }
+      },
+      {
+        "id": "ielts-w1:wr-t1-7",
+        "skill": "writing",
+        "subSkill": "ielts_w1",
+        "subLabel": "Writing Task 1",
+        "title": "Lesson 07: Pie Charts: School Budget",
+        "subtitle": "Biểu đồ tròn (Cơ cấu tỷ trọng theo năm) · Chặng 2 · 7 Dạng Đề IELTS",
+        "meta": "Biểu đồ",
+        "match": {
+          "table": "writing_submissions",
+          "lessonId": "wr-t1-7"
+        }
+      },
+      {
+        "id": "ielts-w1:wr-t1-8",
+        "skill": "writing",
+        "subSkill": "ielts_w1",
+        "subLabel": "Writing Task 1",
+        "title": "Lesson 08: Table: Consumer Spending",
+        "subtitle": "Bảng số liệu tĩnh (So sánh 5 quốc gia) · Chặng 2 · 7 Dạng Đề IELTS",
+        "meta": "Biểu đồ",
+        "match": {
+          "table": "writing_submissions",
+          "lessonId": "wr-t1-8"
+        }
+      },
+      {
+        "id": "ielts-w1:wr-t1-9",
+        "skill": "writing",
+        "subSkill": "ielts_w1",
+        "subLabel": "Writing Task 1",
+        "title": "Lesson 09: Process: Making Sugar",
+        "subtitle": "Quy trình sản xuất (Process Diagram) · Chặng 2 · 7 Dạng Đề IELTS",
+        "meta": "Biểu đồ",
+        "match": {
+          "table": "writing_submissions",
+          "lessonId": "wr-t1-9"
+        }
+      },
+      {
+        "id": "ielts-w1:wr-t1-10",
+        "skill": "writing",
+        "subSkill": "ielts_w1",
+        "subLabel": "Writing Task 1",
+        "title": "Lesson 10: Map: Island Development",
+        "subtitle": "Bản đồ thay đổi (Before & After) · Chặng 2 · 7 Dạng Đề IELTS",
+        "meta": "Biểu đồ",
+        "match": {
+          "table": "writing_submissions",
+          "lessonId": "wr-t1-10"
+        }
+      },
+      {
+        "id": "ielts-w1:wr-t1-11",
+        "skill": "writing",
+        "subSkill": "ielts_w1",
+        "subLabel": "Writing Task 1",
+        "title": "Lesson 11: Mixed Charts: Land Degradation",
+        "subtitle": "Biểu đồ kết hợp (Pie Chart + Table) · Chặng 2 · 7 Dạng Đề IELTS",
+        "meta": "Biểu đồ",
+        "match": {
+          "table": "writing_submissions",
+          "lessonId": "wr-t1-11"
+        }
+      },
+      {
+        "id": "ielts-w2:wr-unit-1",
+        "skill": "writing",
+        "subSkill": "ielts_w2",
+        "subLabel": "Writing Foundation",
+        "title": "Unit 01: Greetings & Introductions",
+        "subtitle": "Chào hỏi & Giới thiệu",
+        "meta": "Foundation",
+        "match": {
+          "table": "writing_submissions",
+          "lessonId": "wr-unit-1"
+        }
+      },
+      {
+        "id": "ielts-w2:wr-unit-2",
+        "skill": "writing",
+        "subSkill": "ielts_w2",
+        "subLabel": "Writing Foundation",
+        "title": "Unit 02: Countries, Nationalities & Languages",
+        "subtitle": "Quốc gia, Quốc tịch & Ngôn ngữ",
+        "meta": "Foundation",
+        "match": {
+          "table": "writing_submissions",
+          "lessonId": "wr-unit-2"
+        }
+      },
+      {
+        "id": "ielts-w2:wr-unit-3",
+        "skill": "writing",
+        "subSkill": "ielts_w2",
+        "subLabel": "Writing Foundation",
+        "title": "Unit 03: Numbers, Dates & Time",
+        "subtitle": "Số đếm, Ngày tháng & Giờ giấc",
+        "meta": "Foundation",
+        "match": {
+          "table": "writing_submissions",
+          "lessonId": "wr-unit-3"
+        }
+      },
+      {
+        "id": "ielts-w2:wr-unit-4",
+        "skill": "writing",
+        "subSkill": "ielts_w2",
+        "subLabel": "Writing Foundation",
+        "title": "Unit 04: Family & Friends",
+        "subtitle": "Gia đình & Bạn bè",
+        "meta": "Foundation",
+        "match": {
+          "table": "writing_submissions",
+          "lessonId": "wr-unit-4"
+        }
+      },
+      {
+        "id": "ielts-w2:wr-unit-5",
+        "skill": "writing",
+        "subSkill": "ielts_w2",
+        "subLabel": "Writing Foundation",
+        "title": "Unit 05: Physical Appearance",
+        "subtitle": "Ngoại hình cơ bản",
+        "meta": "Foundation",
+        "match": {
+          "table": "writing_submissions",
+          "lessonId": "wr-unit-5"
+        }
+      },
+      {
+        "id": "ielts-w2:wr-unit-6",
+        "skill": "writing",
+        "subSkill": "ielts_w2",
+        "subLabel": "Writing Foundation",
+        "title": "Unit 06: Feelings & Emotions",
+        "subtitle": "Cảm xúc & Trạng thái",
+        "meta": "Foundation",
+        "match": {
+          "table": "writing_submissions",
+          "lessonId": "wr-unit-6"
+        }
+      },
+      {
+        "id": "ielts-w2:wr-unit-7",
+        "skill": "writing",
+        "subSkill": "ielts_w2",
+        "subLabel": "Writing Foundation",
+        "title": "Unit 07: Jobs & Occupations",
+        "subtitle": "Nghề nghiệp & Nơi làm việc",
+        "meta": "Foundation",
+        "match": {
+          "table": "writing_submissions",
+          "lessonId": "wr-unit-7"
+        }
+      },
+      {
+        "id": "ielts-w2:wr-unit-8",
+        "skill": "writing",
+        "subSkill": "ielts_w2",
+        "subLabel": "Writing Foundation",
+        "title": "Unit 08: Daily Routines",
+        "subtitle": "Hoạt động thường ngày",
+        "meta": "Foundation",
+        "match": {
+          "table": "writing_submissions",
+          "lessonId": "wr-unit-8"
+        }
+      },
+      {
+        "id": "ielts-w2:wr-unit-9",
+        "skill": "writing",
+        "subSkill": "ielts_w2",
+        "subLabel": "Writing Foundation",
+        "title": "Unit 09: House & Rooms",
+        "subtitle": "Ngôi nhà & Các phòng",
+        "meta": "Foundation",
+        "match": {
+          "table": "writing_submissions",
+          "lessonId": "wr-unit-9"
+        }
+      },
+      {
+        "id": "ielts-w2:wr-unit-10",
+        "skill": "writing",
+        "subSkill": "ielts_w2",
+        "subLabel": "Writing Foundation",
+        "title": "Unit 10: Furniture & Household Items",
+        "subtitle": "Đồ nội thất & Vật dụng gia đình",
+        "meta": "Foundation",
+        "match": {
+          "table": "writing_submissions",
+          "lessonId": "wr-unit-10"
+        }
+      }
+    ]
+  }
 };

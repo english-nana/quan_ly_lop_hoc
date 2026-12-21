@@ -172,4 +172,38 @@ const linesWithAbsent = core.buildAnnouncementLines({
 });
 assert.strictEqual(linesWithAbsent[2].segments[1].text, "Nguyễn Kim Trinh");
 
+// 6. IELTS Foundation (extra group, T3/5/6, separate catalog & listening table)
+assert.strictEqual(core.isIeltsClass("IELTS Foundation"), true);
+assert.strictEqual(core.isIeltsClass("CB221"), false);
+assert.strictEqual(core.getDefaultSessionDateForClass("IELTS Foundation", mon), "2026-12-18"); // Mon -> Fri (most recent T3/5/6)
+assert.strictEqual(core.stepSessionDateForClass("IELTS Foundation", "2026-12-22", 1), "2026-12-24"); // Tue -> Thu
+assert.strictEqual(core.stepSessionDateForClass("IELTS Foundation", "2026-12-24", 1), "2026-12-25"); // Thu -> Fri
+assert.strictEqual(core.stepSessionDateForClass("IELTS Foundation", "2026-12-25", 1), "2026-12-29"); // Fri -> Tue
+
+const ieltsCat = core.getCatalogForClass("IELTS Foundation");
+assert.strictEqual(ieltsCat.SUBSKILLS.length, 5);
+assert.strictEqual(ieltsCat.ITEMS.length, 101);
+const ieltsLsOpts = core.querySuggestions("ls", "", ieltsCat);
+assert.ok(ieltsLsOpts.some(o => o.kind === "subskill" && o.sub.id === "ielts_ls"));
+const ieltsWr1Opts = core.querySuggestions("w1", "", ieltsCat);
+assert.ok(ieltsWr1Opts.some(o => o.kind === "subskill" && o.sub.id === "ielts_w1"));
+
+const ieltsLsHw = ieltsCat.ITEMS.find(i => i.id === "ielts-ls:ex-01");
+const ieltsSubs = {
+  speaking: [],
+  writing: [],
+  listening: [{ user_id: "s1", exercise_id: "ex-01", correct_count: 8, total_questions: 10, estimated_band: "6.5", is_submitted: true, submitted_at: "2026-12-22T10:00:00Z" }]
+};
+assert.strictEqual(core.evaluateHomeworkStatus("s1", ieltsLsHw, {}, ieltsSubs).status, "done");
+assert.strictEqual(core.evaluateHomeworkStatus("s2", ieltsLsHw, {}, ieltsSubs).status, "missing");
+
+const ieltsLines = core.buildAnnouncementLines({
+  class_code: "IELTS Foundation",
+  session_date: "2026-12-22",
+  learned_items: [],
+  homework_items: [],
+  absent_students: []
+});
+assert.strictEqual(ieltsLines[0].text, "LỚP IELTS FOUNDATION (Thứ 3, 22/12/2026)");
+
 console.log("ALL SELF-CHECKS PASSED!");

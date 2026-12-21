@@ -126,7 +126,8 @@ button {
 }
 
 .sidebar-header {
-  padding: 16px 16px 14px;
+  height: 60px;
+  padding: 0 16px;
   border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
@@ -176,6 +177,12 @@ button {
   letter-spacing: 0.05em;
   color: var(--text-soft);
   padding: 0 8px 8px;
+}
+
+.sidebar-section-label.spaced {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
 }
 
 .sb-class-group {
@@ -385,9 +392,10 @@ button {
   position: sticky;
   top: 0;
   z-index: 30;
+  height: 60px;
   background: var(--surface);
   border-bottom: 1px solid var(--border);
-  padding: 12px 24px;
+  padding: 0 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1137,20 +1145,6 @@ button {
   background: #f04438;
   color: #ffffff;
   font-weight: 700;
-}
-
-.ios-cal-cell.logged::after {
-  content: "";
-  position: absolute;
-  bottom: 2px;
-  width: 3.5px;
-  height: 3.5px;
-  border-radius: 50%;
-  background: #2563eb;
-}
-
-.ios-cal-cell.selected.logged::after {
-  background: #ffffff;
 }
 
 .schedule-tag {

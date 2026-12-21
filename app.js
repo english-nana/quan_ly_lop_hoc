@@ -90,7 +90,29 @@
 
   function getClassSchedule(classCode) {
     const map = CATALOG.CLASS_SCHEDULES || {};
-    return map[String(classCode || "").toUpperCase()] || null;
+    return map[classCode] || map[String(classCode || "").toUpperCase()] || null;
+  }
+
+  function isIeltsClass(classCode) {
+    const s = getClassSchedule(classCode);
+    return Boolean(s && s.track === "ielts");
+  }
+
+  function isExtraClass(classCode) {
+    const s = getClassSchedule(classCode);
+    return Boolean(s && s.group === "extra");
+  }
+
+  function getCatalogForClass(classCode) {
+    if (isIeltsClass(classCode) && CATALOG.IELTS_CATALOG) {
+      return {
+        ...CATALOG,
+        SUBSKILLS: CATALOG.IELTS_CATALOG.SUBSKILLS || [],
+        SUBSKILL_GROUPS: CATALOG.IELTS_CATALOG.SUBSKILL_GROUPS || [],
+        ITEMS: CATALOG.IELTS_CATALOG.ITEMS || []
+      };
+    }
+    return CATALOG;
   }
 
   // Returns today if it matches the class's fixed weekdays, else the most recent scheduled weekday
@@ -355,6 +377,26 @@
       return { status: "missing", label: "Chưa làm", subtext: "Chưa nộp", manual: false, submittedAt: null };
     }
 
+    if (m.table === "ielts_listening_submissions") {
+      const row = (subs.listening || []).find(
+        r => r.user_id === studentId && r.exercise_id === m.exerciseId && r.is_submitted !== false
+      );
+      if (row) {
+        const ts = row.submitted_at || row.updated_at;
+        const scoreStr = row.total_questions
+          ? `${row.correct_count || 0}/${row.total_questions}${row.estimated_band ? " (Band " + row.estimated_band + ")" : ""}`
+          : "Đã nộp";
+        return {
+          status: "done",
+          label: "Xong",
+          subtext: `${scoreStr}${ts ? " · " + formatDateTimeVi(ts) : ""}`,
+          manual: false,
+          submittedAt: ts ? new Date(ts).getTime() : null
+        };
+      }
+      return { status: "missing", label: "Chưa làm", subtext: "Chưa nộp bài nghe", manual: false, submittedAt: null };
+    }
+
     return { status: "missing", label: "Chưa làm", subtext: "", manual: false, submittedAt: null };
   }
 
@@ -377,7 +419,7 @@
   }
 
   function buildAnnouncementLines(session) {
-    const cls = session.class_code || "";
+    const cls = String(session.class_code || "").toUpperCase();
     const dateText = formatDateWithWeekdayVi(session.session_date);
     const lines = [{ kind: "title", text: `LỚP ${cls} (${dateText})` }];
 
@@ -456,6 +498,8 @@
     getDefaultDeadlineForSession,
     normalizeLegacyDeadline,
     isPastDeadline,
+    isIeltsClass,
+    getCatalogForClass,
     querySuggestions,
     evaluateHomeworkStatus,
     buildAnnouncementLines,
@@ -468,8 +512,18 @@
   // Supabase Client & Persistence
   // ---------------------------------------------------------------------------
   let sbClient = null;
+  let ieltsClient = null;
   let realtimeChannel = null;
+  let ieltsRealtimeChannel = null;
   let pollTimer = null;
+
+  function isIeltsOAuthCallback() {
+    try {
+      return new URLSearchParams(window.location.search).get("sync") === "ielts";
+    } catch (_e) {
+      return false;
+    }
+  }
 
   function getClient() {
     if (sbClient) return sbClient;
@@ -478,9 +532,26 @@
       return null;
     }
     sbClient = window.supabase.createClient(cfg.url, cfg.anonKey, {
-      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: !isIeltsOAuthCallback() }
     });
     return sbClient;
+  }
+
+  function getIeltsClient() {
+    if (ieltsClient) return ieltsClient;
+    const cfg = window.IELTS_SUPABASE_CONFIG || {};
+    if (!cfg.url || !cfg.anonKey || !window.supabase || typeof window.supabase.createClient !== "function") {
+      return null;
+    }
+    ieltsClient = window.supabase.createClient(cfg.url, cfg.anonKey, {
+      auth: {
+        storageKey: "ielts-cm-auth",
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: isIeltsOAuthCallback()
+      }
+    });
+    return ieltsClient;
   }
 
   async function fetchAllRows(buildQuery) {
@@ -535,6 +606,7 @@
   const state = {
     cloudConnected: false,
     cloudSessionsReady: false,
+    ieltsConnected: false,
     loading: false,
     realtimeStatus: "local", // "live" | "polling" | "local"
     lastSyncedAt: null,
@@ -555,6 +627,7 @@
     newExtraStudentName: "",
 
     cloudStudents: [],
+    ieltsStudents: [],
     sessions: (() => {
       const raw = loadLocalJson(LS_SESSIONS_KEY, []);
       const migrated = raw.map(normalizeLegacyDeadline);
@@ -563,6 +636,7 @@
     })(),
     classMeta: loadLocalJson(LS_META_KEY, {}),
     submissions: { speaking: [], writing: [], reading: [] },
+    ieltsSubmissions: { speaking: [], writing: [], listening: [] },
 
     form: createEmptyForm("CB221"),
     calViewYm: "",
@@ -594,19 +668,24 @@
       if (c && !isExcludedClass(c)) set.add(c);
     });
     state.cloudStudents.forEach(s => {
-      if (s.className && !isExcludedClass(s.className)) set.add(s.className);
+      if (s.className && !isExcludedClass(s.className) && !isExtraClass(s.className)) set.add(s.className);
     });
     state.sessions.forEach(s => {
-      if (s.class_code && !isExcludedClass(s.class_code)) set.add(s.class_code);
+      if (s.class_code && !isExcludedClass(s.class_code) && !isExtraClass(s.class_code)) set.add(s.class_code);
     });
     Object.keys(state.classMeta || {}).forEach(c => {
-      if (c && !isExcludedClass(c)) set.add(c);
+      if (c && !isExcludedClass(c) && !isExtraClass(c)) set.add(c);
+    });
+    Object.keys(CATALOG.CLASS_SCHEDULES || {}).forEach(c => {
+      if (isExtraClass(c)) set.add(c);
     });
     return Array.from(set);
   }
 
   function getStudentsInClass(classCode) {
-    const fromCloud = state.cloudStudents.filter(s => s.className === classCode);
+    const fromCloud = isIeltsClass(classCode)
+      ? state.ieltsStudents.slice()
+      : state.cloudStudents.filter(s => s.className === classCode);
     const seenNames = new Set(fromCloud.map(s => normalizeText(s.name)));
 
     // Static class roster (used for Foundation classes before students register on B1 web apps)
@@ -785,6 +864,85 @@
     pollTimer = null;
   }
 
+  async function loadIeltsData(silent) {
+    const client = getIeltsClient();
+    if (!client) return;
+    try {
+      const [profRes, spRes, lsRes, wrRes] = await Promise.all([
+        fetchAllRows(() => client.from("profiles").select("id, email, full_name, last_active_at").order("full_name", { ascending: true })),
+        fetchAllRows(() => client.from("speaking_attempts").select("id, user_id, topic_id, question_id, is_submitted, submitted_at, created_at").or("is_submitted.eq.true,submitted_at.not.is.null")),
+        fetchAllRows(() => client.from("ielts_listening_submissions").select("id, user_id, exercise_id, correct_count, total_questions, score_percent, estimated_band, is_submitted, submitted_at, updated_at")),
+        fetchAllRows(() => client.from("writing_submissions").select("id, user_id, lesson_id, word_count, is_submitted, submitted_at, updated_at"))
+      ]);
+      const profiles = (profRes.data || []).filter(p => !isHiddenAdmin(p.email, p.full_name));
+      state.ieltsStudents = profiles.map(p => ({
+        id: p.id,
+        name: String(p.full_name || p.email || "Học viên").trim(),
+        className: "IELTS Foundation",
+        email: p.email || "",
+        lastActiveAt: p.last_active_at || "",
+        source: "ielts"
+      }));
+      state.ieltsSubmissions = {
+        speaking: spRes.data || [],
+        listening: lsRes.data || [],
+        writing: wrRes.data || []
+      };
+      state.lastSyncedAt = new Date();
+    } catch (err) {
+      console.error("loadIeltsData error:", err);
+      if (!silent) showToast("Lỗi đồng bộ IELTS: " + (err && err.message ? err.message : String(err)));
+    } finally {
+      render();
+    }
+  }
+
+  function startIeltsRealtime() {
+    const client = getIeltsClient();
+    if (!client) return;
+    if (ieltsRealtimeChannel) {
+      try { client.removeChannel(ieltsRealtimeChannel); } catch (_e) {}
+      ieltsRealtimeChannel = null;
+    }
+    let timer = null;
+    const refresh = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => { if (state.ieltsConnected) loadIeltsData(true); }, 600);
+    };
+    ieltsRealtimeChannel = client
+      .channel("ielts-class-manager-live")
+      .on("postgres_changes", { event: "*", schema: "public", table: "speaking_attempts" }, refresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "ielts_listening_submissions" }, refresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "writing_submissions" }, refresh)
+      .subscribe();
+  }
+
+  async function initIeltsSync() {
+    const client = getIeltsClient();
+    if (!client) return;
+
+    const activate = async session => {
+      if (session && session.user) {
+        const { data: isTeacher } = await client.rpc("is_teacher");
+        if (isTeacher) {
+          state.ieltsConnected = true;
+          await loadIeltsData(true);
+          startIeltsRealtime();
+          if (isIeltsOAuthCallback() && window.history && window.history.replaceState) {
+            window.history.replaceState({}, "", window.location.pathname);
+          }
+          return;
+        }
+      }
+      state.ieltsConnected = false;
+      render();
+    };
+
+    const { data } = await client.auth.getSession();
+    await activate(data ? data.session : null);
+    client.auth.onAuthStateChange((_event, session) => { activate(session); });
+  }
+
   async function initBackgroundSync() {
     const client = getClient();
     if (!client) return;
@@ -911,19 +1069,22 @@
   function buildDropdownHtml(field) {
     const pk = state.pickers[field];
     if (!pk.open) return "";
-    const opts = querySuggestions(pk.query, pk.subSkill, CATALOG, pk.group);
+    const activeCat = getCatalogForClass(state.activeClass);
+    const opts = querySuggestions(pk.query, pk.subSkill, activeCat, pk.group);
     if (opts.length === 0) {
       return `<div class="smart-dropdown"><div class="smart-dropdown-header">Không có gợi ý — gõ tự do rồi nhấn Enter</div></div>`;
     }
     if (pk.hi >= opts.length) pk.hi = 0;
-    const subObj = pk.subSkill ? CATALOG.SUBSKILLS.find(s => s.id === pk.subSkill) : null;
-    const grpObj = pk.group ? (CATALOG.SUBSKILL_GROUPS || []).find(g => g.id === pk.group) : null;
-    const hasGroups = Boolean(pk.subSkill && (CATALOG.SUBSKILL_GROUPS || []).some(g => g.subSkill === pk.subSkill));
+    const subObj = pk.subSkill ? activeCat.SUBSKILLS.find(s => s.id === pk.subSkill) : null;
+    const grpObj = pk.group ? (activeCat.SUBSKILL_GROUPS || []).find(g => g.id === pk.group) : null;
+    const hasGroups = Boolean(pk.subSkill && (activeCat.SUBSKILL_GROUPS || []).some(g => g.subSkill === pk.subSkill));
     const header = grpObj
       ? `Chọn đề cụ thể trong ${escapeHtml(grpObj.label)} (Enter để chọn)`
       : (subObj
           ? (hasGroups ? `Chọn dạng thư trong ${escapeHtml(subObj.label)}` : `Chọn chủ đề / bài học trong ${escapeHtml(subObj.label)} (Enter để chọn)`)
-          : `Gõ mã nhanh: fn, sp, wr, rd, ls hoặc tên bài học`);
+          : (isIeltsClass(state.activeClass)
+              ? `Gõ mã nhanh: sp, ls, rd, wr, w1 hoặc tên bài học`
+              : `Gõ mã nhanh: fn, sp, wr, rd, ls hoặc tên bài học`));
 
     return `
       <div class="smart-dropdown">
@@ -988,7 +1149,56 @@
   // ---------------------------------------------------------------------------
   // Sidebar & Tab Renderers
   // ---------------------------------------------------------------------------
+  function renderSidebarClassItem(c) {
+    const isActiveClass = c === state.activeClass;
+    const isExpanded = Boolean(state.expandedClasses[c]);
+    const stuCount = getStudentsInClass(c).length;
+    const sessCount = getSessionsInClass(c).length;
+    return `
+      <div class="sb-class-group ${isExpanded ? "expanded" : ""} ${isActiveClass ? "active-class" : ""}">
+        <button type="button" class="sb-class-btn" data-toggle-class="${escapeHtml(c)}">
+          <span class="sb-class-left">
+            <span class="sb-chevron">▶</span>
+            <span>${escapeHtml(c)}</span>
+          </span>
+          <span class="sb-count">${stuCount} HV</span>
+        </button>
+        ${isExpanded ? `
+          <div class="sb-subnav">
+            <button
+              type="button"
+              class="sb-sub-btn ${isActiveClass && state.activeTab === "log" ? "active" : ""}"
+              data-nav="${escapeHtml(c)}:log"
+            >
+              <span>Nội dung buổi học</span>
+            </button>
+            <button
+              type="button"
+              class="sb-sub-btn ${isActiveClass && state.activeTab === "progress" ? "active" : ""}"
+              data-nav="${escapeHtml(c)}:progress"
+            >
+              <span>Tiến độ bài tập</span>
+            </button>
+            <button
+              type="button"
+              class="sb-sub-btn ${isActiveClass && state.activeTab === "history" ? "active" : ""}"
+              data-nav="${escapeHtml(c)}:history"
+            >
+              <span>Lịch sử</span>
+              ${sessCount > 0 ? `<span class="sb-sub-badge">${sessCount}</span>` : ""}
+            </button>
+          </div>
+        ` : ""}
+      </div>
+    `;
+  }
+
   function renderSidebar(classes) {
+    const riverClasses = classes.filter(c => !isExtraClass(c));
+    const extraClasses = classes.filter(c => isExtraClass(c));
+    const activeIsIelts = isIeltsClass(state.activeClass);
+    const showConnectFooter = activeIsIelts ? !state.ieltsConnected : !state.cloudConnected;
+
     return `
       <aside class="sidebar ${state.mobileSidebarOpen ? "open" : ""}">
         <div class="sidebar-header">
@@ -1005,50 +1215,8 @@
         </div>
 
         <nav class="sidebar-nav">
-          <div class="sidebar-section-label">Danh sách lớp</div>
-          ${classes.map(c => {
-            const isActiveClass = c === state.activeClass;
-            const isExpanded = Boolean(state.expandedClasses[c]);
-            const stuCount = getStudentsInClass(c).length;
-            const sessCount = getSessionsInClass(c).length;
-            return `
-              <div class="sb-class-group ${isExpanded ? "expanded" : ""} ${isActiveClass ? "active-class" : ""}">
-                <button type="button" class="sb-class-btn" data-toggle-class="${escapeHtml(c)}">
-                  <span class="sb-class-left">
-                    <span class="sb-chevron">▶</span>
-                    <span>${escapeHtml(c)}</span>
-                  </span>
-                  <span class="sb-count">${stuCount} HV</span>
-                </button>
-                ${isExpanded ? `
-                  <div class="sb-subnav">
-                    <button
-                      type="button"
-                      class="sb-sub-btn ${isActiveClass && state.activeTab === "log" ? "active" : ""}"
-                      data-nav="${escapeHtml(c)}:log"
-                    >
-                      <span>Nội dung buổi học</span>
-                    </button>
-                    <button
-                      type="button"
-                      class="sb-sub-btn ${isActiveClass && state.activeTab === "progress" ? "active" : ""}"
-                      data-nav="${escapeHtml(c)}:progress"
-                    >
-                      <span>Tiến độ bài tập</span>
-                    </button>
-                    <button
-                      type="button"
-                      class="sb-sub-btn ${isActiveClass && state.activeTab === "history" ? "active" : ""}"
-                      data-nav="${escapeHtml(c)}:history"
-                    >
-                      <span>Lịch sử</span>
-                      ${sessCount > 0 ? `<span class="sb-sub-badge">${sessCount}</span>` : ""}
-                    </button>
-                  </div>
-                ` : ""}
-              </div>
-            `;
-          }).join("")}
+          <div class="sidebar-section-label">Anh ngữ River</div>
+          ${riverClasses.map(renderSidebarClassItem).join("")}
 
           ${state.addingClass
             ? `
@@ -1059,13 +1227,18 @@
               </form>
             `
             : `<button type="button" class="sb-add-class-btn" id="btn-start-add-class">+ Thêm lớp mới</button>`}
+
+          ${extraClasses.length > 0 ? `
+            <div class="sidebar-section-label spaced">Dạy thêm</div>
+            ${extraClasses.map(renderSidebarClassItem).join("")}
+          ` : ""}
         </nav>
 
-        ${!state.cloudConnected ? `
+        ${showConnectFooter ? `
           <div class="sidebar-footer">
-            <button type="button" class="btn btn-sm btn-full" id="btn-connect-cloud" title="Kết nối 1 lần để tự động lấy danh sách học viên và bài nộp từ 3 web VSTEP">
-              Đồng bộ bài nộp VSTEP
-            </button>
+            ${activeIsIelts
+              ? `<button type="button" class="btn btn-sm btn-full" id="btn-connect-ielts" title="Kết nối 1 lần để tự động lấy danh sách học viên và bài nộp từ 2 web IELTS">Đồng bộ bài nộp IELTS</button>`
+              : `<button type="button" class="btn btn-sm btn-full" id="btn-connect-cloud" title="Kết nối 1 lần để tự động lấy danh sách học viên và bài nộp từ 3 web VSTEP">Đồng bộ bài nộp VSTEP</button>`}
           </div>
         ` : ""}
       </aside>
@@ -1107,9 +1280,10 @@
       .filter(dl => dl && !isPastDeadline(dl, nowMs))
       .sort()[0] || "";
 
+    const activeSubs = isIeltsClass(state.activeClass) ? state.ieltsSubmissions : state.submissions;
     const matrix = students.map(st => {
       const cells = hwColumns.map(col => {
-        const res = evaluateHomeworkStatus(st.id, col.hw, col.session, state.submissions);
+        const res = evaluateHomeworkStatus(st.id, col.hw, col.session, activeSubs);
         const past = isPastDeadline(col.session.deadline_at, nowMs);
         const overdue = Boolean(past && res.status !== "done");
         const pendingBeforeDeadline = Boolean(!past && res.status !== "done");
@@ -1281,9 +1455,10 @@
 
   function renderSmartPickerBlock(field, title, placeholder, items) {
     const pk = state.pickers[field];
-    const subObj = pk.subSkill ? CATALOG.SUBSKILLS.find(s => s.id === pk.subSkill) : null;
-    const grpObj = pk.group ? (CATALOG.SUBSKILL_GROUPS || []).find(g => g.id === pk.group) : null;
-    const hasGroups = Boolean(pk.subSkill && (CATALOG.SUBSKILL_GROUPS || []).some(g => g.subSkill === pk.subSkill));
+    const activeCat = getCatalogForClass(state.activeClass);
+    const subObj = pk.subSkill ? activeCat.SUBSKILLS.find(s => s.id === pk.subSkill) : null;
+    const grpObj = pk.group ? (activeCat.SUBSKILL_GROUPS || []).find(g => g.id === pk.group) : null;
+    const hasGroups = Boolean(pk.subSkill && (activeCat.SUBSKILL_GROUPS || []).some(g => g.subSkill === pk.subSkill));
     const effectivePlaceholder = grpObj
       ? `Chọn đề cụ thể trong ${grpObj.label}...`
       : (subObj
@@ -1367,10 +1542,6 @@
     const startOffset = (firstDow + 6) % 7; // Mon=0..Sun=6
     const daysInMonth = new Date(viewYear, viewMonthIdx + 1, 0).getDate();
 
-    const loggedDates = new Set(
-      getSessionsInClass(state.activeClass).map(s => String(s.session_date || "").slice(0, 10))
-    );
-
     const topLabel = `${enDays[selDate.getDay()]}.${pad(viewMonthIdx + 1)}.${viewYear}`;
     const dows = [
       { label: "M", weekend: false },
@@ -1392,8 +1563,7 @@
         "ios-cal-cell",
         dow === 0 || dow === 6 ? "weekend" : "",
         iso === todayIso ? "today" : "",
-        iso === selectedIso ? "selected" : "",
-        loggedDates.has(iso) ? "logged" : ""
+        iso === selectedIso ? "selected" : ""
       ].filter(Boolean).join(" ");
       cells.push(`<button type="button" class="${cls}" data-pick-date="${iso}">${dayNum}</button>`);
     }
@@ -1610,9 +1780,11 @@
         ${renderSmartPickerBlock(
           "learned",
           "1. Nội dung đã học",
-          sched && sched.stage === "foundation"
-            ? "VD: gõ 'fn' hoặc 'danh tu', 'cau don', 'menh de'..."
-            : "VD: gõ 'sp' -> chọn Speaking Part 1 -> gõ 'advertising'...",
+          isIeltsClass(state.activeClass)
+            ? "VD: gõ 'sp', 'ls', 'rd', 'wr', 'w1'..."
+            : (sched && sched.stage === "foundation"
+                ? "VD: gõ 'fn' hoặc 'danh tu', 'cau don', 'menh de'..."
+                : "VD: gõ 'sp' -> chọn Speaking Part 1 -> gõ 'advertising'..."),
           f.learnedItems
         )}
       </div>
@@ -1621,9 +1793,11 @@
         ${renderSmartPickerBlock(
           "homework",
           "2. Bài tập về nhà",
-          sched && sched.stage === "foundation"
-            ? "VD: gõ 'fn' chọn bài Foundation (check thủ công ở Tiến độ bài tập)..."
-            : "VD: gõ 'sp', 'wr', 'rd', 'ls' để giao bài trên hệ thống VSTEP...",
+          isIeltsClass(state.activeClass)
+            ? "VD: gõ 'sp', 'ls', 'rd', 'wr', 'w1' để giao bài IELTS..."
+            : (sched && sched.stage === "foundation"
+                ? "VD: gõ 'fn' chọn bài Foundation (check thủ công ở Tiến độ bài tập)..."
+                : "VD: gõ 'sp', 'wr', 'rd', 'ls' để giao bài trên hệ thống VSTEP..."),
           f.homeworkItems
         )}
 
@@ -1654,7 +1828,7 @@
         </div>
 
         ${students.length === 0
-          ? `<p class="card-hint">Chưa có học viên trong lớp ${escapeHtml(state.activeClass)}. Thêm học viên ở mục "Lịch sử" hoặc bấm "Đồng bộ bài nộp VSTEP" ở góc dưới sidebar.</p>`
+          ? `<p class="card-hint">Chưa có học viên trong lớp ${escapeHtml(state.activeClass)}. Thêm học viên ở mục "Lịch sử" hoặc bấm "${isIeltsClass(state.activeClass) ? "Đồng bộ bài nộp IELTS" : "Đồng bộ bài nộp VSTEP"}" ở góc dưới sidebar.</p>`
           : `
             <div class="attendance-grid">
               ${students.map((st, idx) => {
@@ -1956,6 +2130,19 @@ grant select, insert, update, delete on table public.class_meta to authenticated
         return;
       }
 
+      if (target.closest("#btn-connect-ielts")) {
+        const client = getIeltsClient();
+        if (!client) return;
+        await client.auth.signInWithOAuth({
+          provider: "google",
+          options: {
+            redirectTo: window.location.origin + window.location.pathname + "?sync=ielts",
+            queryParams: { prompt: "select_account" }
+          }
+        });
+        return;
+      }
+
       if (target.closest("#btn-refresh")) {
         await loadCloudData(false);
         showToast("Đã đồng bộ dữ liệu mới nhất.");
@@ -2006,6 +2193,10 @@ grant select, insert, update, delete on table public.class_meta to authenticated
           state.progressSessionFilter = "latest";
           state.form = createEmptyForm(cls);
           state.calViewYm = "";
+          state.pickers = {
+            learned: { subSkill: "", group: "", query: "", open: false, hi: 0 },
+            homework: { subSkill: "", group: "", query: "", open: false, hi: 0 }
+          };
         }
         render();
         return;
@@ -2024,6 +2215,10 @@ grant select, insert, update, delete on table public.class_meta to authenticated
           state.progressSessionFilter = "latest";
           state.form = createEmptyForm(cls);
           state.calViewYm = "";
+          state.pickers = {
+            learned: { subSkill: "", group: "", query: "", open: false, hi: 0 },
+            homework: { subSkill: "", group: "", query: "", open: false, hi: 0 }
+          };
         }
         render();
         window.scrollTo(0, 0);
@@ -2075,7 +2270,7 @@ grant select, insert, update, delete on table public.class_meta to authenticated
         const field = optBtn.getAttribute("data-picker-opt");
         const idx = Number(optBtn.getAttribute("data-opt-idx"));
         const pk = state.pickers[field];
-        const opts = querySuggestions(pk.query, pk.subSkill, CATALOG, pk.group);
+        const opts = querySuggestions(pk.query, pk.subSkill, getCatalogForClass(state.activeClass), pk.group);
         selectPickerOption(field, opts[idx]);
         return;
       }
@@ -2279,7 +2474,7 @@ grant select, insert, update, delete on table public.class_meta to authenticated
       if (!inp) return;
       const field = inp.getAttribute("data-picker-input");
       const pk = state.pickers[field];
-      const opts = querySuggestions(pk.query, pk.subSkill, CATALOG, pk.group);
+      const opts = querySuggestions(pk.query, pk.subSkill, getCatalogForClass(state.activeClass), pk.group);
 
       if (e.key === "ArrowDown") {
         e.preventDefault();
@@ -2345,4 +2540,5 @@ grant select, insert, update, delete on table public.class_meta to authenticated
   bindEvents();
   render();
   initBackgroundSync();
+  initIeltsSync();
 })();
