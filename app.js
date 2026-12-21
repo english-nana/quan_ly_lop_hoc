@@ -413,6 +413,7 @@
 
     editingSessionId: "",
     form: createEmptyForm("CB221"),
+    calViewYm: "", // "YYYY-MM" override when browsing months in iOS calendar widget
 
     pickers: {
       learned: { subSkill: "", query: "", open: false, hi: 0 },
@@ -1144,29 +1145,96 @@
     `;
   }
 
+  function renderIosCalendarWidget(selectedIso, sched) {
+    const selDate = parseIsoDateLocal(selectedIso);
+    const todayIso = todayIsoDate();
+    const viewYm = state.calViewYm || selectedIso.slice(0, 7);
+    const [vy, vm] = viewYm.split("-").map(Number);
+    const viewYear = vy || selDate.getFullYear();
+    const viewMonthIdx = (vm ? vm - 1 : selDate.getMonth());
+
+    const firstDow = new Date(viewYear, viewMonthIdx, 1).getDay(); // 0=Sun..6=Sat
+    const startOffset = (firstDow + 6) % 7; // Mon=0..Sun=6
+    const daysInMonth = new Date(viewYear, viewMonthIdx + 1, 0).getDate();
+
+    const loggedDates = new Set(
+      getSessionsInClass(state.activeClass).map(s => String(s.session_date || "").slice(0, 10))
+    );
+
+    const dows = [
+      { label: "T2", day: 1 },
+      { label: "T3", day: 2 },
+      { label: "T4", day: 3 },
+      { label: "T5", day: 4 },
+      { label: "T6", day: 5 },
+      { label: "T7", day: 6 },
+      { label: "CN", day: 0 }
+    ];
+
+    const cells = [];
+    for (let i = 0; i < startOffset; i++) {
+      cells.push(`<span></span>`);
+    }
+    for (let dayNum = 1; dayNum <= daysInMonth; dayNum++) {
+      const dObj = new Date(viewYear, viewMonthIdx, dayNum, 12, 0, 0, 0);
+      const iso = toIsoDate(dObj);
+      const isSelected = iso === selectedIso;
+      const isToday = iso === todayIso;
+      const isScheduled = Boolean(sched && sched.days.includes(dObj.getDay()));
+      const isLogged = loggedDates.has(iso);
+      const cls = [
+        "ios-cal-cell",
+        isScheduled ? "scheduled" : "",
+        isToday ? "today" : "",
+        isSelected ? "selected" : "",
+        isLogged ? "logged" : ""
+      ].filter(Boolean).join(" ");
+      cells.push(`<button type="button" class="${cls}" data-pick-date="${iso}">${dayNum}</button>`);
+    }
+
+    return `
+      <div class="ios-cal-widget">
+        <div class="ios-cal-left">
+          <div>
+            <div class="ios-cal-weekday">${escapeHtml(DAY_NAMES_VI[selDate.getDay()])}</div>
+            <div class="ios-cal-daynum">${selDate.getDate()}</div>
+            <div class="ios-cal-monthyear">Tháng ${selDate.getMonth() + 1}, ${selDate.getFullYear()}</div>
+            <div class="ios-cal-meta">
+              ${sched ? `<span class="schedule-tag">${escapeHtml(sched.label)}</span>` : ""}
+              ${state.editingSessionId ? `<button type="button" class="btn btn-sm" id="btn-cancel-edit">Hủy sửa</button>` : ""}
+            </div>
+          </div>
+
+          <div class="ios-cal-step-row">
+            <button type="button" class="ios-cal-step-btn" data-step-date="-1">‹ Buổi trước</button>
+            <button type="button" class="ios-cal-step-btn" data-step-date="1">Buổi sau ›</button>
+          </div>
+        </div>
+
+        <div class="ios-cal-right">
+          <div class="ios-cal-month-head">
+            <span class="ios-cal-month-title">Tháng ${viewMonthIdx + 1} · ${viewYear}</span>
+            <div class="ios-cal-month-nav">
+              <button type="button" class="step-btn" data-step-month="-1" title="Tháng trước">‹</button>
+              <button type="button" class="step-btn" data-step-month="1" title="Tháng sau">›</button>
+            </div>
+          </div>
+          <div class="ios-cal-grid">
+            ${dows.map(d => `<span class="ios-cal-dow ${sched && sched.days.includes(d.day) ? "scheduled" : ""}">${d.label}</span>`).join("")}
+            ${cells.join("")}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
   function renderLogTab(students) {
     const f = state.form;
     const absentIds = Object.keys(f.absentMap || {});
     const sched = getClassSchedule(state.activeClass);
 
     return `
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title">
-            ${state.editingSessionId ? "Chỉnh sửa buổi học" : "Ngày dạy"} — Lớp ${escapeHtml(state.activeClass)}
-          </div>
-          ${state.editingSessionId ? `<button type="button" class="btn btn-sm" id="btn-cancel-edit">Hủy sửa</button>` : ""}
-        </div>
-
-        <div class="schedule-date-box">
-          <button type="button" class="step-btn" data-step-date="-1" title="Buổi học trước">‹</button>
-          <div class="schedule-date-main">
-            <span>${escapeHtml(formatDateWithWeekdayVi(f.sessionDate))}</span>
-            ${sched ? `<span class="schedule-tag">${escapeHtml(sched.label)}</span>` : ""}
-          </div>
-          <button type="button" class="step-btn" data-step-date="1" title="Buổi học sau">›</button>
-        </div>
-      </div>
+      ${renderIosCalendarWidget(f.sessionDate, sched)}
 
       ${renderSmartPickerBlock(
         "learned",
@@ -1531,6 +1599,7 @@ grant select, insert, update, delete on table public.class_meta to authenticated
           state.progressSessionFilter = "latest";
           state.editingSessionId = "";
           state.form = createEmptyForm(cls);
+          state.calViewYm = "";
         }
         render();
         return;
@@ -1549,6 +1618,7 @@ grant select, insert, update, delete on table public.class_meta to authenticated
           state.progressSessionFilter = "latest";
           state.editingSessionId = "";
           state.form = createEmptyForm(cls);
+          state.calViewYm = "";
         }
         render();
         window.scrollTo(0, 0);
@@ -1622,9 +1692,34 @@ grant select, insert, update, delete on table public.class_meta to authenticated
       if (stepDateBtn) {
         const dir = Number(stepDateBtn.getAttribute("data-step-date"));
         state.form.sessionDate = stepSessionDateForClass(state.activeClass, state.form.sessionDate, dir);
+        state.calViewYm = state.form.sessionDate.slice(0, 7);
         if (!state.editingSessionId) {
           state.form.deadlineAt = getDefaultDeadlineForSession(state.activeClass, state.form.sessionDate);
         }
+        render();
+        return;
+      }
+
+      const pickDateBtn = target.closest("[data-pick-date]");
+      if (pickDateBtn) {
+        const iso = pickDateBtn.getAttribute("data-pick-date");
+        state.form.sessionDate = iso;
+        state.calViewYm = iso.slice(0, 7);
+        if (!state.editingSessionId) {
+          state.form.deadlineAt = getDefaultDeadlineForSession(state.activeClass, iso);
+        }
+        render();
+        return;
+      }
+
+      const stepMonthBtn = target.closest("[data-step-month]");
+      if (stepMonthBtn) {
+        const dir = Number(stepMonthBtn.getAttribute("data-step-month"));
+        const curYm = state.calViewYm || state.form.sessionDate.slice(0, 7);
+        const [y, m] = curYm.split("-").map(Number);
+        const nextD = new Date(y, (m - 1) + dir, 1, 12, 0, 0);
+        const pad = n => (n < 10 ? "0" + n : "" + n);
+        state.calViewYm = `${nextD.getFullYear()}-${pad(nextD.getMonth() + 1)}`;
         render();
         return;
       }
