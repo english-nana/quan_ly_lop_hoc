@@ -34,6 +34,7 @@
 
 body {
   font-family: "Lexend", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-weight: 300;
   background: var(--bg);
   color: var(--text);
   font-size: 14px;
@@ -690,7 +691,7 @@ button {
 }
 
 .student-name {
-  font-weight: 600;
+  font-weight: 300;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -919,7 +920,7 @@ button {
 }
 
 .smart-option-title {
-  font-weight: 600;
+  font-weight: 300;
   font-size: 13.5px;
   color: var(--text);
 }
@@ -1207,7 +1208,7 @@ button {
 }
 
 .selected-item-label {
-  font-weight: 600;
+  font-weight: 300;
   font-size: 13.5px;
   flex: 1;
   min-width: 180px;
@@ -1220,6 +1221,7 @@ button {
   border: 1px solid var(--border);
   border-radius: 6px;
   font-size: 12.5px;
+  font-weight: 300;
   background: #fff;
 }
 
@@ -1315,7 +1317,7 @@ button {
 }
 
 .attendance-name {
-  font-weight: 600;
+  font-weight: 300;
   font-size: 13.5px;
   white-space: nowrap;
   overflow: hidden;
@@ -1480,6 +1482,7 @@ button {
   align-items: flex-start;
   gap: 8px;
   font-size: 13.5px;
+  font-weight: 300;
   line-height: 1.4;
 }
 
@@ -1489,10 +1492,25 @@ button {
   min-width: 0;
 }
 
+.session-item-title {
+  font-weight: 300;
+  color: var(--text);
+}
+
 .session-item-detail {
   font-size: 12.5px;
+  font-weight: 300;
   color: var(--text-muted);
   margin-top: 1px;
+}
+
+.announce-preview-img {
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  display: block;
+  margin: 12px 0;
 }
 
 @media (max-width: 720px) {

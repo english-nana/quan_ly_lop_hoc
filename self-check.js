@@ -129,19 +129,37 @@ assert.strictEqual(core.evaluateHomeworkStatus("u2", lsHw, {}, subs).status, "mi
 assert.strictEqual(core.evaluateHomeworkStatus("u1", customHw, { manual_completions: { "u1::custom-1": true } }, subs).status, "done");
 assert.strictEqual(core.evaluateHomeworkStatus("u2", customHw, { manual_completions: {} }, subs).status, "missing");
 
-// 4. Session summary formatting
-const summaryText = core.formatSessionSummary({
+// 4. Legacy 22:00 deadline migration
+const migratedCb = core.normalizeLegacyDeadline({
   class_code: "CB221",
-  session_date: "2026-12-21",
-  learned_items: [{ subLabel: "Speaking Part 1", title: "Advertising", detail: "câu 1-3" }],
-  homework_items: [{ subLabel: "Writing Task 1 · Thư phàn nàn", title: "Đề 1: Dịch vụ dọn dẹp nhà cửa", detail: "" }],
-  deadline_at: "2026-12-22T15:00:00Z",
-  deadline_note: "Nộp trước buổi sau",
-  absent_students: [{ name: "Dương Đăng Khoa", reason: "Xin phép" }]
+  deadline_at: new Date(2026, 11, 23, 22, 0, 0).toISOString()
 });
-assert.ok(summaryText.includes("LỚP CB221 (Thứ 2, 21/12/2026)"));
-assert.ok(summaryText.includes("Speaking Part 1: Advertising (câu 1-3)"));
-assert.ok(summaryText.includes("Writing Task 1 · Thư phàn nàn: Đề 1: Dịch vụ dọn dẹp nhà cửa"));
-assert.ok(summaryText.includes("Vắng (1): Dương Đăng Khoa (Xin phép)"));
+assert.strictEqual(new Date(migratedCb.deadline_at).getHours(), 18);
+
+const migratedOnb106 = core.normalizeLegacyDeadline({
+  class_code: "ONB106",
+  deadline_at: new Date(2026, 11, 23, 22, 0, 0).toISOString()
+});
+assert.strictEqual(new Date(migratedOnb106.deadline_at).getHours(), 20);
+
+// 5. Session announcement format (matches user's exact Zalo image template)
+const lines = core.buildAnnouncementLines({
+  class_code: "ONB106",
+  session_date: "2026-12-21",
+  learned_items: [{ subLabel: "Foundation · Từ & Cụm từ", title: "Danh từ", detail: "xong hết" }],
+  homework_items: [{ subLabel: "Foundation · Từ & Cụm từ", title: "Danh từ", detail: "Bài tập B và C" }],
+  deadline_at: new Date(2026, 11, 23, 20, 0, 0).toISOString(),
+  absent_students: []
+});
+assert.strictEqual(lines[0].text, "LỚP ONB106 (Thứ 2, 21/12/2026)");
+assert.strictEqual(lines[1].text, "1. Nội dung đã học:");
+assert.strictEqual(lines[2].segments[0].text, "Foundation: ");
+assert.strictEqual(lines[2].segments[0].bold, true);
+assert.strictEqual(lines[2].segments[1].text, "Từ & Cụm từ - Danh từ");
+assert.strictEqual(lines[2].segments[2].text, " (xong hết)");
+assert.strictEqual(lines[4].segments[2].color, "#dc2626");
+assert.strictEqual(lines[5].segments[1].text, "23/12 (20:00)");
+assert.strictEqual(lines[5].segments[1].color, "#dc2626");
+assert.strictEqual(lines[7].segments[0].text, "Đủ lớp");
 
 console.log("ALL SELF-CHECKS PASSED!");

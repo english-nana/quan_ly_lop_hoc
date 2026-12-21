@@ -126,7 +126,21 @@
 
   function getClassDeadlineHour(classCode) {
     const sched = getClassSchedule(classCode);
-    return sched && typeof sched.deadlineHour === "number" ? sched.deadlineHour : 22;
+    return sched && typeof sched.deadlineHour === "number" ? sched.deadlineHour : 18;
+  }
+
+  // Migrates legacy sessions saved under the old 22:00 default hour to the class's current deadlineHour
+  function normalizeLegacyDeadline(session) {
+    if (!session || !session.deadline_at) return session;
+    const sched = getClassSchedule(session.class_code);
+    if (!sched || typeof sched.deadlineHour !== "number") return session;
+    const d = new Date(session.deadline_at);
+    if (isNaN(d.getTime())) return session;
+    if (d.getHours() === 22 && d.getMinutes() === 0 && sched.deadlineHour !== 22) {
+      d.setHours(sched.deadlineHour, 0, 0, 0);
+      return { ...session, deadline_at: d.toISOString() };
+    }
+    return session;
   }
 
   // Default deadline: class's fixed deadlineHour on the next scheduled class day
@@ -344,45 +358,92 @@
     return { status: "missing", label: "Chưa làm", subtext: "", manual: false, submittedAt: null };
   }
 
-  function formatSessionSummary(session) {
+  function formatDayMonthVi(iso) {
+    if (!iso) return "";
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso);
+    const pad = n => (n < 10 ? "0" + n : "" + n);
+    return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
+  }
+
+  function splitSubLabel(subLabel) {
+    const raw = String(subLabel || "").trim();
+    if (!raw || raw === "Tự nhập" || raw === "Khác") return { prefix: "", rest: "" };
+    const idx = raw.indexOf("·");
+    if (idx > 0) {
+      return { prefix: raw.slice(0, idx).trim(), rest: raw.slice(idx + 1).trim() };
+    }
+    return { prefix: raw, rest: "" };
+  }
+
+  function buildAnnouncementLines(session) {
     const cls = session.class_code || "";
     const dateText = formatDateWithWeekdayVi(session.session_date);
-    const lines = [`THÔNG BÁO BUỔI HỌC — LỚP ${cls} (${dateText})`];
+    const lines = [{ kind: "title", text: `LỚP ${cls} (${dateText})` }];
 
     const learned = Array.isArray(session.learned_items) ? session.learned_items : [];
     const homework = Array.isArray(session.homework_items) ? session.homework_items : [];
     const absents = Array.isArray(session.absent_students) ? session.absent_students : [];
 
+    const makeItemSegments = (it, highlightDetail) => {
+      const { prefix, rest } = splitSubLabel(it.subLabel);
+      const segs = [];
+      if (prefix) segs.push({ text: `${prefix}: `, bold: true });
+      const bodyTitle = rest ? `${rest} - ${it.title}` : String(it.title || "");
+      segs.push({ text: bodyTitle });
+      if (it.detail) {
+        segs.push({ text: ` (${it.detail})`, color: highlightDetail ? "#dc2626" : "#1c1917" });
+      }
+      return segs;
+    };
+
     if (learned.length > 0) {
-      lines.push("", "1. Nội dung đã học:");
-      learned.forEach(it => {
-        const prefix = it.subLabel ? `${it.subLabel}: ` : "";
-        const detail = it.detail ? ` (${it.detail})` : "";
-        lines.push(`- ${prefix}${it.title}${detail}`);
-      });
+      lines.push({ kind: "heading", text: "1. Nội dung đã học:" });
+      learned.forEach(it => lines.push({ kind: "bullet", segments: makeItemSegments(it, false) }));
     }
 
     if (homework.length > 0) {
-      lines.push("", "2. Bài tập về nhà:");
-      homework.forEach(it => {
-        const prefix = it.subLabel ? `${it.subLabel}: ` : "";
-        const detail = it.detail ? ` (${it.detail})` : "";
-        lines.push(`- ${prefix}${it.title}${detail}`);
-      });
+      lines.push({ kind: "heading", text: "2. Bài tập về nhà:" });
+      homework.forEach(it => lines.push({ kind: "bullet", segments: makeItemSegments(it, true) }));
       if (session.deadline_at) {
-        lines.push(`Hạn chót: ${formatDateTimeVi(session.deadline_at)}`);
+        const dm = formatDayMonthVi(session.deadline_at);
+        const d = new Date(session.deadline_at);
+        const pad = n => (n < 10 ? "0" + n : "" + n);
+        const timeStr = isNaN(d.getTime()) ? "" : ` (${pad(d.getHours())}:${pad(d.getMinutes())})`;
+        lines.push({
+          kind: "bullet",
+          segments: [
+            { text: "Hạn chót: " },
+            { text: `${dm}${timeStr}`, color: "#dc2626" }
+          ]
+        });
       }
     }
 
-    lines.push("", "3. Điểm danh:");
+    lines.push({ kind: "heading", text: "3. Điểm danh:" });
     if (absents.length === 0) {
-      lines.push("- Đủ lớp");
+      lines.push({ kind: "bullet", segments: [{ text: "Đủ lớp" }] });
     } else {
       const names = absents.map(a => a.name + (a.reason ? ` (${a.reason})` : "")).join(", ");
-      lines.push(`- Vắng (${absents.length}): ${names}`);
+      lines.push({
+        kind: "bullet",
+        segments: [
+          { text: `Vắng (${absents.length}): ` },
+          { text: names, color: "#dc2626" }
+        ]
+      });
     }
 
-    return lines.join("\n");
+    return lines;
+  }
+
+  function formatSessionSummary(session) {
+    return buildAnnouncementLines(session).map(row => {
+      if (row.kind === "bullet") {
+        return `• ${row.segments.map(s => s.text).join("")}`;
+      }
+      return row.text;
+    }).join("\n");
   }
 
   window.__VSTEP_CM_CORE__ = {
@@ -393,9 +454,11 @@
     stepSessionDateForClass,
     getClassDeadlineHour,
     getDefaultDeadlineForSession,
+    normalizeLegacyDeadline,
     isPastDeadline,
     querySuggestions,
     evaluateHomeworkStatus,
+    buildAnnouncementLines,
     formatSessionSummary
   };
 
@@ -478,6 +541,7 @@
     dbNotice: "",
     showSqlModal: false,
     mobileSidebarOpen: false,
+    announceModal: null, // { dataUrl, filename, session }
 
     activeClass: "CB221",
     activeTab: "log", // "log" | "progress" | "history"
@@ -491,7 +555,12 @@
     newExtraStudentName: "",
 
     cloudStudents: [],
-    sessions: loadLocalJson(LS_SESSIONS_KEY, []),
+    sessions: (() => {
+      const raw = loadLocalJson(LS_SESSIONS_KEY, []);
+      const migrated = raw.map(normalizeLegacyDeadline);
+      if (migrated.some((s, i) => s !== raw[i])) saveLocalJson(LS_SESSIONS_KEY, migrated);
+      return migrated;
+    })(),
     classMeta: loadLocalJson(LS_META_KEY, {}),
     submissions: { speaking: [], writing: [], reading: [] },
 
@@ -628,9 +697,17 @@
       state.dbNotice = "";
       // Merge local unsynced sessions if cloud is empty or combine by id
       const byId = {};
-      (sessRes.data || []).forEach(r => { byId[r.id] = r; });
+      const migratedRows = [];
+      (sessRes.data || []).forEach(r => {
+        const norm = normalizeLegacyDeadline(r);
+        if (norm !== r) migratedRows.push(norm);
+        byId[norm.id] = norm;
+      });
       state.sessions = Object.values(byId);
       saveLocalJson(LS_SESSIONS_KEY, state.sessions);
+      if (migratedRows.length > 0 && state.cloudSessionsReady) {
+        client.from("class_sessions").upsert(migratedRows, { onConflict: "id" }).catch(() => {});
+      }
 
       const metaMap = {};
       (metaRes.data || []).forEach(row => {
@@ -1339,29 +1416,155 @@
     `;
   }
 
+  function wrapRichSegments(ctx, segments, maxWidth, fontSize) {
+    // Expand segments into word tokens preserving styling, then pack into lines
+    const tokens = [];
+    segments.forEach(seg => {
+      const font = `${seg.bold ? "700" : "300"} ${fontSize}px "Lexend", sans-serif`;
+      const parts = String(seg.text || "").split(/(\s+)/);
+      parts.forEach(part => {
+        if (!part) return;
+        tokens.push({ text: part, font, color: seg.color || "#1c1917", isSpace: /^\s+$/.test(part) });
+      });
+    });
+
+    const lines = [[]];
+    let curW = 0;
+    tokens.forEach(tok => {
+      ctx.font = tok.font;
+      const w = ctx.measureText(tok.text).width;
+      const curLine = lines[lines.length - 1];
+      if (curW > 0 && curW + w > maxWidth) {
+        if (tok.isSpace) return;
+        lines.push([tok]);
+        curW = w;
+      } else {
+        if (curLine.length === 0 && tok.isSpace) return;
+        curLine.push(tok);
+        curW += w;
+      }
+    });
+    return lines;
+  }
+
+  async function renderAnnouncementCanvas(session) {
+    if (document.fonts && document.fonts.ready) {
+      try {
+        await Promise.all([
+          document.fonts.load('700 28px "Lexend"'),
+          document.fonts.load('300 19px "Lexend"')
+        ]);
+        await document.fonts.ready;
+      } catch (_e) {}
+    }
+
+    const scale = 2;
+    const width = 760;
+    const padX = 52;
+    const padY = 48;
+    const bulletDotOffset = 24;
+    const bulletTextOffset = 46;
+    const titleFont = '700 28px "Lexend", sans-serif';
+    const headingFont = '700 21px "Lexend", sans-serif';
+    const bodySize = 19;
+    const bodyLH = 32;
+
+    const rows = buildAnnouncementLines(session);
+    const measureCanvas = document.createElement("canvas");
+    const mCtx = measureCanvas.getContext("2d");
+
+    // First pass: measure exact total height
+    let y = padY;
+    const layout = rows.map(row => {
+      if (row.kind === "title") {
+        const entry = { kind: "title", text: row.text, y: y + 26 };
+        y += 50;
+        return entry;
+      }
+      if (row.kind === "heading") {
+        y += 10;
+        const entry = { kind: "heading", text: row.text, y: y + 22 };
+        y += 38;
+        return entry;
+      }
+      const wrapped = wrapRichSegments(mCtx, row.segments, width - padX * 2 - bulletTextOffset, bodySize);
+      const entry = { kind: "bullet", lines: wrapped, startY: y + 21 };
+      y += wrapped.length * bodyLH + 4;
+      return entry;
+    });
+    const height = y + padY - 4;
+
+    const canvas = document.createElement("canvas");
+    canvas.width = width * scale;
+    canvas.height = height * scale;
+    const ctx = canvas.getContext("2d");
+    ctx.scale(scale, scale);
+
+    // Warm beige background
+    ctx.fillStyle = "#f5efe4";
+    ctx.fillRect(0, 0, width, height);
+
+    layout.forEach(item => {
+      if (item.kind === "title") {
+        ctx.font = titleFont;
+        ctx.fillStyle = "#111111";
+        ctx.fillText(item.text, padX, item.y);
+        return;
+      }
+      if (item.kind === "heading") {
+        ctx.font = headingFont;
+        ctx.fillStyle = "#111111";
+        ctx.fillText(item.text, padX, item.y);
+        return;
+      }
+      // Bullet circle
+      ctx.fillStyle = "#111111";
+      ctx.beginPath();
+      ctx.arc(padX + bulletDotOffset, item.startY - 6.5, 3.4, 0, Math.PI * 2);
+      ctx.fill();
+
+      item.lines.forEach((lineTokens, lineIdx) => {
+        let x = padX + bulletTextOffset;
+        const ly = item.startY + lineIdx * bodyLH;
+        lineTokens.forEach(tok => {
+          ctx.font = tok.font;
+          ctx.fillStyle = tok.color;
+          ctx.fillText(tok.text, x, ly);
+          x += ctx.measureText(tok.text).width;
+        });
+      });
+    });
+
+    return canvas;
+  }
+
+  let latestAnnounceBlob = null;
+
+  async function copyBlobToClipboard(blob) {
+    if (!navigator.clipboard || !window.ClipboardItem) return false;
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+      return true;
+    } catch (_e) {
+      return false;
+    }
+  }
+
   async function copySessionSummary(session) {
-    const text = formatSessionSummary(session);
-    let copied = false;
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      try {
-        await navigator.clipboard.writeText(text);
-        copied = true;
-      } catch (_e) {}
-    }
-    if (!copied) {
-      try {
-        const ta = document.createElement("textarea");
-        ta.value = text;
-        ta.style.position = "fixed";
-        ta.style.opacity = "0";
-        document.body.appendChild(ta);
-        ta.focus();
-        ta.select();
-        copied = document.execCommand("copy");
-        document.body.removeChild(ta);
-      } catch (_e) {}
-    }
-    showToast(copied ? "Đã copy nội dung dặn dò." : "Không copy được, vui lòng thử lại.");
+    const canvas = await renderAnnouncementCanvas(session);
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+    latestAnnounceBlob = blob;
+    const dataUrl = canvas.toDataURL("image/png");
+    const filename = `thong-bao-${session.class_code}-${session.session_date}.png`;
+    const copied = blob ? await copyBlobToClipboard(blob) : false;
+
+    state.announceModal = { dataUrl, filename };
+    render();
+    showToast(
+      copied
+        ? "Đã copy ảnh thông báo — dán thẳng vào Zalo (Cmd+V)!"
+        : "Đã tạo ảnh thông báo — bấm Tải ảnh PNG để đăng Zalo."
+    );
   }
 
   function buildSessionRowFromForm() {
@@ -1553,7 +1756,7 @@
                           <li>
                             ${renderSkillTag(it.skill, it.subLabel)}
                             <div class="session-item-body">
-                              <strong>${escapeHtml(it.title)}</strong>
+                              <span class="session-item-title">${escapeHtml(it.title)}</span>
                               ${it.detail ? `<span class="session-item-detail">${escapeHtml(it.detail)}</span>` : ""}
                             </div>
                           </li>
@@ -1573,7 +1776,7 @@
                           <li>
                             ${renderSkillTag(it.skill, it.subLabel)}
                             <div class="session-item-body">
-                              <strong>${escapeHtml(it.title)}</strong>
+                              <span class="session-item-title">${escapeHtml(it.title)}</span>
                             </div>
                           </li>
                         `).join("")}
@@ -1583,6 +1786,26 @@
             </div>
           `;
         }).join("")}
+    `;
+  }
+
+  function renderAnnounceModal() {
+    if (!state.announceModal) return "";
+    const { dataUrl, filename } = state.announceModal;
+    return `
+      <div class="modal-backdrop" id="announce-modal-backdrop">
+        <div class="modal-box" style="max-width:680px;">
+          <div class="card-header" style="margin-bottom:4px;">
+            <div class="card-title">Ảnh thông báo đăng Zalo</div>
+            <button type="button" class="icon-btn" id="btn-close-announce-modal">✕</button>
+          </div>
+          <img src="${dataUrl}" alt="Ảnh thông báo buổi học" class="announce-preview-img" />
+          <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm" id="btn-copy-announce-img">Copy ảnh</button>
+            <a href="${dataUrl}" download="${escapeHtml(filename)}" class="btn btn-sm btn-primary" style="text-decoration:none;">Tải ảnh PNG</a>
+          </div>
+        </div>
+      </div>
     `;
   }
 
@@ -1684,6 +1907,7 @@ grant select, insert, update, delete on table public.class_meta to authenticated
       </div>
 
       ${renderSqlModal()}
+      ${renderAnnounceModal()}
       <div id="toast-host">${state.toast ? `<div class="toast">${escapeHtml(state.toast)}</div>` : ""}</div>
     `;
   }
@@ -1727,6 +1951,18 @@ grant select, insert, update, delete on table public.class_meta to authenticated
       if (target.closest("#btn-refresh")) {
         await loadCloudData(false);
         showToast("Đã đồng bộ dữ liệu mới nhất.");
+        return;
+      }
+
+      // Announcement image modal
+      if (target.closest("#btn-close-announce-modal") || target.id === "announce-modal-backdrop") {
+        state.announceModal = null;
+        render();
+        return;
+      }
+      if (target.closest("#btn-copy-announce-img")) {
+        const ok = latestAnnounceBlob ? await copyBlobToClipboard(latestAnnounceBlob) : false;
+        showToast(ok ? "Đã copy ảnh — dán vào Zalo (Cmd+V)!" : "Trình duyệt không hỗ trợ copy ảnh, hãy bấm Tải ảnh PNG.");
         return;
       }
 
