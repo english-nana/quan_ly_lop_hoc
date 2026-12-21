@@ -21,7 +21,9 @@ window.VSTEP_CATALOG = {
         5
       ],
       "label": "Thứ 2, 4, 6",
-      "deadlineHour": 18
+      "deadlineHour": 18,
+      "meetUrl": "https://meet.google.com/wkt-bahd-vef",
+      "meetHost": "mtung0208@gmail.com"
     },
     "ONB106": {
       "days": [
@@ -31,7 +33,9 @@ window.VSTEP_CATALOG = {
       ],
       "label": "Thứ 2, 4, 6",
       "deadlineHour": 20,
-      "stage": "foundation"
+      "stage": "foundation",
+      "meetUrl": "https://meet.google.com/waj-unvh-hog",
+      "meetHost": "anhnguriverct@gmail.com"
     },
     "ONB105": {
       "days": [
@@ -41,7 +45,9 @@ window.VSTEP_CATALOG = {
       ],
       "label": "Thứ 3, 5, 7",
       "deadlineHour": 17,
-      "stage": "foundation"
+      "stage": "foundation",
+      "meetUrl": "https://meet.google.com/qoo-gtus-hxg",
+      "meetHost": "anhnguriverct@gmail.com"
     },
     "ONB204": {
       "days": [
@@ -50,7 +56,9 @@ window.VSTEP_CATALOG = {
         6
       ],
       "label": "Thứ 3, 5, 7",
-      "deadlineHour": 19
+      "deadlineHour": 19,
+      "meetUrl": "https://meet.google.com/zde-caug-gxb",
+      "meetHost": "anhnguriverct@gmail.com"
     },
     "IELTS Foundation": {
       "days": [
@@ -61,7 +69,9 @@ window.VSTEP_CATALOG = {
       "label": "Thứ 3, 5, 6",
       "deadlineHour": 23,
       "group": "extra",
-      "track": "ielts"
+      "track": "ielts",
+      "meetUrl": "https://meet.google.com/rnx-gvnb-mxd",
+      "meetHost": "mtung0208@gmail.com"
     }
   },
   "CLASS_ROSTERS": {

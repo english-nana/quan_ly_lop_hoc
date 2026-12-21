@@ -222,4 +222,21 @@ assert.strictEqual(core.isHiddenIeltsStudent("testing@gmail.com", "Testing"), tr
 assert.strictEqual(core.isHiddenIeltsStudent("abc@gmail.com", "[IELTS Basic] Testing"), true);
 assert.strictEqual(core.isHiddenIeltsStudent("abc@gmail.com", "[IELTS Basic] Nguyễn An"), false);
 
+// 7. Per-class Google Meet links with host account (?authuser=...)
+const expectedMeet = {
+  CB221: ["https://meet.google.com/wkt-bahd-vef", "mtung0208@gmail.com"],
+  ONB106: ["https://meet.google.com/waj-unvh-hog", "anhnguriverct@gmail.com"],
+  ONB105: ["https://meet.google.com/qoo-gtus-hxg", "anhnguriverct@gmail.com"],
+  ONB204: ["https://meet.google.com/zde-caug-gxb", "anhnguriverct@gmail.com"],
+  "IELTS Foundation": ["https://meet.google.com/rnx-gvnb-mxd", "mtung0208@gmail.com"]
+};
+Object.entries(expectedMeet).forEach(([cls, [baseUrl, host]]) => {
+  const link = core.getClassMeetLink(cls);
+  assert.ok(link, `Expected Meet link for ${cls}`);
+  assert.strictEqual(link.baseUrl, baseUrl);
+  assert.strictEqual(link.host, host);
+  assert.strictEqual(link.url, `${baseUrl}?authuser=${encodeURIComponent(host)}`);
+});
+assert.strictEqual(core.getClassMeetLink("UNKNOWN_CLASS"), null);
+
 console.log("ALL SELF-CHECKS PASSED!");

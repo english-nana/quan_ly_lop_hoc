@@ -32,6 +32,11 @@
   padding: 0;
 }
 
+html, body {
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
   font-family: "Lexend", -apple-system, BlinkMacSystemFont, sans-serif;
   font-weight: 300;
@@ -42,9 +47,18 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+body.sidebar-open {
+  overflow: hidden;
+}
+
 button, input, textarea, select {
   font: inherit;
   color: inherit;
+}
+
+button, a, .attendance-top {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 button {
@@ -110,6 +124,7 @@ button {
 .app-layout {
   display: flex;
   min-height: 100vh;
+  min-height: 100dvh;
 }
 
 .sidebar {
@@ -122,7 +137,14 @@ button {
   position: sticky;
   top: 0;
   height: 100vh;
+  height: 100dvh;
   z-index: 40;
+}
+
+.sidebar-close-btn {
+  display: none;
+  font-size: 18px;
+  line-height: 1;
 }
 
 .sidebar-header {
@@ -167,6 +189,7 @@ button {
 .sidebar-nav {
   flex: 1;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   padding: 12px 10px;
 }
 
@@ -667,6 +690,7 @@ button {
 
 .table-wrap {
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
@@ -872,6 +896,86 @@ button {
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
 }
 
+.input[type="datetime-local"] {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 42px;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.log-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.add-student-form {
+  display: flex;
+  gap: 6px;
+}
+
+.add-student-input {
+  width: 210px;
+  padding: 6px 10px;
+}
+
+.meet-footer {
+  margin-top: auto;
+  padding-top: 12px;
+}
+
+.meet-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 11px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: #f8fafc;
+  color: var(--text);
+  text-decoration: none;
+  font-size: 12.5px;
+  transition: border-color 0.12s, background 0.12s;
+}
+
+.meet-link:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.meet-link-text {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.meet-link-title {
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.meet-link-host {
+  font-size: 11.5px;
+  font-weight: 300;
+  color: var(--text-soft);
+  word-break: break-all;
+}
+
+.meet-link-action {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 300;
+  color: var(--primary);
+  white-space: nowrap;
+}
+
 .smart-picker {
   position: relative;
 }
@@ -976,17 +1080,21 @@ button {
   align-items: center;
   gap: 8px;
   min-width: 0;
+  flex: 1;
+  flex-wrap: wrap;
 }
 
 .smart-option-title {
   font-weight: 300;
   font-size: 13.5px;
   color: var(--text);
+  overflow-wrap: anywhere;
 }
 
 .smart-option-sub {
   font-size: 12px;
   color: var(--text-soft);
+  overflow-wrap: anywhere;
 }
 
 .smart-option-meta {
@@ -1212,8 +1320,35 @@ button {
 @media (max-width: 520px) {
   .ios-cal-widget {
     grid-template-columns: 1fr;
-    gap: 14px;
-    padding: 18px 18px;
+    gap: 12px;
+    padding: 14px;
+  }
+  .ios-cal-bigday {
+    font-size: 52px;
+    margin: 2px 0 6px;
+  }
+  .ios-cal-month-arrow {
+    width: 34px;
+    height: 34px;
+    font-size: 18px;
+  }
+  .ios-cal-nav-btn {
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+  .ios-cal-cell {
+    width: 36px;
+    height: 36px;
+    font-size: 14px;
+  }
+  .card {
+    padding: 14px;
+  }
+  .stat-box {
+    padding: 12px 13px;
+  }
+  .stat-val {
+    font-size: 19px;
   }
 }
 
@@ -1406,8 +1541,19 @@ button {
   .attendance-grid {
     grid-template-columns: 1fr;
   }
+  .attendance-top {
+    flex-wrap: wrap;
+    min-height: 36px;
+  }
+  .attendance-left {
+    flex: 1 1 calc(100% - 80px);
+  }
   .attendance-reason {
-    width: 112px;
+    order: 3;
+    width: 100%;
+    flex: 1 1 100%;
+    margin-top: 2px;
+    padding: 8px 10px;
   }
 }
 
@@ -1647,18 +1793,40 @@ button {
 @media (max-width: 860px) {
   .mobile-menu-btn {
     display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 38px;
+    min-height: 38px;
+    flex-shrink: 0;
   }
   .sidebar {
     position: fixed;
     left: 0;
     top: 0;
     bottom: 0;
+    width: min(86vw, 300px);
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    padding-left: env(safe-area-inset-left);
     transform: translateX(-100%);
     transition: transform 0.2s ease;
     box-shadow: var(--shadow-lg);
   }
   .sidebar.open {
     transform: translateX(0);
+  }
+  .sidebar-close-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    min-height: 36px;
+    flex-shrink: 0;
+  }
+  .sb-class-btn,
+  .sb-sub-btn,
+  .sb-add-class-btn {
+    min-height: 40px;
   }
   .sidebar-backdrop.open {
     display: block;
@@ -1668,15 +1836,146 @@ button {
     background: rgba(15, 23, 42, 0.35);
   }
   .main-topbar {
-    padding: 10px 14px;
+    height: auto;
+    min-height: 54px;
+    padding: calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 8px calc(12px + env(safe-area-inset-left));
+    gap: 8px;
+  }
+  .main-heading {
+    min-width: 0;
+    flex: 1;
+    gap: 8px;
+  }
+  .main-class-badge {
+    font-size: 12px;
+    padding: 3px 7px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .main-page-title {
+    font-size: 14.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .main-sub-meta {
+    font-size: 11.5px;
+    white-space: nowrap;
+    flex-shrink: 0;
   }
   .shell {
-    padding: 14px 12px 48px;
+    padding: 14px calc(12px + env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
   }
   .stats-row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  /* Keep 16px+ on editable controls so iOS Safari does not zoom on focus */
+  .input,
+  .textarea,
+  .select-sm,
+  .smart-input,
+  .selected-item-detail,
+  .attendance-reason {
+    font-size: 16px;
+  }
+  .smart-input {
+    min-width: 120px;
+  }
+  .smart-dropdown {
+    max-height: min(260px, 42dvh);
+    -webkit-overflow-scrolling: touch;
+  }
+  .smart-option {
+    padding: 11px 12px;
   }
   .selected-item-detail {
     width: 100%;
+  }
+  .preset-row .shortcut-btn {
+    padding: 10px 8px;
+  }
+  .filter-pill {
+    padding: 7px 12px;
+  }
+  .icon-btn,
+  .copy-icon-btn {
+    min-width: 36px;
+    min-height: 36px;
+  }
+  .matrix-table th,
+  .matrix-table td {
+    padding: 10px 11px;
+  }
+  .matrix-table .col-student,
+  .matrix-table .student-cell {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    width: auto;
+    min-width: 132px;
+    max-width: 160px;
+    background: var(--surface);
+    box-shadow: 1px 0 0 var(--border);
+  }
+  .matrix-table thead th.col-student {
+    z-index: 3;
+    background: var(--surface-alt);
+  }
+  .matrix-table tbody tr:hover td.student-cell {
+    background: #f8fafc;
+  }
+  .matrix-table th.col-hw {
+    min-width: 148px;
+  }
+  .modal-backdrop {
+    padding: calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
+  }
+  .modal-box {
+    padding: 16px;
+    max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 640px) {
+  .main-sub-meta {
+    display: none;
+  }
+  .log-actions {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+  }
+  .log-actions .btn {
+    min-height: 44px;
+  }
+  .add-student-form {
+    width: 100%;
+  }
+  .add-student-input {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+  }
+  .session-card {
+    padding: 14px;
+  }
+  .lecture-link-row {
+    padding: 12px 14px;
+    gap: 10px;
+  }
+  .lecture-link-url {
+    font-size: 11.5px;
+  }
+  .toast {
+    left: 12px;
+    right: 12px;
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    text-align: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .main-topbar .schedule-tag {
+    display: none;
   }
 }

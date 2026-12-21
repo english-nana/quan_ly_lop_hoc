@@ -115,6 +115,16 @@
     return map[classCode] || map[String(classCode || "").toUpperCase()] || null;
   }
 
+  function getClassMeetLink(classCode) {
+    const sched = getClassSchedule(classCode);
+    if (!sched || !sched.meetUrl) return null;
+    const host = String(sched.meetHost || "").trim();
+    const url = host
+      ? `${sched.meetUrl}${sched.meetUrl.includes("?") ? "&" : "?"}authuser=${encodeURIComponent(host)}`
+      : sched.meetUrl;
+    return { url, baseUrl: sched.meetUrl, host };
+  }
+
   function isIeltsClass(classCode) {
     const s = getClassSchedule(classCode);
     return Boolean(s && s.track === "ielts");
@@ -537,6 +547,7 @@
     getDefaultSessionDateForClass,
     stepSessionDateForClass,
     getClassDeadlineHour,
+    getClassMeetLink,
     getDefaultDeadlineForSession,
     normalizeLegacyDeadline,
     isPastDeadline,
@@ -1275,6 +1286,7 @@
             </div>
             <div class="brand-title">QUẢN LÝ LỚP HỌC</div>
           </div>
+          <button type="button" class="icon-btn sidebar-close-btn" id="btn-close-sidebar" aria-label="Đóng menu">✕</button>
         </div>
 
         <nav class="sidebar-nav">
@@ -1516,7 +1528,29 @@
     `;
   }
 
-  function renderSmartPickerBlock(field, title, placeholder, items) {
+  function renderMeetFooter(classCode) {
+    const meet = getClassMeetLink(classCode);
+    if (!meet) return "";
+    return `
+      <div class="meet-footer">
+        <a
+          class="meet-link"
+          href="${escapeHtml(meet.url)}"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="${escapeHtml(meet.baseUrl)}"
+        >
+          <span class="meet-link-text">
+            <span class="meet-link-title">Google Meet</span>
+            ${meet.host ? `<span class="meet-link-host">${escapeHtml(meet.host)}</span>` : ""}
+          </span>
+          <span class="meet-link-action">Mở ↗</span>
+        </a>
+      </div>
+    `;
+  }
+
+  function renderSmartPickerBlock(field, title, placeholder, items, footerHtml) {
     const pk = state.pickers[field];
     const activeCat = getCatalogForClass(state.activeClass);
     const subObj = pk.subSkill ? activeCat.SUBSKILLS.find(s => s.id === pk.subSkill) : null;
@@ -1586,6 +1620,7 @@
             `).join("")}
           </div>
         ` : ""}
+        ${footerHtml || ""}
       </div>
     `;
   }
@@ -1792,6 +1827,15 @@
     }
   }
 
+  function canShareImageFile(blob, filename) {
+    if (!blob || !navigator.share || !navigator.canShare || typeof File !== "function") return false;
+    try {
+      return navigator.canShare({ files: [new File([blob], filename || "thong-bao.png", { type: "image/png" })] });
+    } catch (_e) {
+      return false;
+    }
+  }
+
   async function copySessionSummary(session) {
     const canvas = await renderAnnouncementCanvas(session);
     const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
@@ -1799,13 +1843,16 @@
     const dataUrl = canvas.toDataURL("image/png");
     const filename = `thong-bao-${session.class_code}-${session.session_date}.png`;
     const copied = blob ? await copyBlobToClipboard(blob) : false;
+    const canShare = canShareImageFile(blob, filename);
 
-    state.announceModal = { dataUrl, filename };
+    state.announceModal = { dataUrl, filename, canShare };
     render();
     showToast(
       copied
-        ? "Đã copy ảnh thông báo — dán thẳng vào Zalo (Cmd+V)!"
-        : "Đã tạo ảnh thông báo — bấm Tải ảnh PNG để đăng Zalo."
+        ? "Đã copy ảnh thông báo — dán thẳng vào Zalo!"
+        : (canShare
+            ? "Đã tạo ảnh thông báo — bấm Chia sẻ để gửi Zalo."
+            : "Đã tạo ảnh thông báo — bấm Tải ảnh PNG để đăng Zalo.")
     );
   }
 
@@ -1848,7 +1895,8 @@
             : (sched && sched.stage === "foundation"
                 ? "VD: gõ 'fn' hoặc 'danh tu', 'cau don', 'menh de'..."
                 : "VD: gõ 'sp' -> chọn Speaking Part 1 -> gõ 'advertising'..."),
-          f.learnedItems
+          f.learnedItems,
+          renderMeetFooter(state.activeClass)
         )}
       </div>
 
@@ -1922,7 +1970,7 @@
           `}
       </div>
 
-      <div style="display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;">
+      <div class="log-actions">
         <button type="button" class="btn" id="btn-reset-form">Xóa nháp</button>
         <button type="button" class="btn btn-primary" id="btn-save-session">Lưu buổi dạy</button>
       </div>
@@ -1944,12 +1992,11 @@
       <div class="card">
         <div class="card-header">
           <div class="card-title">Danh sách lớp ${escapeHtml(state.activeClass)} (${students.length} học viên)</div>
-          <form id="form-add-extra-student" style="display:flex;gap:6px;">
+          <form id="form-add-extra-student" class="add-student-form">
             <input
               type="text"
               id="inp-extra-student"
-              class="input"
-              style="width:210px;padding:6px 10px;"
+              class="input add-student-input"
               value="${escapeHtml(state.newExtraStudentName)}"
               placeholder="Thêm tên học viên..."
             />
@@ -2037,16 +2084,17 @@
 
   function renderAnnounceModal() {
     if (!state.announceModal) return "";
-    const { dataUrl, filename } = state.announceModal;
+    const { dataUrl, filename, canShare } = state.announceModal;
     return `
       <div class="modal-backdrop" id="announce-modal-backdrop">
         <div class="modal-box" style="max-width:680px;">
           <div class="card-header" style="margin-bottom:4px;">
             <div class="card-title">Ảnh thông báo đăng Zalo</div>
-            <button type="button" class="icon-btn" id="btn-close-announce-modal">✕</button>
+            <button type="button" class="icon-btn" id="btn-close-announce-modal" aria-label="Đóng">✕</button>
           </div>
           <img src="${dataUrl}" alt="Ảnh thông báo buổi học" class="announce-preview-img" />
           <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
+            ${canShare ? `<button type="button" class="btn btn-sm" id="btn-share-announce-img">Chia sẻ</button>` : ""}
             <button type="button" class="btn btn-sm" id="btn-copy-announce-img">Copy ảnh</button>
             <a href="${dataUrl}" download="${escapeHtml(filename)}" class="btn btn-sm btn-primary" style="text-decoration:none;">Tải ảnh PNG</a>
           </div>
@@ -2136,6 +2184,7 @@ grant select, insert, update, delete on table public.class_meta to authenticated
   function render() {
     const root = document.getElementById("app");
     if (!root) return;
+    document.body.classList.toggle("sidebar-open", Boolean(state.mobileSidebarOpen));
 
     const classes = getAllClasses();
     const isLinks = state.activeTab === "links";
@@ -2151,7 +2200,7 @@ grant select, insert, update, delete on table public.class_meta to authenticated
         <div class="main-area">
           <header class="main-topbar">
             <div class="main-heading">
-              <button type="button" class="mobile-menu-btn" id="btn-mobile-menu">☰</button>
+              <button type="button" class="mobile-menu-btn" id="btn-mobile-menu" aria-label="Mở menu">☰</button>
               <span class="main-class-badge">${escapeHtml(isLinks ? linkGroup.badge : state.activeClass)}</span>
               <span class="main-page-title">${escapeHtml(TAB_TITLES[state.activeTab] || "")}</span>
               ${!isLinks && getClassSchedule(state.activeClass) && getClassSchedule(state.activeClass).stage === "foundation" ? `<span class="schedule-tag" style="background:#F0FDFA;color:#0F766E;">Foundation</span>` : ""}
@@ -2199,7 +2248,7 @@ grant select, insert, update, delete on table public.class_meta to authenticated
         render();
         return;
       }
-      if (target.id === "sidebar-backdrop") {
+      if (target.id === "sidebar-backdrop" || target.closest("#btn-close-sidebar")) {
         state.mobileSidebarOpen = false;
         render();
         return;
@@ -2244,9 +2293,21 @@ grant select, insert, update, delete on table public.class_meta to authenticated
         render();
         return;
       }
+      if (target.closest("#btn-share-announce-img")) {
+        if (!latestAnnounceBlob || !state.announceModal) return;
+        const file = new File([latestAnnounceBlob], state.announceModal.filename, { type: "image/png" });
+        try {
+          await navigator.share({ files: [file], title: state.announceModal.filename });
+        } catch (err) {
+          if (!err || err.name !== "AbortError") {
+            showToast("Không chia sẻ được, hãy bấm Tải ảnh PNG.");
+          }
+        }
+        return;
+      }
       if (target.closest("#btn-copy-announce-img")) {
         const ok = latestAnnounceBlob ? await copyBlobToClipboard(latestAnnounceBlob) : false;
-        showToast(ok ? "Đã copy ảnh — dán vào Zalo (Cmd+V)!" : "Trình duyệt không hỗ trợ copy ảnh, hãy bấm Tải ảnh PNG.");
+        showToast(ok ? "Đã copy ảnh — dán vào Zalo!" : "Trình duyệt không hỗ trợ copy ảnh, hãy bấm Tải ảnh PNG.");
         return;
       }
 
