@@ -1,9 +1,9 @@
 :root {
-  --bg: #f8fafc;
-  --surface: #ffffff;
-  --surface-alt: #f1f5f9;
-  --border: #e2e8f0;
-  --border-strong: #cbd5e1;
+  --bg: #f6f5f1;
+  --surface: #fdfcfa;
+  --surface-alt: #f0eee8;
+  --border: #e6e3da;
+  --border-strong: #d4d0c5;
   --text: #0f172a;
   --text-muted: #475569;
   --text-soft: #64748b;

@@ -413,7 +413,7 @@
         lines.push({
           kind: "bullet",
           segments: [
-            { text: "Hạn chót: " },
+            { text: "Hạn chót: ", bold: true },
             { text: `${dm}${timeStr}`, color: "#dc2626" }
           ]
         });
@@ -424,7 +424,7 @@
     if (absents.length === 0) {
       lines.push({ kind: "bullet", segments: [{ text: "Đủ lớp" }] });
     } else {
-      const names = absents.map(a => a.name + (a.reason ? ` (${a.reason})` : "")).join(", ");
+      const names = absents.map(a => a.name).join(", ");
       lines.push({
         kind: "bullet",
         segments: [

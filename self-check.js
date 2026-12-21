@@ -158,8 +158,18 @@ assert.strictEqual(lines[2].segments[0].bold, true);
 assert.strictEqual(lines[2].segments[1].text, "Từ & Cụm từ - Danh từ");
 assert.strictEqual(lines[2].segments[2].text, " (xong hết)");
 assert.strictEqual(lines[4].segments[2].color, "#dc2626");
+assert.strictEqual(lines[5].segments[0].bold, true);
 assert.strictEqual(lines[5].segments[1].text, "23/12 (20:00)");
 assert.strictEqual(lines[5].segments[1].color, "#dc2626");
 assert.strictEqual(lines[7].segments[0].text, "Đủ lớp");
+
+const linesWithAbsent = core.buildAnnouncementLines({
+  class_code: "ONB105",
+  session_date: "2026-12-22",
+  learned_items: [],
+  homework_items: [],
+  absent_students: [{ name: "Nguyễn Kim Trinh", reason: "bệnh" }]
+});
+assert.strictEqual(linesWithAbsent[2].segments[1].text, "Nguyễn Kim Trinh");
 
 console.log("ALL SELF-CHECKS PASSED!");
