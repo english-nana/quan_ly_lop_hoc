@@ -95,12 +95,14 @@ function handleRequest(req, res) {
   const urlPath = (req.url || "/").split("?")[0];
 
   if (req.method === "OPTIONS") {
+    console.log(`[Zalo Bridge] OPTIONS ${urlPath} origin="${req.headers.origin || ""}" pna="${req.headers["access-control-request-private-network"] || ""}"`);
     res.writeHead(204);
     res.end();
     return;
   }
 
   if (req.method === "GET" && urlPath === "/health") {
+    console.log(`[Zalo Bridge] GET /health origin="${req.headers.origin || "same-origin"}"`);
     sendJson(res, 200, { ok: true, app: "vstep-zalo-bridge", port: PORT });
     return;
   }

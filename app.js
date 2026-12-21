@@ -479,6 +479,7 @@
     showSqlModal: false,
     mobileSidebarOpen: false,
     sendingZalo: false,
+    zaloBridgeOk: null, // null | true | false
     zaloGroupDraft: "",
 
     activeClass: "CB221",
@@ -510,7 +511,7 @@
   };
 
   let toastTimer = null;
-  function showToast(msg) {
+  function showToast(msg, durationMs) {
     state.toast = msg;
     const el = document.getElementById("toast-host");
     if (el) el.innerHTML = `<div class="toast">${escapeHtml(msg)}</div>`;
@@ -519,7 +520,7 @@
       state.toast = "";
       const h = document.getElementById("toast-host");
       if (h) h.innerHTML = "";
-    }, 2800);
+    }, durationMs || 3500);
   }
 
   function getAllClasses() {
@@ -1004,6 +1005,12 @@
                 Đồng bộ bài nộp VSTEP
               </button>`
             : ""}
+          <div class="sync-row" style="font-size:11.5px;color:var(--text-soft);">
+            <span>Zalo Mac:</span>
+            <strong style="color:${state.zaloBridgeOk === true ? "var(--ok)" : (state.zaloBridgeOk === false ? "var(--danger)" : "var(--text-soft)")};">
+              ${state.zaloBridgeOk === true ? "Đã kết nối" : (state.zaloBridgeOk === false ? "Chưa kết nối" : "Đang kiểm tra...")}
+            </strong>
+          </div>
         </div>
       </aside>
       <div class="sidebar-backdrop ${state.mobileSidebarOpen ? "open" : ""}" id="sidebar-backdrop"></div>
@@ -1379,8 +1386,9 @@
         const data = await resp.json().catch(() => ({}));
         if (resp.ok && data.ok) {
           state.sendingZalo = false;
+          state.zaloBridgeOk = true;
           render();
-          showToast(`Đã tự động gửi thông báo lên nhóm Zalo "${groupName}"!`);
+          showToast(`Đã tự động gửi thông báo lên nhóm Zalo "${groupName}"!`, 4000);
           return;
         }
         serverError = data.error || `Lỗi cầu nối (${resp.status})`;
@@ -1395,14 +1403,34 @@
     }
 
     state.sendingZalo = false;
+    if (lastNetworkError) state.zaloBridgeOk = false;
     render();
     if (!lastNetworkError && serverError) {
-      showToast(serverError + " (đã copy sẵn thông báo).");
+      showToast(serverError + " (đã copy sẵn thông báo).", 9000);
     } else if (window.location.protocol === "https:") {
-      showToast("Trình duyệt đang chặn HTTPS gọi máy Mac — hãy mở http://localhost:4891 (đã copy sẵn thông báo).");
+      showToast("Chrome đang chặn HTTPS gọi localhost:4891 — bấm biểu tượng cài đặt bên trái thanh địa chỉ chọn Local network: Allow, hoặc mở http://localhost:4891 (đã copy sẵn thông báo).", 9000);
     } else {
-      showToast("Chưa bật cầu nối Zalo Mac (Chay-Zalo-Bridge.command) — đã copy sẵn thông báo.");
+      showToast("Chưa bật cầu nối Zalo Mac (Chay-Zalo-Bridge.command) — đã copy sẵn thông báo.", 7000);
     }
+  }
+
+  async function checkZaloBridgeHealth() {
+    const healthUrls =
+      loc.port === "4891" && (loc.hostname === "localhost" || loc.hostname === "127.0.0.1")
+        ? ["/health"]
+        : ["http://localhost:4891/health", "http://127.0.0.1:4891/health"];
+    for (const url of healthUrls) {
+      try {
+        const resp = await fetch(url);
+        if (resp.ok) {
+          state.zaloBridgeOk = true;
+          render();
+          return;
+        }
+      } catch (_e) {}
+    }
+    state.zaloBridgeOk = false;
+    render();
   }
 
   function buildSessionRowFromForm() {
@@ -2261,4 +2289,5 @@ grant select, insert, update, delete on table public.class_meta to authenticated
   bindEvents();
   render();
   initBackgroundSync();
+  checkZaloBridgeHealth();
 })();
