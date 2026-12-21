@@ -4,6 +4,7 @@
   const ADMIN_EMAIL = "mtung0208@gmail.com";
   const LS_SESSIONS_KEY = "vstep_cm_sessions_v1";
   const LS_META_KEY = "vstep_cm_meta_v1";
+  const ZALO_BRIDGE_URL = "http://127.0.0.1:4891";
 
   const TAB_TITLES = {
     log: "Nội dung buổi học",
@@ -338,6 +339,49 @@
     return { status: "missing", label: "Chưa làm", subtext: "", manual: false, submittedAt: null };
   }
 
+  function formatZaloAnnouncement(session) {
+    const cls = session.class_code || "";
+    const dateText = formatDateWithWeekdayVi(session.session_date);
+    const lines = [`THÔNG BÁO BUỔI HỌC — LỚP ${cls} (${dateText})`];
+
+    const learned = Array.isArray(session.learned_items) ? session.learned_items : [];
+    const homework = Array.isArray(session.homework_items) ? session.homework_items : [];
+    const absents = Array.isArray(session.absent_students) ? session.absent_students : [];
+
+    if (learned.length > 0) {
+      lines.push("", "1. Nội dung đã học:");
+      learned.forEach(it => {
+        const prefix = it.subLabel ? `${it.subLabel}: ` : "";
+        const detail = it.detail ? ` (${it.detail})` : "";
+        lines.push(`- ${prefix}${it.title}${detail}`);
+      });
+    }
+
+    if (homework.length > 0) {
+      lines.push("", "2. Bài tập về nhà:");
+      homework.forEach(it => {
+        const prefix = it.subLabel ? `${it.subLabel}: ` : "";
+        const detail = it.detail ? ` (${it.detail})` : "";
+        lines.push(`- ${prefix}${it.title}${detail}`);
+      });
+      if (session.deadline_at || session.deadline_note) {
+        const dl = session.deadline_at ? formatDateTimeVi(session.deadline_at) : "";
+        const note = session.deadline_note ? (dl ? ` (${session.deadline_note})` : session.deadline_note) : "";
+        lines.push(`Hạn chót: ${dl}${note}`);
+      }
+    }
+
+    lines.push("", "3. Điểm danh:");
+    if (absents.length === 0) {
+      lines.push("- Đủ lớp");
+    } else {
+      const names = absents.map(a => a.name + (a.reason ? ` (${a.reason})` : "")).join(", ");
+      lines.push(`- Vắng (${absents.length}): ${names}`);
+    }
+
+    return lines.join("\n");
+  }
+
   window.__VSTEP_CM_CORE__ = {
     normalizeText,
     parseFullNameAndClass,
@@ -345,7 +389,8 @@
     getDefaultSessionDateForClass,
     stepSessionDateForClass,
     querySuggestions,
-    evaluateHomeworkStatus
+    evaluateHomeworkStatus,
+    formatZaloAnnouncement
   };
 
   if (typeof document === "undefined") return;
@@ -429,6 +474,8 @@
     dbNotice: "",
     showSqlModal: false,
     mobileSidebarOpen: false,
+    sendingZalo: false,
+    zaloGroupDraft: "",
 
     activeClass: "CB221",
     activeTab: "log", // "log" | "progress" | "history"
@@ -1299,6 +1346,69 @@
     `;
   }
 
+  function getZaloGroupName(classCode) {
+    const meta = state.classMeta[classCode];
+    const saved = meta && typeof meta.display_note === "string" ? meta.display_note.trim() : "";
+    return saved || classCode;
+  }
+
+  async function sendSessionToZalo(session) {
+    if (state.sendingZalo) return;
+    const message = formatZaloAnnouncement(session);
+    const groupName = getZaloGroupName(session.class_code);
+    state.sendingZalo = true;
+    render();
+
+    try {
+      const resp = await fetch(`${ZALO_BRIDGE_URL}/send`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ groupName, message, autoSend: true })
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok || !data.ok) {
+        if (navigator.clipboard) {
+          try { await navigator.clipboard.writeText(message); } catch (_e) {}
+        }
+        showToast(data.error || "Không gửi được Zalo (đã copy sẵn thông báo).");
+      } else {
+        showToast(`Đã tự động gửi thông báo lên nhóm Zalo "${groupName}"!`);
+      }
+    } catch (_err) {
+      if (navigator.clipboard) {
+        try { await navigator.clipboard.writeText(message); } catch (_e) {}
+      }
+      showToast("Chưa bật cầu nối Zalo Mac (Chay-Zalo-Bridge.command) — đã copy sẵn thông báo.");
+    } finally {
+      state.sendingZalo = false;
+      render();
+    }
+  }
+
+  function buildSessionRowFromForm() {
+    const f = state.form;
+    if (f.learnedItems.length === 0 && f.homeworkItems.length === 0 && Object.keys(f.absentMap).length === 0) {
+      showToast("Hãy nhập ít nhất 1 nội dung đã học, bài tập hoặc điểm danh vắng.");
+      return null;
+    }
+    const existing = state.editingSessionId ? state.sessions.find(s => s.id === state.editingSessionId) : null;
+    const nowIso = new Date().toISOString();
+    return {
+      id: existing ? existing.id : `sess_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      class_code: state.activeClass,
+      session_date: f.sessionDate || todayIsoDate(),
+      learned_items: f.learnedItems,
+      homework_items: f.homeworkItems,
+      deadline_at: f.deadlineAt ? new Date(f.deadlineAt).toISOString() : null,
+      deadline_note: f.deadlineNote.trim(),
+      absent_students: Object.entries(f.absentMap).map(([id, v]) => ({ id, name: v.name, reason: (v.reason || "").trim() })),
+      session_note: "",
+      manual_completions: existing ? (existing.manual_completions || {}) : {},
+      created_at: existing ? existing.created_at : nowIso,
+      updated_at: nowIso
+    };
+  }
+
   function renderLogTab(students) {
     const f = state.form;
     const absentIds = Object.keys(f.absentMap || {});
@@ -1390,10 +1500,13 @@
           `}
       </div>
 
-      <div style="display:flex;justify-content:flex-end;gap:10px;">
+      <div style="display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;">
         <button type="button" class="btn" id="btn-reset-form">Xóa nháp</button>
-        <button type="button" class="btn btn-primary" id="btn-save-session">
-          ${state.editingSessionId ? "Lưu thay đổi buổi dạy" : "Lưu buổi dạy"}
+        <button type="button" class="btn" id="btn-save-session">
+          ${state.editingSessionId ? "Lưu thay đổi" : "Chỉ lưu"}
+        </button>
+        <button type="button" class="btn btn-primary" id="btn-save-and-zalo" ${state.sendingZalo ? "disabled" : ""}>
+          ${state.sendingZalo ? "Đang gửi Zalo..." : `Lưu & Gửi Zalo (${escapeHtml(getZaloGroupName(state.activeClass))})`}
         </button>
       </div>
     `;
@@ -1426,6 +1539,19 @@
             <button type="submit" class="btn btn-sm">+ Thêm</button>
           </form>
         </div>
+
+        <form id="form-zalo-group" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <label for="inp-zalo-group" class="card-hint" style="font-weight:700;color:var(--text-muted);">Tên nhóm Zalo tự động gửi:</label>
+          <input
+            type="text"
+            id="inp-zalo-group"
+            class="input"
+            style="width:230px;padding:5px 9px;font-size:13px;"
+            value="${escapeHtml(state.zaloGroupDraft || getZaloGroupName(state.activeClass))}"
+            placeholder="Tên chính xác của nhóm Zalo..."
+          />
+          <button type="submit" class="btn btn-sm">Lưu tên nhóm</button>
+        </form>
 
         ${absenceList.length > 0 ? `
           <div style="margin-bottom:4px;">
@@ -1461,7 +1587,8 @@
                     ? `<span class="absent-tag">Vắng ${absents.length}: ${absents.map(a => escapeHtml(a.name) + (a.reason ? ` (${escapeHtml(a.reason)})` : "")).join(", ")}</span>`
                     : `<span class="status-badge done">Đủ lớp</span>`}
                 </div>
-                <div style="display:flex;gap:6px;">
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-sm btn-primary" data-send-zalo="${escapeHtml(s.id)}" ${state.sendingZalo ? "disabled" : ""}>Gửi Zalo</button>
                   <button type="button" class="btn btn-sm" data-view-session-progress="${escapeHtml(s.id)}">Xem tiến độ</button>
                   <button type="button" class="btn btn-sm" data-edit-session="${escapeHtml(s.id)}">Sửa</button>
                   <button type="button" class="btn btn-sm btn-danger" data-delete-session="${escapeHtml(s.id)}">Xóa</button>
@@ -1684,6 +1811,7 @@ grant select, insert, update, delete on table public.class_meta to authenticated
           state.editingSessionId = "";
           state.form = createEmptyForm(cls);
           state.calViewYm = "";
+          state.zaloGroupDraft = "";
         }
         render();
         return;
@@ -1703,6 +1831,7 @@ grant select, insert, update, delete on table public.class_meta to authenticated
           state.editingSessionId = "";
           state.form = createEmptyForm(cls);
           state.calViewYm = "";
+          state.zaloGroupDraft = "";
         }
         render();
         window.scrollTo(0, 0);
@@ -1871,28 +2000,10 @@ grant select, insert, update, delete on table public.class_meta to authenticated
         return;
       }
 
-      if (target.closest("#btn-save-session")) {
-        const f = state.form;
-        if (f.learnedItems.length === 0 && f.homeworkItems.length === 0 && Object.keys(f.absentMap).length === 0 && !f.sessionNote.trim()) {
-          showToast("Hãy nhập ít nhất 1 nội dung đã học, bài tập hoặc ghi chú vắng.");
-          return;
-        }
-        const existing = state.editingSessionId ? state.sessions.find(s => s.id === state.editingSessionId) : null;
-        const nowIso = new Date().toISOString();
-        const row = {
-          id: existing ? existing.id : `sess_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-          class_code: state.activeClass,
-          session_date: f.sessionDate || todayIsoDate(),
-          learned_items: f.learnedItems,
-          homework_items: f.homeworkItems,
-          deadline_at: f.deadlineAt ? new Date(f.deadlineAt).toISOString() : null,
-          deadline_note: f.deadlineNote.trim(),
-          absent_students: Object.entries(f.absentMap).map(([id, v]) => ({ id, name: v.name, reason: (v.reason || "").trim() })),
-          session_note: f.sessionNote.trim(),
-          manual_completions: existing ? (existing.manual_completions || {}) : {},
-          created_at: existing ? existing.created_at : nowIso,
-          updated_at: nowIso
-        };
+      if (target.closest("#btn-save-session") || target.closest("#btn-save-and-zalo")) {
+        const shouldSendZalo = Boolean(target.closest("#btn-save-and-zalo"));
+        const row = buildSessionRowFromForm();
+        if (!row) return;
         const ok = await persistSession(row);
         if (ok) {
           state.editingSessionId = "";
@@ -1901,8 +2012,19 @@ grant select, insert, update, delete on table public.class_meta to authenticated
           state.progressSessionFilter = row.id;
           render();
           window.scrollTo(0, 0);
-          showToast("Đã lưu buổi dạy thành công!");
+          if (shouldSendZalo) {
+            await sendSessionToZalo(row);
+          } else {
+            showToast("Đã lưu buổi dạy thành công!");
+          }
         }
+        return;
+      }
+
+      const sendZaloBtn = target.closest("[data-send-zalo]");
+      if (sendZaloBtn) {
+        const sess = state.sessions.find(x => x.id === sendZaloBtn.getAttribute("data-send-zalo"));
+        if (sess) await sendSessionToZalo(sess);
         return;
       }
 
@@ -2025,6 +2147,7 @@ grant select, insert, update, delete on table public.class_meta to authenticated
       else if (t.id === "inp-deadline-note") state.form.deadlineNote = t.value;
       else if (t.id === "inp-new-class") state.newClassInput = t.value;
       else if (t.id === "inp-extra-student") state.newExtraStudentName = t.value;
+      else if (t.id === "inp-zalo-group") state.zaloGroupDraft = t.value;
     });
 
     app.addEventListener("keydown", e => {
@@ -2085,6 +2208,19 @@ grant select, insert, update, delete on table public.class_meta to authenticated
         state.newClassInput = "";
         render();
         showToast(`Đã thêm lớp ${code}`);
+        return;
+      }
+      if (e.target.id === "form-zalo-group") {
+        e.preventDefault();
+        const inp = document.getElementById("inp-zalo-group");
+        const val = String((inp ? inp.value : state.zaloGroupDraft) || "").trim();
+        const meta = state.classMeta[state.activeClass] || { display_note: "", extra_students: [] };
+        meta.display_note = val;
+        state.classMeta[state.activeClass] = meta;
+        state.zaloGroupDraft = "";
+        await persistClassMeta(state.activeClass);
+        render();
+        showToast(`Đã lưu tên nhóm Zalo: "${val || state.activeClass}"`);
         return;
       }
       if (e.target.id === "form-add-extra-student") {
