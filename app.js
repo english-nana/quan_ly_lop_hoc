@@ -344,7 +344,7 @@
     return { status: "missing", label: "Chưa làm", subtext: "", manual: false, submittedAt: null };
   }
 
-  function formatZaloAnnouncement(session) {
+  function formatSessionSummary(session) {
     const cls = session.class_code || "";
     const dateText = formatDateWithWeekdayVi(session.session_date);
     const lines = [`THÔNG BÁO BUỔI HỌC — LỚP ${cls} (${dateText})`];
@@ -387,16 +387,6 @@
     return lines.join("\n");
   }
 
-  function toZaloDesktopUrl(rawLink) {
-    const clean = String(rawLink || "").trim();
-    if (!clean) return "zalo://";
-    if (/^zalo:\/\//i.test(clean)) return clean;
-    if (/^https?:\/\/(www\.)?zalo\.me\//i.test(clean)) {
-      return "zalo://";
-    }
-    return clean;
-  }
-
   window.__VSTEP_CM_CORE__ = {
     normalizeText,
     parseFullNameAndClass,
@@ -408,8 +398,7 @@
     isPastDeadline,
     querySuggestions,
     evaluateHomeworkStatus,
-    formatZaloAnnouncement,
-    toZaloDesktopUrl
+    formatSessionSummary
   };
 
   if (typeof document === "undefined") return;
@@ -492,7 +481,6 @@
     dbNotice: "",
     showSqlModal: false,
     mobileSidebarOpen: false,
-    zaloLinkDraft: "",
 
     activeClass: "CB221",
     activeTab: "log", // "log" | "progress" | "history"
@@ -1392,54 +1380,29 @@
     `;
   }
 
-  function getZaloGroupLink(classCode) {
-    const meta = state.classMeta[classCode];
-    const saved = meta && typeof meta.display_note === "string" ? meta.display_note.trim() : "";
-    return /^(https?:\/\/|zalo:\/\/)/i.test(saved) ? saved : "";
-  }
-
-  function copyTextSyncFallback(text) {
-    try {
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.focus();
-      ta.select();
-      const ok = document.execCommand("copy");
-      document.body.removeChild(ta);
-      return ok;
-    } catch (_e) {
-      return false;
+  async function copySessionSummary(session) {
+    const text = formatSessionSummary(session);
+    let copied = false;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try {
+        await navigator.clipboard.writeText(text);
+        copied = true;
+      } catch (_e) {}
     }
-  }
-
-  function openExternalUri(uri) {
-    if (/^zalo:\/\//i.test(uri)) {
-      // Synchronous navigation preserves Chrome's user gesture for external protocol launch
-      window.location.href = uri;
-      return;
+    if (!copied) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        copied = document.execCommand("copy");
+        document.body.removeChild(ta);
+      } catch (_e) {}
     }
-    window.open(uri, "_blank", "noopener,noreferrer");
-  }
-
-  function exportSessionToZalo(session) {
-    const message = formatZaloAnnouncement(session);
-    // Copy synchronously first so user gesture stays intact before launching zalo://
-    let copied = copyTextSyncFallback(message);
-    if (!copied && navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(message).catch(() => {});
-      copied = true;
-    }
-    const rawLink = getZaloGroupLink(session.class_code);
-    const targetUri = toZaloDesktopUrl(rawLink);
-    openExternalUri(targetUri);
-    showToast(
-      copied
-        ? "Đã copy thông báo & mở ứng dụng Zalo — chọn nhóm lớp rồi Cmd+V, Enter!"
-        : "Đã mở ứng dụng Zalo."
-    );
+    showToast(copied ? "Đã copy nội dung dặn dò." : "Không copy được, vui lòng thử lại.");
   }
 
   function buildSessionRowFromForm() {
@@ -1559,11 +1522,8 @@
 
       <div style="display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;">
         <button type="button" class="btn" id="btn-reset-form">Xóa nháp</button>
-        <button type="button" class="btn" id="btn-save-session">
-          ${state.editingSessionId ? "Lưu thay đổi" : "Chỉ lưu"}
-        </button>
-        <button type="button" class="btn btn-primary" id="btn-save-and-zalo">
-          Lưu &amp; Mở Zalo
+        <button type="button" class="btn btn-primary" id="btn-save-session">
+          ${state.editingSessionId ? "Lưu thay đổi" : "Lưu buổi dạy"}
         </button>
       </div>
     `;
@@ -1596,19 +1556,6 @@
             <button type="submit" class="btn btn-sm">+ Thêm</button>
           </form>
         </div>
-
-        <form id="form-zalo-link" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-          <label for="inp-zalo-link" class="card-hint" style="font-weight:700;color:var(--text-muted);">Link nhóm Zalo lớp:</label>
-          <input
-            type="text"
-            id="inp-zalo-link"
-            class="input"
-            style="width:260px;padding:5px 9px;font-size:13px;"
-            value="${escapeHtml(state.zaloLinkDraft || getZaloGroupLink(state.activeClass))}"
-            placeholder="https://zalo.me/g/..."
-          />
-          <button type="submit" class="btn btn-sm">Lưu link</button>
-        </form>
 
         ${absenceList.length > 0 ? `
           <div style="margin-bottom:4px;">
@@ -1645,9 +1592,7 @@
                     : `<span class="status-badge done">Đủ lớp</span>`}
                 </div>
                 <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                  <button type="button" class="btn btn-sm btn-primary" data-export-zalo="${escapeHtml(s.id)}">
-                    Copy &amp; Mở Zalo
-                  </button>
+                  <button type="button" class="btn btn-sm btn-primary" data-copy-summary="${escapeHtml(s.id)}">Copy dặn dò</button>
                   <button type="button" class="btn btn-sm" data-view-session-progress="${escapeHtml(s.id)}">Xem tiến độ</button>
                   <button type="button" class="btn btn-sm" data-edit-session="${escapeHtml(s.id)}">Sửa</button>
                   <button type="button" class="btn btn-sm btn-danger" data-delete-session="${escapeHtml(s.id)}">Xóa</button>
@@ -1870,7 +1815,6 @@ grant select, insert, update, delete on table public.class_meta to authenticated
           state.editingSessionId = "";
           state.form = createEmptyForm(cls);
           state.calViewYm = "";
-          state.zaloLinkDraft = "";
         }
         render();
         return;
@@ -1890,7 +1834,6 @@ grant select, insert, update, delete on table public.class_meta to authenticated
           state.editingSessionId = "";
           state.form = createEmptyForm(cls);
           state.calViewYm = "";
-          state.zaloLinkDraft = "";
         }
         render();
         window.scrollTo(0, 0);
@@ -2064,14 +2007,9 @@ grant select, insert, update, delete on table public.class_meta to authenticated
         return;
       }
 
-      if (target.closest("#btn-save-session") || target.closest("#btn-save-and-zalo")) {
-        const shouldSendZalo = Boolean(target.closest("#btn-save-and-zalo"));
+      if (target.closest("#btn-save-session")) {
         const row = buildSessionRowFromForm();
         if (!row) return;
-        // Trigger copy & zalo:// synchronously inside click handler before awaiting cloud upsert
-        if (shouldSendZalo) {
-          exportSessionToZalo(row);
-        }
         const ok = await persistSession(row);
         if (ok) {
           state.editingSessionId = "";
@@ -2080,17 +2018,15 @@ grant select, insert, update, delete on table public.class_meta to authenticated
           state.progressSessionFilter = row.id;
           render();
           window.scrollTo(0, 0);
-          if (!shouldSendZalo) {
-            showToast("Đã lưu buổi dạy thành công!");
-          }
+          showToast("Đã lưu buổi dạy thành công!");
         }
         return;
       }
 
-      const exportZaloBtn = target.closest("[data-export-zalo]");
-      if (exportZaloBtn) {
-        const sess = state.sessions.find(x => x.id === exportZaloBtn.getAttribute("data-export-zalo"));
-        if (sess) exportSessionToZalo(sess);
+      const copySummaryBtn = target.closest("[data-copy-summary]");
+      if (copySummaryBtn) {
+        const sess = state.sessions.find(x => x.id === copySummaryBtn.getAttribute("data-copy-summary"));
+        if (sess) await copySessionSummary(sess);
         return;
       }
 
@@ -2211,7 +2147,6 @@ grant select, insert, update, delete on table public.class_meta to authenticated
       else if (t.id === "inp-deadline-note") state.form.deadlineNote = t.value;
       else if (t.id === "inp-new-class") state.newClassInput = t.value;
       else if (t.id === "inp-extra-student") state.newExtraStudentName = t.value;
-      else if (t.id === "inp-zalo-link") state.zaloLinkDraft = t.value;
     });
 
     app.addEventListener("keydown", e => {
@@ -2272,23 +2207,6 @@ grant select, insert, update, delete on table public.class_meta to authenticated
         state.newClassInput = "";
         render();
         showToast(`Đã thêm lớp ${code}`);
-        return;
-      }
-      if (e.target.id === "form-zalo-link") {
-        e.preventDefault();
-        const inp = document.getElementById("inp-zalo-link");
-        const val = String((inp ? inp.value : state.zaloLinkDraft) || "").trim();
-        if (val && !/^(https?:\/\/|zalo:\/\/)/i.test(val)) {
-          showToast("Link nhóm Zalo cần bắt đầu bằng https://zalo.me/g/... hoặc zalo://");
-          return;
-        }
-        const meta = state.classMeta[state.activeClass] || { display_note: "", extra_students: [] };
-        meta.display_note = val;
-        state.classMeta[state.activeClass] = meta;
-        state.zaloLinkDraft = "";
-        await persistClassMeta(state.activeClass);
-        render();
-        showToast(val ? "Đã lưu link nhóm Zalo!" : "Đã xóa link nhóm Zalo.");
         return;
       }
       if (e.target.id === "form-add-extra-student") {

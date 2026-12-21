@@ -129,8 +129,8 @@ assert.strictEqual(core.evaluateHomeworkStatus("u2", lsHw, {}, subs).status, "mi
 assert.strictEqual(core.evaluateHomeworkStatus("u1", customHw, { manual_completions: { "u1::custom-1": true } }, subs).status, "done");
 assert.strictEqual(core.evaluateHomeworkStatus("u2", customHw, { manual_completions: {} }, subs).status, "missing");
 
-// 4. Zalo announcement formatting
-const zaloText = core.formatZaloAnnouncement({
+// 4. Session summary formatting
+const summaryText = core.formatSessionSummary({
   class_code: "CB221",
   session_date: "2026-12-21",
   learned_items: [{ subLabel: "Speaking Part 1", title: "Advertising", detail: "câu 1-3" }],
@@ -139,13 +139,9 @@ const zaloText = core.formatZaloAnnouncement({
   deadline_note: "Nộp trước buổi sau",
   absent_students: [{ name: "Dương Đăng Khoa", reason: "Xin phép" }]
 });
-assert.ok(zaloText.includes("LỚP CB221 (Thứ 2, 21/12/2026)"));
-assert.ok(zaloText.includes("Speaking Part 1: Advertising (câu 1-3)"));
-assert.ok(zaloText.includes("Writing Task 1 · Thư phàn nàn: Đề 1: Dịch vụ dọn dẹp nhà cửa"));
-assert.ok(zaloText.includes("Vắng (1): Dương Đăng Khoa (Xin phép)"));
-
-assert.strictEqual(core.toZaloDesktopUrl("https://zalo.me/g/abc123"), "zalo://");
-assert.strictEqual(core.toZaloDesktopUrl(""), "zalo://");
-assert.strictEqual(core.toZaloDesktopUrl("zalo://open"), "zalo://open");
+assert.ok(summaryText.includes("LỚP CB221 (Thứ 2, 21/12/2026)"));
+assert.ok(summaryText.includes("Speaking Part 1: Advertising (câu 1-3)"));
+assert.ok(summaryText.includes("Writing Task 1 · Thư phàn nàn: Đề 1: Dịch vụ dọn dẹp nhà cửa"));
+assert.ok(summaryText.includes("Vắng (1): Dương Đăng Khoa (Xin phép)"));
 
 console.log("ALL SELF-CHECKS PASSED!");
