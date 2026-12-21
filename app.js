@@ -495,7 +495,6 @@
     classMeta: loadLocalJson(LS_META_KEY, {}),
     submissions: { speaking: [], writing: [], reading: [] },
 
-    editingSessionId: "",
     form: createEmptyForm("CB221"),
     calViewYm: "",
 
@@ -1081,27 +1080,23 @@
         </div>
       </div>
 
-      ${students.length > 0 ? `
+      ${students.length > 0 && anyPastDeadline ? `
         <div class="missing-panel ${incompleteStudents.length === 0 ? "all-done" : ""}">
-          ${!anyPastDeadline
-            ? `<div class="missing-title" style="color:var(--text-muted);margin-bottom:0;">
-                Chưa qua hạn chót${earliestPendingDeadline ? ` (${formatDateTimeVi(earliestPendingDeadline)})` : ""} — Đã có ${doneStudents.length}/${students.length} học viên hoàn thành. Danh sách chưa hoàn thành sẽ tự hiện sau giờ quy định.
-              </div>`
-            : (incompleteStudents.length === 0
-              ? `<div class="missing-title" style="color:var(--ok);margin-bottom:0;">Tất cả ${students.length} học viên đã hoàn thành bài tập trong phạm vi đang xem.</div>`
-              : `
-                <div class="missing-title" style="color:#9a3412;">
-                  Chưa hoàn thành (${incompleteStudents.length} học viên):
-                </div>
-                <div class="missing-chips">
-                  ${incompleteStudents.map(r => `
-                    <span class="missing-chip">
-                      ${escapeHtml(r.student.name)}
-                      <span class="cnt">thiếu ${r.overdueMissingCount}/${hwColumns.length}</span>
-                    </span>
-                  `).join("")}
-                </div>
-              `)}
+          ${incompleteStudents.length === 0
+            ? `<div class="missing-title" style="color:var(--ok);margin-bottom:0;">Tất cả ${students.length} học viên đã hoàn thành bài tập trong phạm vi đang xem.</div>`
+            : `
+              <div class="missing-title" style="color:#9a3412;">
+                Chưa hoàn thành (${incompleteStudents.length} học viên):
+              </div>
+              <div class="missing-chips">
+                ${incompleteStudents.map(r => `
+                  <span class="missing-chip">
+                    ${escapeHtml(r.student.name)}
+                    <span class="cnt">thiếu ${r.overdueMissingCount}/${hwColumns.length}</span>
+                  </span>
+                `).join("")}
+              </div>
+            `}
         </div>
       ` : ""}
 
@@ -1117,20 +1112,6 @@
             Đã xong (${doneStudents.length})
           </button>
         </div>
-
-        <select class="select-sm" id="select-progress-session">
-          <option value="latest" ${state.progressSessionFilter === "latest" ? "selected" : ""}>
-            Buổi gần nhất (${formatDateVi(sessionsWithHw[0].session_date)})
-          </option>
-          <option value="all" ${state.progressSessionFilter === "all" ? "selected" : ""}>
-            Tất cả bài tập đã giao (${sessionsWithHw.length} buổi)
-          </option>
-          ${sessionsWithHw.map(s => `
-            <option value="${escapeHtml(s.id)}" ${state.progressSessionFilter === s.id ? "selected" : ""}>
-              Buổi ${formatDateVi(s.session_date)} (${s.homework_items.length} bài)
-            </option>
-          `).join("")}
-        </select>
       </div>
 
       ${students.length === 0
@@ -1151,10 +1132,9 @@
                     return `
                       <th class="col-hw">
                         <div class="hw-col-head">
-                          ${renderSkillTag(col.hw.skill, col.hw.subLabel)}
+                          ${renderSkillTag(col.hw.skill)}
                           ${dl ? `<span class="hw-col-meta ${isOverdue ? "overdue" : ""}">Hạn: ${dl}</span>` : ""}
                         </div>
-                        <div class="hw-col-title">${escapeHtml(col.hw.title)}</div>
                       </th>
                     `;
                   }).join("")}
@@ -1348,7 +1328,6 @@
           </div>
           <div class="ios-cal-subline">
             <span>${sched ? escapeHtml(sched.label) : ""}</span>
-            ${state.editingSessionId ? `<button type="button" class="btn btn-sm" id="btn-cancel-edit">Hủy sửa</button>` : ""}
           </div>
         </div>
 
@@ -1391,10 +1370,9 @@
       showToast("Hãy nhập ít nhất 1 nội dung đã học, bài tập hoặc điểm danh vắng.");
       return null;
     }
-    const existing = state.editingSessionId ? state.sessions.find(s => s.id === state.editingSessionId) : null;
     const nowIso = new Date().toISOString();
     return {
-      id: existing ? existing.id : `sess_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      id: `sess_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
       class_code: state.activeClass,
       session_date: f.sessionDate || todayIsoDate(),
       learned_items: f.learnedItems,
@@ -1403,8 +1381,8 @@
       deadline_note: "",
       absent_students: Object.entries(f.absentMap).map(([id, v]) => ({ id, name: v.name, reason: (v.reason || "").trim() })),
       session_note: "",
-      manual_completions: existing ? (existing.manual_completions || {}) : {},
-      created_at: existing ? existing.created_at : nowIso,
+      manual_completions: {},
+      created_at: nowIso,
       updated_at: nowIso
     };
   }
@@ -1497,9 +1475,7 @@
 
       <div style="display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;">
         <button type="button" class="btn" id="btn-reset-form">Xóa nháp</button>
-        <button type="button" class="btn btn-primary" id="btn-save-session">
-          ${state.editingSessionId ? "Lưu thay đổi" : "Lưu buổi dạy"}
-        </button>
+        <button type="button" class="btn btn-primary" id="btn-save-session">Lưu buổi dạy</button>
       </div>
     `;
   }
@@ -1561,7 +1537,6 @@
                     </svg>
                   </button>
                   <button type="button" class="btn btn-sm" data-view-session-progress="${escapeHtml(s.id)}">Xem tiến độ</button>
-                  <button type="button" class="btn btn-sm" data-edit-session="${escapeHtml(s.id)}">Sửa</button>
                 </div>
               </div>
 
@@ -1785,7 +1760,6 @@ grant select, insert, update, delete on table public.class_meta to authenticated
           state.activeClass = cls;
           state.expandedClasses[cls] = true;
           state.progressSessionFilter = "latest";
-          state.editingSessionId = "";
           state.form = createEmptyForm(cls);
           state.calViewYm = "";
         }
@@ -1804,7 +1778,6 @@ grant select, insert, update, delete on table public.class_meta to authenticated
         state.mobileSidebarOpen = false;
         if (classChanged) {
           state.progressSessionFilter = "latest";
-          state.editingSessionId = "";
           state.form = createEmptyForm(cls);
           state.calViewYm = "";
         }
@@ -1895,9 +1868,7 @@ grant select, insert, update, delete on table public.class_meta to authenticated
         const dir = Number(stepDateBtn.getAttribute("data-step-date"));
         state.form.sessionDate = stepSessionDateForClass(state.activeClass, state.form.sessionDate, dir);
         state.calViewYm = state.form.sessionDate.slice(0, 7);
-        if (!state.editingSessionId) {
-          state.form.deadlineAt = getDefaultDeadlineForSession(state.activeClass, state.form.sessionDate);
-        }
+        state.form.deadlineAt = getDefaultDeadlineForSession(state.activeClass, state.form.sessionDate);
         render();
         return;
       }
@@ -1907,9 +1878,7 @@ grant select, insert, update, delete on table public.class_meta to authenticated
         const iso = pickDateBtn.getAttribute("data-pick-date");
         state.form.sessionDate = iso;
         state.calViewYm = iso.slice(0, 7);
-        if (!state.editingSessionId) {
-          state.form.deadlineAt = getDefaultDeadlineForSession(state.activeClass, iso);
-        }
+        state.form.deadlineAt = getDefaultDeadlineForSession(state.activeClass, iso);
         render();
         return;
       }
@@ -1971,9 +1940,8 @@ grant select, insert, update, delete on table public.class_meta to authenticated
         return;
       }
 
-      // Form save / reset / cancel edit
-      if (target.closest("#btn-reset-form") || target.closest("#btn-cancel-edit")) {
-        state.editingSessionId = "";
+      // Form save / reset
+      if (target.closest("#btn-reset-form")) {
         state.form = createEmptyForm(state.activeClass);
         render();
         return;
@@ -1984,7 +1952,6 @@ grant select, insert, update, delete on table public.class_meta to authenticated
         if (!row) return;
         const ok = await persistSession(row);
         if (ok) {
-          state.editingSessionId = "";
           state.form = createEmptyForm(state.activeClass);
           state.activeTab = row.homework_items.length > 0 ? "progress" : "history";
           state.progressSessionFilter = row.id;
@@ -2009,27 +1976,6 @@ grant select, insert, update, delete on table public.class_meta to authenticated
         state.activeTab = "progress";
         render();
         window.scrollTo(0, 0);
-        return;
-      }
-
-      const editBtn = target.closest("[data-edit-session]");
-      if (editBtn) {
-        const s = state.sessions.find(x => x.id === editBtn.getAttribute("data-edit-session"));
-        if (s) {
-          const absentMap = {};
-          (s.absent_students || []).forEach(a => { absentMap[a.id] = { name: a.name, reason: a.reason || "" }; });
-          state.editingSessionId = s.id;
-          state.form = {
-            sessionDate: String(s.session_date || todayIsoDate()).slice(0, 10),
-            learnedItems: JSON.parse(JSON.stringify(s.learned_items || [])),
-            homeworkItems: JSON.parse(JSON.stringify(s.homework_items || [])),
-            deadlineAt: s.deadline_at ? toLocalInputValue(s.deadline_at) : "",
-            absentMap
-          };
-          state.activeTab = "log";
-          render();
-          window.scrollTo(0, 0);
-        }
         return;
       }
 
@@ -2115,13 +2061,6 @@ grant select, insert, update, delete on table public.class_meta to authenticated
         render();
         const nextInp = document.getElementById(`picker-input-${field}`);
         if (nextInp) nextInp.focus();
-      }
-    });
-
-    app.addEventListener("change", e => {
-      if (e.target.id === "select-progress-session") {
-        state.progressSessionFilter = e.target.value;
-        render();
       }
     });
 
