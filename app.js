@@ -1,0 +1,1862 @@
+(function () {
+  const CATALOG = window.VSTEP_CATALOG || { DEFAULT_CLASSES: [], EXCLUDED_CLASSES: [], SKILLS: {}, SUBSKILLS: [], ITEMS: [] };
+  const EXCLUDED_SET = new Set((CATALOG.EXCLUDED_CLASSES || []).map(c => String(c).toUpperCase()));
+  const ADMIN_EMAIL = "mtung0208@gmail.com";
+  const LS_SESSIONS_KEY = "vstep_cm_sessions_v1";
+  const LS_META_KEY = "vstep_cm_meta_v1";
+
+  const TAB_TITLES = {
+    log: "Nội dung buổi học",
+    progress: "Tiến độ bài tập",
+    history: "Lịch sử"
+  };
+
+  // ---------------------------------------------------------------------------
+  // Pure helpers (exported for self-check)
+  // ---------------------------------------------------------------------------
+  function escapeHtml(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function normalizeText(str) {
+    return String(str || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/đ/g, "d")
+      .replace(/Đ/g, "d")
+      .toLowerCase()
+      .trim();
+  }
+
+  function parseFullNameAndClass(rawFullName) {
+    const raw = String(rawFullName || "").trim();
+    const match = raw.match(/^\[([A-Za-z0-9_-]+)\]\s*(.*)$/);
+    if (match) {
+      return {
+        className: match[1].toUpperCase(),
+        fullName: match[2].trim() || raw
+      };
+    }
+    return { className: "", fullName: raw };
+  }
+
+  function isExcludedClass(classCode) {
+    return EXCLUDED_SET.has(String(classCode || "").trim().toUpperCase());
+  }
+
+  function formatDateVi(isoDate) {
+    if (!isoDate) return "";
+    const parts = String(isoDate).slice(0, 10).split("-");
+    if (parts.length !== 3) return String(isoDate);
+    return `${parts[2]}/${parts[1]}/${parts[0]}`;
+  }
+
+  function formatDateTimeVi(iso) {
+    if (!iso) return "";
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso);
+    const pad = n => (n < 10 ? "0" + n : "" + n);
+    return `${pad(d.getDate())}/${pad(d.getMonth() + 1)} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  function toLocalInputValue(date) {
+    const d = date instanceof Date ? date : new Date(date);
+    if (isNaN(d.getTime())) return "";
+    const pad = n => (n < 10 ? "0" + n : "" + n);
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  const DAY_NAMES_VI = ["Chủ nhật", "Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7"];
+
+  function toIsoDate(d) {
+    const pad = n => (n < 10 ? "0" + n : "" + n);
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  }
+
+  function todayIsoDate() {
+    return toIsoDate(new Date());
+  }
+
+  function parseIsoDateLocal(isoDate) {
+    const parts = String(isoDate || "").slice(0, 10).split("-").map(Number);
+    if (parts.length !== 3 || parts.some(isNaN)) return new Date();
+    return new Date(parts[0], parts[1] - 1, parts[2], 12, 0, 0, 0);
+  }
+
+  function getClassSchedule(classCode) {
+    const map = CATALOG.CLASS_SCHEDULES || {};
+    return map[String(classCode || "").toUpperCase()] || null;
+  }
+
+  // Returns today if it matches the class's fixed weekdays, else the most recent scheduled weekday
+  function getDefaultSessionDateForClass(classCode, refDate) {
+    const base = refDate ? new Date(refDate) : new Date();
+    const sched = getClassSchedule(classCode);
+    if (!sched || !Array.isArray(sched.days) || sched.days.length === 0) {
+      return toIsoDate(base);
+    }
+    const d = new Date(base.getFullYear(), base.getMonth(), base.getDate(), 12, 0, 0, 0);
+    for (let i = 0; i < 7; i++) {
+      if (sched.days.includes(d.getDay())) return toIsoDate(d);
+      d.setDate(d.getDate() - 1);
+    }
+    return toIsoDate(base);
+  }
+
+  // Steps to the previous (-1) or next (+1) scheduled class day (or +-1 day if no fixed schedule)
+  function stepSessionDateForClass(classCode, currentIso, dir) {
+    const step = dir >= 0 ? 1 : -1;
+    const sched = getClassSchedule(classCode);
+    const d = parseIsoDateLocal(currentIso);
+    if (!sched || !Array.isArray(sched.days) || sched.days.length === 0) {
+      d.setDate(d.getDate() + step);
+      return toIsoDate(d);
+    }
+    for (let i = 0; i < 7; i++) {
+      d.setDate(d.getDate() + step);
+      if (sched.days.includes(d.getDay())) return toIsoDate(d);
+    }
+    return toIsoDate(d);
+  }
+
+  // Default deadline: 22:00 on the day before the next scheduled class day
+  function getDefaultDeadlineForSession(classCode, sessionIso) {
+    const nextClassIso = stepSessionDateForClass(classCode, sessionIso, 1);
+    const d = parseIsoDateLocal(nextClassIso);
+    const sched = getClassSchedule(classCode);
+    if (sched) {
+      d.setDate(d.getDate() - 1);
+    } else {
+      d.setDate(d.getDate() + 1);
+    }
+    d.setHours(22, 0, 0, 0);
+    return toLocalInputValue(d);
+  }
+
+  function formatDateWithWeekdayVi(isoDate) {
+    if (!isoDate) return "";
+    const d = parseIsoDateLocal(isoDate);
+    return `${DAY_NAMES_VI[d.getDay()]}, ${formatDateVi(isoDate)}`;
+  }
+
+  function querySuggestions(query, activeSubSkillId, catalogObj) {
+    const cat = catalogObj || CATALOG;
+    const q = normalizeText(query);
+    const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
+    const results = [];
+
+    if (!activeSubSkillId) {
+      const subMatches = (cat.SUBSKILLS || []).filter(sub => {
+        if (!q) return true;
+        const hay = normalizeText([sub.label, sub.desc, ...(sub.aliases || [])].join(" "));
+        return tokens.every(t => hay.includes(t));
+      });
+      subMatches.forEach(sub => results.push({ kind: "subskill", sub }));
+
+      if (q.length >= 2) {
+        const directItems = (cat.ITEMS || []).filter(it => {
+          const hay = normalizeText([it.subLabel, it.title, it.subtitle, it.id].join(" "));
+          return tokens.every(t => hay.includes(t));
+        }).slice(0, 8);
+        directItems.forEach(item => results.push({ kind: "item", item }));
+      }
+      if (q.length >= 2) {
+        results.push({ kind: "custom", label: query.trim() });
+      }
+      return results;
+    }
+
+    const subObj = (cat.SUBSKILLS || []).find(s => s.id === activeSubSkillId);
+    const filtered = (cat.ITEMS || []).filter(it => {
+      if (it.subSkill !== activeSubSkillId) return false;
+      if (!q) return true;
+      const hay = normalizeText([it.title, it.subtitle, it.meta, it.id].join(" "));
+      return tokens.every(t => hay.includes(t));
+    });
+    filtered.slice(0, 24).forEach(item => results.push({ kind: "item", item }));
+
+    if (query.trim().length >= 1) {
+      results.push({
+        kind: "custom",
+        label: query.trim(),
+        subSkill: subObj ? subObj.id : "",
+        skill: subObj ? subObj.skill : "other",
+        subLabel: subObj ? subObj.label : "Khác"
+      });
+    }
+    return results;
+  }
+
+  function evaluateHomeworkStatus(studentId, hwItem, session, submissions) {
+    const subs = submissions || { speaking: [], writing: [], reading: [] };
+    const m = hwItem && hwItem.match;
+
+    if (!m || !m.table) {
+      const manualMap = (session && session.manual_completions) || {};
+      const key = `${studentId}::${hwItem.id}`;
+      const isDone = Boolean(manualMap[key]);
+      return {
+        status: isDone ? "done" : "missing",
+        label: isDone ? "Đã xong" : "Chưa làm",
+        subtext: "Tự đánh dấu",
+        manual: true,
+        submittedAt: null
+      };
+    }
+
+    if (m.table === "speaking_attempts") {
+      const mine = (subs.speaking || []).filter(
+        r => r.user_id === studentId && (r.is_submitted || r.submitted_at)
+      );
+      const targetQs = Array.isArray(m.questionIds) && m.questionIds.length > 0 ? m.questionIds : null;
+      const matched = targetQs
+        ? mine.filter(r => targetQs.includes(r.question_id))
+        : mine.filter(r => r.topic_id === m.topicId);
+      const distinctQs = new Set(matched.map(r => r.question_id));
+      const needed = targetQs ? targetQs.length : 1;
+      const latestTs = matched.reduce((max, r) => {
+        const t = new Date(r.submitted_at || r.created_at || 0).getTime();
+        return t > max ? t : max;
+      }, 0);
+
+      if (distinctQs.size >= needed) {
+        return {
+          status: "done",
+          label: "Xong",
+          subtext: `${distinctQs.size}/${needed} câu${latestTs ? " · " + formatDateTimeVi(new Date(latestTs)) : ""}`,
+          manual: false,
+          submittedAt: latestTs || null
+        };
+      }
+      if (distinctQs.size > 0) {
+        return {
+          status: "partial",
+          label: `${distinctQs.size}/${needed} câu`,
+          subtext: "Đang làm dở",
+          manual: false,
+          submittedAt: latestTs || null
+        };
+      }
+      return { status: "missing", label: "Chưa làm", subtext: `0/${needed} câu`, manual: false, submittedAt: null };
+    }
+
+    if (m.table === "writing_submissions") {
+      const row = (subs.writing || []).find(
+        r => r.user_id === studentId && r.lesson_id === m.lessonId && r.is_submitted !== false
+      );
+      if (row) {
+        const ts = row.submitted_at || row.updated_at;
+        const wc = row.word_count ? `${row.word_count} từ` : "Đã nộp";
+        return {
+          status: "done",
+          label: "Xong",
+          subtext: `${wc}${ts ? " · " + formatDateTimeVi(ts) : ""}`,
+          manual: false,
+          submittedAt: ts ? new Date(ts).getTime() : null
+        };
+      }
+      return { status: "missing", label: "Chưa làm", subtext: "Chưa nộp bài viết", manual: false, submittedAt: null };
+    }
+
+    if (m.table === "reading_submissions") {
+      const mine = (subs.reading || []).filter(r => r.user_id === studentId && r.test_id === m.testId);
+      if (m.partId === "full") {
+        const fullRow = mine.find(r => r.part_id === "full");
+        if (fullRow) {
+          return {
+            status: "done",
+            label: "Xong",
+            subtext: `${fullRow.score}/${fullRow.total} (${Number(fullRow.score_10 || 0).toFixed(1)}đ)`,
+            manual: false,
+            submittedAt: fullRow.submitted_at ? new Date(fullRow.submitted_at).getTime() : null
+          };
+        }
+        const allParts = Array.isArray(m.allPartIds) ? m.allPartIds : [];
+        const doneParts = new Set(mine.filter(r => allParts.includes(r.part_id)).map(r => r.part_id));
+        if (allParts.length > 0 && doneParts.size >= allParts.length) {
+          return { status: "done", label: "Xong", subtext: `${doneParts.size}/${allParts.length} part`, manual: false, submittedAt: null };
+        }
+        if (doneParts.size > 0) {
+          return { status: "partial", label: `${doneParts.size}/${allParts.length} part`, subtext: "Đang làm dở", manual: false, submittedAt: null };
+        }
+        return { status: "missing", label: "Chưa làm", subtext: `0/${allParts.length || 4} part`, manual: false, submittedAt: null };
+      }
+
+      const exactRow = mine.find(r => !m.partId || r.part_id === m.partId);
+      if (exactRow) {
+        return {
+          status: "done",
+          label: "Xong",
+          subtext: `${exactRow.score}/${exactRow.total} (${Number(exactRow.score_10 || 0).toFixed(1)}đ)`,
+          manual: false,
+          submittedAt: exactRow.submitted_at ? new Date(exactRow.submitted_at).getTime() : null
+        };
+      }
+      return { status: "missing", label: "Chưa làm", subtext: "Chưa nộp", manual: false, submittedAt: null };
+    }
+
+    return { status: "missing", label: "Chưa làm", subtext: "", manual: false, submittedAt: null };
+  }
+
+  window.__VSTEP_CM_CORE__ = {
+    normalizeText,
+    parseFullNameAndClass,
+    isExcludedClass,
+    getDefaultSessionDateForClass,
+    stepSessionDateForClass,
+    querySuggestions,
+    evaluateHomeworkStatus
+  };
+
+  if (typeof document === "undefined") return;
+
+  // ---------------------------------------------------------------------------
+  // Supabase Client & Persistence
+  // ---------------------------------------------------------------------------
+  let sbClient = null;
+  let realtimeChannel = null;
+  let pollTimer = null;
+
+  function getClient() {
+    if (sbClient) return sbClient;
+    const cfg = window.SUPABASE_CONFIG || {};
+    if (!cfg.url || !cfg.anonKey || !window.supabase || typeof window.supabase.createClient !== "function") {
+      return null;
+    }
+    sbClient = window.supabase.createClient(cfg.url, cfg.anonKey, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+    });
+    return sbClient;
+  }
+
+  async function fetchAllRows(buildQuery) {
+    const size = 1000;
+    const rows = [];
+    for (let page = 0; page < 15; page++) {
+      const { data, error } = await buildQuery().range(page * size, page * size + size - 1);
+      if (error) return { data: rows, error };
+      const chunk = Array.isArray(data) ? data : [];
+      rows.push(...chunk);
+      if (chunk.length < size) break;
+    }
+    return { data: rows, error: null };
+  }
+
+  function isHiddenAdmin(email, rawName) {
+    const e = String(email || "").trim().toLowerCase();
+    const n = String(rawName || "").trim().toLowerCase();
+    return e === ADMIN_EMAIL || e.startsWith("mtung0208@") || n === "mtung0208";
+  }
+
+  function loadLocalJson(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (_e) {
+      return fallback;
+    }
+  }
+
+  function saveLocalJson(key, val) {
+    try {
+      localStorage.setItem(key, JSON.stringify(val));
+    } catch (_e) {}
+  }
+
+  // ---------------------------------------------------------------------------
+  // State (opens directly into workspace — zero login wall)
+  // ---------------------------------------------------------------------------
+  function createEmptyForm(classCode) {
+    const cls = classCode || (typeof state !== "undefined" ? state.activeClass : "CB221");
+    const sessionDate = getDefaultSessionDateForClass(cls);
+    return {
+      sessionDate,
+      learnedItems: [],
+      homeworkItems: [],
+      deadlineAt: getDefaultDeadlineForSession(cls, sessionDate),
+      deadlineNote: "",
+      absentMap: {},
+      sessionNote: ""
+    };
+  }
+
+  const state = {
+    cloudConnected: false,
+    cloudSessionsReady: false,
+    loading: false,
+    realtimeStatus: "local", // "live" | "polling" | "local"
+    lastSyncedAt: null,
+    dbNotice: "",
+    showSqlModal: false,
+    mobileSidebarOpen: false,
+
+    activeClass: "CB221",
+    activeTab: "log", // "log" | "progress" | "history"
+    expandedClasses: { CB221: true },
+
+    progressSessionFilter: "latest",
+    progressStatusFilter: "all",
+
+    addingClass: false,
+    newClassInput: "",
+    newExtraStudentName: "",
+
+    cloudStudents: [],
+    sessions: loadLocalJson(LS_SESSIONS_KEY, []),
+    classMeta: loadLocalJson(LS_META_KEY, {}),
+    submissions: { speaking: [], writing: [], reading: [] },
+
+    editingSessionId: "",
+    form: createEmptyForm("CB221"),
+
+    pickers: {
+      learned: { subSkill: "", query: "", open: false, hi: 0 },
+      homework: { subSkill: "", query: "", open: false, hi: 0 }
+    },
+
+    toast: ""
+  };
+
+  let toastTimer = null;
+  function showToast(msg) {
+    state.toast = msg;
+    const el = document.getElementById("toast-host");
+    if (el) el.innerHTML = `<div class="toast">${escapeHtml(msg)}</div>`;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      state.toast = "";
+      const h = document.getElementById("toast-host");
+      if (h) h.innerHTML = "";
+    }, 2800);
+  }
+
+  function getAllClasses() {
+    const set = new Set();
+    (CATALOG.DEFAULT_CLASSES || []).forEach(c => {
+      if (c && !isExcludedClass(c)) set.add(c);
+    });
+    state.cloudStudents.forEach(s => {
+      if (s.className && !isExcludedClass(s.className)) set.add(s.className);
+    });
+    state.sessions.forEach(s => {
+      if (s.class_code && !isExcludedClass(s.class_code)) set.add(s.class_code);
+    });
+    Object.keys(state.classMeta || {}).forEach(c => {
+      if (c && !isExcludedClass(c)) set.add(c);
+    });
+    return Array.from(set);
+  }
+
+  function getStudentsInClass(classCode) {
+    const fromCloud = state.cloudStudents.filter(s => s.className === classCode);
+    const meta = state.classMeta[classCode];
+    const extras = (meta && Array.isArray(meta.extra_students) ? meta.extra_students : []).map(e => ({
+      id: e.id,
+      name: e.name,
+      className: classCode,
+      email: "",
+      source: "manual"
+    }));
+    const combined = [...fromCloud, ...extras];
+    combined.sort((a, b) => a.name.localeCompare(b.name, "vi"));
+    return combined;
+  }
+
+  function getSessionsInClass(classCode) {
+    return state.sessions
+      .filter(s => s.class_code === classCode)
+      .sort((a, b) => {
+        const dCmp = String(b.session_date || "").localeCompare(String(a.session_date || ""));
+        if (dCmp !== 0) return dCmp;
+        return String(b.created_at || "").localeCompare(String(a.created_at || ""));
+      });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Silent Cloud Sync (auto-runs if Supabase session exists or tables are readable)
+  // ---------------------------------------------------------------------------
+  async function loadCloudData(silent) {
+    const client = getClient();
+    if (!client) return;
+    if (!silent) {
+      state.loading = true;
+      render();
+    }
+
+    const [profRes, spRes, wrRes, rdRes, sessRes, metaRes] = await Promise.all([
+      fetchAllRows(() => client.from("profiles").select("id, email, full_name, last_active_at").order("full_name", { ascending: true })),
+      fetchAllRows(() => client.from("speaking_attempts").select("id, user_id, topic_id, question_id, is_submitted, submitted_at, created_at").or("is_submitted.eq.true,submitted_at.not.is.null")),
+      fetchAllRows(() => client.from("writing_submissions").select("id, user_id, task_type, lesson_id, word_count, is_submitted, submitted_at, updated_at")),
+      fetchAllRows(() => client.from("reading_submissions").select("id, user_id, test_id, part_id, score, total, score_10, submitted_at")),
+      fetchAllRows(() => client.from("class_sessions").select("*").order("session_date", { ascending: false })),
+      fetchAllRows(() => client.from("class_meta").select("*"))
+    ]);
+
+    const profiles = (profRes.data || []).filter(p => !isHiddenAdmin(p.email, p.full_name));
+    if (profiles.length > 0 || state.cloudConnected) {
+      state.cloudStudents = profiles
+        .map(p => {
+          const parsed = parseFullNameAndClass(p.full_name);
+          return {
+            id: p.id,
+            name: parsed.fullName || p.email || "Học viên",
+            className: parsed.className || "",
+            email: p.email || "",
+            lastActiveAt: p.last_active_at || "",
+            source: "cloud"
+          };
+        })
+        .filter(s => s.className && !isExcludedClass(s.className));
+
+      state.submissions = {
+        speaking: spRes.data || [],
+        writing: wrRes.data || [],
+        reading: rdRes.data || []
+      };
+    }
+
+    if (!sessRes.error && !metaRes.error && state.cloudConnected) {
+      state.cloudSessionsReady = true;
+      state.dbNotice = "";
+      // Merge local unsynced sessions if cloud is empty or combine by id
+      const byId = {};
+      (sessRes.data || []).forEach(r => { byId[r.id] = r; });
+      state.sessions = Object.values(byId);
+      saveLocalJson(LS_SESSIONS_KEY, state.sessions);
+
+      const metaMap = {};
+      (metaRes.data || []).forEach(row => {
+        metaMap[row.class_code] = {
+          display_note: row.display_note || "",
+          extra_students: Array.isArray(row.extra_students) ? row.extra_students : []
+        };
+      });
+      state.classMeta = metaMap;
+      saveLocalJson(LS_META_KEY, state.classMeta);
+    } else if (state.cloudConnected && (sessRes.error || metaRes.error)) {
+      state.cloudSessionsReady = false;
+      state.dbNotice = "Bảng class_sessions chưa tạo trên Supabase — nhật ký dạy đang lưu trên trình duyệt này.";
+    }
+
+    const classes = getAllClasses();
+    if (!classes.includes(state.activeClass) && classes.length > 0) {
+      state.activeClass = classes[0];
+      state.expandedClasses[state.activeClass] = true;
+    }
+
+    state.lastSyncedAt = new Date();
+    state.loading = false;
+    render();
+  }
+
+  function startRealtimeSubscriptions() {
+    const client = getClient();
+    if (!client) return;
+    stopRealtimeSubscriptions();
+
+    let debounceTimer = null;
+    const scheduleSilentRefresh = () => {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        if (state.cloudConnected) loadCloudData(true);
+      }, 600);
+    };
+
+    realtimeChannel = client
+      .channel("vstep-class-manager-live")
+      .on("postgres_changes", { event: "*", schema: "public", table: "speaking_attempts" }, scheduleSilentRefresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "writing_submissions" }, scheduleSilentRefresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "reading_submissions" }, scheduleSilentRefresh)
+      .subscribe(status => {
+        state.realtimeStatus = status === "SUBSCRIBED" ? "live" : "polling";
+        const pill = document.getElementById("live-status-pill");
+        if (pill) {
+          pill.className = "live-pill";
+          pill.innerHTML = `<span class="live-dot"></span> ${state.realtimeStatus === "live" ? "Realtime" : "Tự đồng bộ"}`;
+        }
+      });
+
+    // shortcut: 45s safety poll if Supabase Realtime publication is not yet active on existing tables
+    pollTimer = setInterval(() => {
+      if (state.cloudConnected && document.visibilityState === "visible") {
+        loadCloudData(true);
+      }
+    }, 45000);
+  }
+
+  function stopRealtimeSubscriptions() {
+    const client = getClient();
+    if (realtimeChannel && client) {
+      try { client.removeChannel(realtimeChannel); } catch (_e) {}
+    }
+    realtimeChannel = null;
+    if (pollTimer) clearInterval(pollTimer);
+    pollTimer = null;
+  }
+
+  async function initBackgroundSync() {
+    const client = getClient();
+    if (!client) return;
+
+    const activateIfReady = async session => {
+      if (session && session.user) {
+        const { data: isTeacher } = await client.rpc("is_teacher");
+        if (isTeacher) {
+          state.cloudConnected = true;
+          await loadCloudData(false);
+          startRealtimeSubscriptions();
+          return;
+        }
+      }
+      state.cloudConnected = false;
+      state.realtimeStatus = "local";
+      render();
+    };
+
+    const { data } = await client.auth.getSession();
+    await activateIfReady(data ? data.session : null);
+
+    client.auth.onAuthStateChange((_event, session) => {
+      activateIfReady(session);
+    });
+  }
+
+  async function persistSession(sessionRow) {
+    const idx = state.sessions.findIndex(s => s.id === sessionRow.id);
+    if (idx >= 0) state.sessions[idx] = sessionRow;
+    else state.sessions.unshift(sessionRow);
+    saveLocalJson(LS_SESSIONS_KEY, state.sessions);
+
+    if (state.cloudConnected && state.cloudSessionsReady) {
+      const client = getClient();
+      const { error } = await client.from("class_sessions").upsert(sessionRow, { onConflict: "id" });
+      if (error) {
+        showToast("Đã lưu trên máy (lỗi Cloud: " + error.message + ")");
+        return true;
+      }
+    }
+    return true;
+  }
+
+  async function deleteSessionById(sessionId) {
+    state.sessions = state.sessions.filter(s => s.id !== sessionId);
+    saveLocalJson(LS_SESSIONS_KEY, state.sessions);
+    if (state.cloudConnected && state.cloudSessionsReady) {
+      const client = getClient();
+      await client.from("class_sessions").delete().eq("id", sessionId);
+    }
+  }
+
+  async function persistClassMeta(classCode) {
+    const meta = state.classMeta[classCode] || { display_note: "", extra_students: [] };
+    state.classMeta[classCode] = meta;
+    saveLocalJson(LS_META_KEY, state.classMeta);
+    if (state.cloudConnected && state.cloudSessionsReady) {
+      const client = getClient();
+      await client.from("class_meta").upsert({
+        class_code: classCode,
+        display_note: meta.display_note || "",
+        extra_students: meta.extra_students || [],
+        updated_at: new Date().toISOString()
+      }, { onConflict: "class_code" });
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Smart Picker Logic
+  // ---------------------------------------------------------------------------
+  function addPickedItem(field, itemObj) {
+    const listKey = field === "learned" ? "learnedItems" : "homeworkItems";
+    const entry = {
+      id: "it_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+      catalogId: itemObj.id || "",
+      skill: itemObj.skill || "other",
+      subSkill: itemObj.subSkill || "",
+      subLabel: itemObj.subLabel || "Khác",
+      title: itemObj.title,
+      detail: "",
+      match: itemObj.match || null
+    };
+    state.form[listKey].push(entry);
+    state.pickers[field] = { subSkill: "", query: "", open: false, hi: 0 };
+    render();
+  }
+
+  function selectPickerOption(field, opt) {
+    if (!opt) return;
+    if (opt.kind === "subskill") {
+      state.pickers[field].subSkill = opt.sub.id;
+      state.pickers[field].query = "";
+      state.pickers[field].open = true;
+      state.pickers[field].hi = 0;
+      render();
+      const inp = document.getElementById(`picker-input-${field}`);
+      if (inp) inp.focus();
+      return;
+    }
+    if (opt.kind === "item") {
+      addPickedItem(field, opt.item);
+      return;
+    }
+    if (opt.kind === "custom") {
+      addPickedItem(field, {
+        id: "",
+        skill: opt.skill || "other",
+        subSkill: opt.subSkill || "",
+        subLabel: opt.subLabel || "Tự nhập",
+        title: opt.label,
+        match: null
+      });
+    }
+  }
+
+  function renderSkillTag(skill, customLabel) {
+    const s = CATALOG.SKILLS[skill] || CATALOG.SKILLS.other || { label: "Khác", color: "#475569", bg: "#f1f5f9", border: "#cbd5e1" };
+    return `<span class="skill-tag" style="color:${s.color};background:${s.bg};border-color:${s.border};">${escapeHtml(customLabel || s.label)}</span>`;
+  }
+
+  function buildDropdownHtml(field) {
+    const pk = state.pickers[field];
+    if (!pk.open) return "";
+    const opts = querySuggestions(pk.query, pk.subSkill, CATALOG);
+    if (opts.length === 0) {
+      return `<div class="smart-dropdown"><div class="smart-dropdown-header">Không có gợi ý — gõ tự do rồi nhấn Enter</div></div>`;
+    }
+    if (pk.hi >= opts.length) pk.hi = 0;
+    const subObj = pk.subSkill ? CATALOG.SUBSKILLS.find(s => s.id === pk.subSkill) : null;
+    const header = subObj
+      ? `Chọn chủ đề / bài học trong ${escapeHtml(subObj.label)} (Enter để chọn)`
+      : `Gõ mã nhanh: sp, wr, rd, ls hoặc tên chủ đề`;
+
+    return `
+      <div class="smart-dropdown">
+        <div class="smart-dropdown-header">${header}</div>
+        ${opts.map((opt, idx) => {
+          const hiClass = idx === pk.hi ? "highlighted" : "";
+          if (opt.kind === "subskill") {
+            return `
+              <button type="button" class="smart-option ${hiClass}" data-picker-opt="${field}" data-opt-idx="${idx}">
+                <div class="smart-option-main">
+                  ${renderSkillTag(opt.sub.skill, opt.sub.label)}
+                  <span class="smart-option-sub">${escapeHtml(opt.sub.desc)}</span>
+                </div>
+                <span class="smart-option-meta">Chọn →</span>
+              </button>
+            `;
+          }
+          if (opt.kind === "item") {
+            return `
+              <button type="button" class="smart-option ${hiClass}" data-picker-opt="${field}" data-opt-idx="${idx}">
+                <div class="smart-option-main">
+                  ${!pk.subSkill ? renderSkillTag(opt.item.skill, opt.item.subLabel) : ""}
+                  <div>
+                    <div class="smart-option-title">${escapeHtml(opt.item.title)}</div>
+                    ${opt.item.subtitle ? `<div class="smart-option-sub">${escapeHtml(opt.item.subtitle)}</div>` : ""}
+                  </div>
+                </div>
+                <span class="smart-option-meta">${escapeHtml(opt.item.meta || "")}</span>
+              </button>
+            `;
+          }
+          return `
+            <button type="button" class="smart-option ${hiClass}" data-picker-opt="${field}" data-opt-idx="${idx}">
+              <div class="smart-option-main">
+                ${renderSkillTag(opt.skill || "other", opt.subLabel || "Tự nhập")}
+                <span class="smart-option-title">+ Thêm: "${escapeHtml(opt.label)}"</span>
+              </div>
+              <span class="smart-option-meta">Enter</span>
+            </button>
+          `;
+        }).join("")}
+      </div>
+    `;
+  }
+
+  function updateDropdownInPlace(field) {
+    const host = document.getElementById(`picker-dd-${field}`);
+    if (host) host.innerHTML = buildDropdownHtml(field);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Sidebar & Tab Renderers
+  // ---------------------------------------------------------------------------
+  function renderSidebar(classes) {
+    return `
+      <aside class="sidebar ${state.mobileSidebarOpen ? "open" : ""}">
+        <div class="sidebar-header">
+          <div class="brand">
+            <div class="brand-mark">VS</div>
+            <div>
+              <div class="brand-title">Quản lý Lớp VSTEP</div>
+              <div class="brand-sub">Speaking · Writing · R&amp;L</div>
+            </div>
+          </div>
+        </div>
+
+        <nav class="sidebar-nav">
+          <div class="sidebar-section-label">Danh sách lớp</div>
+          ${classes.map(c => {
+            const isActiveClass = c === state.activeClass;
+            const isExpanded = Boolean(state.expandedClasses[c]);
+            const stuCount = getStudentsInClass(c).length;
+            const sessCount = getSessionsInClass(c).length;
+            return `
+              <div class="sb-class-group ${isExpanded ? "expanded" : ""} ${isActiveClass ? "active-class" : ""}">
+                <button type="button" class="sb-class-btn" data-toggle-class="${escapeHtml(c)}">
+                  <span class="sb-class-left">
+                    <span class="sb-chevron">▶</span>
+                    <span>${escapeHtml(c)}</span>
+                  </span>
+                  <span class="sb-count">${stuCount} HV</span>
+                </button>
+                ${isExpanded ? `
+                  <div class="sb-subnav">
+                    <button
+                      type="button"
+                      class="sb-sub-btn ${isActiveClass && state.activeTab === "log" ? "active" : ""}"
+                      data-nav="${escapeHtml(c)}:log"
+                    >
+                      <span>Nội dung buổi học</span>
+                    </button>
+                    <button
+                      type="button"
+                      class="sb-sub-btn ${isActiveClass && state.activeTab === "progress" ? "active" : ""}"
+                      data-nav="${escapeHtml(c)}:progress"
+                    >
+                      <span>Tiến độ bài tập</span>
+                    </button>
+                    <button
+                      type="button"
+                      class="sb-sub-btn ${isActiveClass && state.activeTab === "history" ? "active" : ""}"
+                      data-nav="${escapeHtml(c)}:history"
+                    >
+                      <span>Lịch sử</span>
+                      ${sessCount > 0 ? `<span class="sb-sub-badge">${sessCount}</span>` : ""}
+                    </button>
+                  </div>
+                ` : ""}
+              </div>
+            `;
+          }).join("")}
+
+          ${state.addingClass
+            ? `
+              <form id="form-add-class" class="sb-add-form">
+                <input type="text" id="inp-new-class" value="${escapeHtml(state.newClassInput)}" placeholder="VD: ONB107" maxlength="14" />
+                <button type="submit" class="btn btn-sm btn-primary">Lưu</button>
+                <button type="button" class="btn btn-sm" id="btn-cancel-add-class">✕</button>
+              </form>
+            `
+            : `<button type="button" class="sb-add-class-btn" id="btn-start-add-class">+ Thêm lớp mới</button>`}
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="sync-row">
+            <span id="live-status-pill" class="live-pill ${state.cloudConnected ? "" : "local"}">
+              <span class="live-dot"></span>
+              ${state.cloudConnected
+                ? (state.realtimeStatus === "live" ? "Realtime VSTEP" : "Đã đồng bộ")
+                : "Lưu trên máy"}
+            </span>
+            ${state.cloudConnected
+              ? `<button type="button" class="btn btn-sm" id="btn-refresh" ${state.loading ? "disabled" : ""}>${state.loading ? "..." : "↻"}</button>`
+              : ""}
+          </div>
+          ${!state.cloudConnected
+            ? `<button type="button" class="btn btn-sm btn-full" id="btn-connect-cloud" title="Kết nối 1 lần để tự động lấy danh sách học viên và bài nộp từ 3 web VSTEP">
+                Đồng bộ bài nộp VSTEP
+              </button>`
+            : ""}
+        </div>
+      </aside>
+      <div class="sidebar-backdrop ${state.mobileSidebarOpen ? "open" : ""}" id="sidebar-backdrop"></div>
+    `;
+  }
+
+  function renderProgressTab(students, sessions) {
+    const sessionsWithHw = sessions.filter(s => Array.isArray(s.homework_items) && s.homework_items.length > 0);
+    if (sessionsWithHw.length === 0) {
+      return `
+        <div class="empty-state">
+          <p>Lớp ${escapeHtml(state.activeClass)} chưa có bài tập về nhà nào được giao.</p>
+          <button type="button" class="btn btn-primary" data-nav="${escapeHtml(state.activeClass)}:log">+ Thêm nội dung buổi học</button>
+        </div>
+      `;
+    }
+
+    let selectedSessions = sessionsWithHw;
+    if (state.progressSessionFilter === "latest") {
+      selectedSessions = [sessionsWithHw[0]];
+    } else if (state.progressSessionFilter !== "all") {
+      const found = sessionsWithHw.find(s => s.id === state.progressSessionFilter);
+      selectedSessions = found ? [found] : [sessionsWithHw[0]];
+    }
+
+    const hwColumns = [];
+    selectedSessions.forEach(sess => {
+      (sess.homework_items || []).forEach(hw => {
+        hwColumns.push({ session: sess, hw });
+      });
+    });
+
+    const nowMs = Date.now();
+    const matrix = students.map(st => {
+      const cells = hwColumns.map(col => {
+        const res = evaluateHomeworkStatus(st.id, col.hw, col.session, state.submissions);
+        const deadlineMs = col.session.deadline_at ? new Date(col.session.deadline_at).getTime() : 0;
+        const overdue = Boolean(deadlineMs && nowMs > deadlineMs && res.status !== "done");
+        return { ...res, overdue, col };
+      });
+      const doneCount = cells.filter(c => c.status === "done").length;
+      const missingCount = cells.length - doneCount;
+      const absentInScope = selectedSessions.some(sess =>
+        (sess.absent_students || []).some(a => a.id === st.id)
+      );
+      return { student: st, cells, doneCount, missingCount, absentInScope };
+    });
+
+    const totalCells = matrix.length * hwColumns.length;
+    const totalDone = matrix.reduce((acc, r) => acc + r.doneCount, 0);
+    const completionPct = totalCells > 0 ? Math.round((totalDone / totalCells) * 100) : 0;
+    const incompleteStudents = matrix.filter(r => r.missingCount > 0);
+    const doneStudents = matrix.filter(r => r.missingCount === 0 && hwColumns.length > 0);
+
+    const visibleRows = matrix.filter(r => {
+      if (state.progressStatusFilter === "missing") return r.missingCount > 0;
+      if (state.progressStatusFilter === "done") return r.missingCount === 0;
+      return true;
+    });
+
+    return `
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="stat-label">Học viên lớp ${escapeHtml(state.activeClass)}</div>
+          <div class="stat-val">${students.length}</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Hoàn thành đủ bài</div>
+          <div class="stat-val ok">${doneStudents.length} / ${students.length}</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Còn chưa xong bài</div>
+          <div class="stat-val ${incompleteStudents.length > 0 ? "danger" : "ok"}">${incompleteStudents.length}</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Tỉ lệ nộp bài chung</div>
+          <div class="stat-val">${completionPct}%</div>
+        </div>
+      </div>
+
+      ${students.length > 0 ? `
+        <div class="missing-panel ${incompleteStudents.length === 0 ? "all-done" : ""}">
+          ${incompleteStudents.length === 0
+            ? `<div class="missing-title" style="color:var(--ok);margin-bottom:0;">Tất cả ${students.length} học viên đã hoàn thành bài tập trong phạm vi đang xem.</div>`
+            : `
+              <div class="missing-title" style="color:#9a3412;">
+                Chưa hoàn thành (${incompleteStudents.length} học viên):
+              </div>
+              <div class="missing-chips">
+                ${incompleteStudents.map(r => `
+                  <span class="missing-chip">
+                    ${escapeHtml(r.student.name)}
+                    <span class="cnt">thiếu ${r.missingCount}/${hwColumns.length}</span>
+                  </span>
+                `).join("")}
+              </div>
+            `}
+        </div>
+      ` : ""}
+
+      <div class="filter-bar">
+        <div class="pill-group">
+          <button type="button" class="filter-pill ${state.progressStatusFilter === "all" ? "active" : ""}" data-prog-filter="all">
+            Tất cả (${matrix.length})
+          </button>
+          <button type="button" class="filter-pill ${state.progressStatusFilter === "missing" ? "active" : ""}" data-prog-filter="missing">
+            Chưa xong (${incompleteStudents.length})
+          </button>
+          <button type="button" class="filter-pill ${state.progressStatusFilter === "done" ? "active" : ""}" data-prog-filter="done">
+            Đã xong (${doneStudents.length})
+          </button>
+        </div>
+
+        <select class="select-sm" id="select-progress-session">
+          <option value="latest" ${state.progressSessionFilter === "latest" ? "selected" : ""}>
+            Buổi gần nhất (${formatDateVi(sessionsWithHw[0].session_date)})
+          </option>
+          <option value="all" ${state.progressSessionFilter === "all" ? "selected" : ""}>
+            Tất cả bài tập đã giao (${sessionsWithHw.length} buổi)
+          </option>
+          ${sessionsWithHw.map(s => `
+            <option value="${escapeHtml(s.id)}" ${state.progressSessionFilter === s.id ? "selected" : ""}>
+              Buổi ${formatDateVi(s.session_date)} (${s.homework_items.length} bài)
+            </option>
+          `).join("")}
+        </select>
+      </div>
+
+      ${students.length === 0
+        ? `<div class="empty-state">
+            <p>Chưa có học viên nào trong lớp ${escapeHtml(state.activeClass)}.</p>
+            <p class="card-hint" style="margin-bottom:12px;">Bấm <strong>Đồng bộ bài nộp VSTEP</strong> ở góc dưới sidebar để tải tự động học viên từ 3 web VSTEP, hoặc thêm thủ công bên mục <strong>Lịch sử</strong>.</p>
+          </div>`
+        : `
+          <div class="table-wrap">
+            <table class="matrix-table">
+              <thead>
+                <tr>
+                  <th>Học viên</th>
+                  <th>Tiến độ</th>
+                  ${hwColumns.map(col => {
+                    const dl = col.session.deadline_at ? formatDateTimeVi(col.session.deadline_at) : "";
+                    const isOverdue = col.session.deadline_at && Date.now() > new Date(col.session.deadline_at).getTime();
+                    return `
+                      <th class="col-hw">
+                        ${renderSkillTag(col.hw.skill, col.hw.subLabel)}
+                        <div class="hw-col-title">${escapeHtml(col.hw.title)}</div>
+                        <div class="hw-col-meta ${isOverdue ? "overdue" : ""}">
+                          ${dl ? `Hạn: ${dl}${isOverdue ? " (Quá hạn)" : ""}` : `Buổi ${formatDateVi(col.session.session_date)}`}
+                        </div>
+                      </th>
+                    `;
+                  }).join("")}
+                </tr>
+              </thead>
+              <tbody>
+                ${visibleRows.length === 0
+                  ? `<tr><td colspan="${hwColumns.length + 2}" style="text-align:center;color:var(--text-soft);padding:24px;">Không có học viên nào khớp bộ lọc.</td></tr>`
+                  : visibleRows.map(row => `
+                    <tr>
+                      <td class="student-cell">
+                        <div class="student-name">
+                          ${escapeHtml(row.student.name)}
+                          ${row.absentInScope ? `<span class="absent-tag">Vắng buổi</span>` : ""}
+                        </div>
+                        <div class="student-meta">${escapeHtml(row.student.email || "Học viên thêm thủ công")}</div>
+                      </td>
+                      <td>
+                        <strong>${row.doneCount}/${hwColumns.length}</strong>
+                      </td>
+                      ${row.cells.map(cell => {
+                        const icon = cell.status === "done" ? "✓" : cell.status === "partial" ? "◐" : "✕";
+                        const text = cell.overdue && cell.status === "missing" ? "Quá hạn" : cell.label;
+                        const manualAttrs = cell.manual
+                          ? `data-toggle-manual="${escapeHtml(cell.col.session.id)}::${escapeHtml(row.student.id)}::${escapeHtml(cell.col.hw.id)}" title="Bấm để đánh dấu hoàn thành / chưa làm"`
+                          : "";
+                        return `
+                          <td>
+                            <span class="status-badge ${cell.status} ${cell.manual ? "manual-toggle" : ""}" ${manualAttrs}>
+                              ${icon} ${escapeHtml(text)}
+                            </span>
+                            ${cell.subtext ? `<span class="status-sub">${escapeHtml(cell.subtext)}</span>` : ""}
+                          </td>
+                        `;
+                      }).join("")}
+                    </tr>
+                  `).join("")}
+              </tbody>
+            </table>
+          </div>
+        `}
+    `;
+  }
+
+  function renderSmartPickerBlock(field, title, placeholder, items) {
+    const pk = state.pickers[field];
+    const subObj = pk.subSkill ? CATALOG.SUBSKILLS.find(s => s.id === pk.subSkill) : null;
+    const effectivePlaceholder = subObj
+      ? `Gõ tên chủ đề / bài trong ${subObj.label}...`
+      : (items.length > 0 ? `+ Thêm mục tiếp theo (gõ sp, wr, rd, ls hoặc tự nhập)...` : placeholder);
+
+    return `
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            ${title}
+            ${items.length > 0 ? `<span class="sb-sub-badge">${items.length} mục</span>` : ""}
+          </div>
+        </div>
+
+        <div class="smart-picker" data-picker-root="${field}">
+          <div class="smart-input-shell">
+            ${subObj ? `
+              <span class="smart-step-chip">
+                ${escapeHtml(subObj.label)}
+                <button type="button" data-clear-sub="${field}" aria-label="Bỏ chọn">×</button>
+              </span>
+            ` : ""}
+            <input
+              type="text"
+              id="picker-input-${field}"
+              class="smart-input"
+              data-picker-input="${field}"
+              value="${escapeHtml(pk.query)}"
+              placeholder="${escapeHtml(effectivePlaceholder)}"
+              autocomplete="off"
+            />
+          </div>
+          <div id="picker-dd-${field}">${buildDropdownHtml(field)}</div>
+        </div>
+
+        ${items.length > 0 ? `
+          <div class="selected-items">
+            ${items.map((it, idx) => `
+              <div class="selected-item-row">
+                ${renderSkillTag(it.skill, it.subLabel)}
+                <span class="selected-item-label">${escapeHtml(it.title)}</span>
+                <input
+                  type="text"
+                  class="selected-item-detail"
+                  data-item-detail="${field}:${idx}"
+                  value="${escapeHtml(it.detail || "")}"
+                  placeholder="Nội dung chi tiết (tùy chọn)..."
+                />
+                <button type="button" class="icon-btn" data-remove-item="${field}:${idx}" title="Xóa">✕</button>
+              </div>
+            `).join("")}
+          </div>
+        ` : ""}
+      </div>
+    `;
+  }
+
+  function renderLogTab(students) {
+    const f = state.form;
+    const absentIds = Object.keys(f.absentMap || {});
+    const sched = getClassSchedule(state.activeClass);
+
+    return `
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            ${state.editingSessionId ? "Chỉnh sửa buổi học" : "Ngày dạy"} — Lớp ${escapeHtml(state.activeClass)}
+          </div>
+          ${state.editingSessionId ? `<button type="button" class="btn btn-sm" id="btn-cancel-edit">Hủy sửa</button>` : ""}
+        </div>
+
+        <div class="schedule-date-box">
+          <button type="button" class="step-btn" data-step-date="-1" title="Buổi học trước">‹</button>
+          <div class="schedule-date-main">
+            <span>${escapeHtml(formatDateWithWeekdayVi(f.sessionDate))}</span>
+            ${sched ? `<span class="schedule-tag">${escapeHtml(sched.label)}</span>` : ""}
+          </div>
+          <button type="button" class="step-btn" data-step-date="1" title="Buổi học sau">›</button>
+        </div>
+      </div>
+
+      ${renderSmartPickerBlock(
+        "learned",
+        "1. Nội dung đã học",
+        "VD: gõ 'sp' -> chọn Speaking Part 1 -> gõ 'advertising'...",
+        f.learnedItems
+      )}
+
+      ${renderSmartPickerBlock(
+        "homework",
+        "2. Bài tập về nhà",
+        "VD: gõ 'sp', 'wr', 'rd', 'ls' để giao bài trên hệ thống VSTEP...",
+        f.homeworkItems
+      )}
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">3. Hạn chót bài tập</div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="inp-deadline-at">Ngày &amp; giờ hạn chót</label>
+            <input type="datetime-local" id="inp-deadline-at" class="input" value="${escapeHtml(f.deadlineAt)}" />
+            <div class="preset-row">
+              <button type="button" class="shortcut-btn" data-deadline-preset="tomorrow">Tối mai 22:00</button>
+              <button type="button" class="shortcut-btn" data-deadline-preset="2days">+2 ngày (22:00)</button>
+              <button type="button" class="shortcut-btn" data-deadline-preset="3days">+3 ngày (22:00)</button>
+              <button type="button" class="shortcut-btn" data-deadline-preset="sunday">Chủ nhật 22:00</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="inp-deadline-note">Ghi chú hạn chót / dặn dò</label>
+            <input type="text" id="inp-deadline-note" class="input" value="${escapeHtml(f.deadlineNote)}" placeholder="VD: Nộp trước buổi sau để thầy sửa..." />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            4. Điểm danh — Ghi chú học viên vắng
+            ${absentIds.length > 0
+              ? `<span class="absent-tag">Vắng ${absentIds.length}/${students.length}</span>`
+              : `<span class="status-badge done">Đủ lớp (${students.length})</span>`}
+          </div>
+          <span class="card-hint">Bấm vào tên học viên để đánh dấu Vắng</span>
+        </div>
+
+        ${students.length === 0
+          ? `<p class="card-hint">Chưa có học viên trong lớp ${escapeHtml(state.activeClass)}. Thêm học viên ở mục "Lịch sử" hoặc bấm "Đồng bộ bài nộp VSTEP" ở góc dưới sidebar.</p>`
+          : `
+            <div class="attendance-grid">
+              ${students.map(st => {
+                const isAbsent = Boolean(f.absentMap[st.id]);
+                const reason = isAbsent ? (f.absentMap[st.id].reason || "") : "";
+                return `
+                  <div class="attendance-card ${isAbsent ? "absent" : ""}">
+                    <div class="attendance-top" data-toggle-absent="${escapeHtml(st.id)}" data-absent-name="${escapeHtml(st.name)}">
+                      <span class="attendance-name">${escapeHtml(st.name)}</span>
+                      <span class="attendance-pill">${isAbsent ? "Vắng" : "Có mặt"}</span>
+                    </div>
+                    ${isAbsent ? `
+                      <input
+                        type="text"
+                        class="attendance-reason"
+                        data-absent-reason="${escapeHtml(st.id)}"
+                        value="${escapeHtml(reason)}"
+                        placeholder="Lý do vắng (VD: Xin phép)..."
+                      />
+                    ` : ""}
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          `}
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:10px;">
+        <button type="button" class="btn" id="btn-reset-form">Xóa nháp</button>
+        <button type="button" class="btn btn-primary" id="btn-save-session">
+          ${state.editingSessionId ? "Lưu thay đổi buổi dạy" : "Lưu buổi dạy"}
+        </button>
+      </div>
+    `;
+  }
+
+  function renderHistoryTab(students, sessions) {
+    const absenceCountById = {};
+    sessions.forEach(s => {
+      (s.absent_students || []).forEach(a => {
+        const key = a.id || a.name;
+        if (!absenceCountById[key]) absenceCountById[key] = { name: a.name, count: 0 };
+        absenceCountById[key].count += 1;
+      });
+    });
+    const absenceList = Object.values(absenceCountById).sort((a, b) => b.count - a.count);
+
+    return `
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Danh sách lớp ${escapeHtml(state.activeClass)} (${students.length} học viên)</div>
+          <form id="form-add-extra-student" style="display:flex;gap:6px;">
+            <input
+              type="text"
+              id="inp-extra-student"
+              class="input"
+              style="width:210px;padding:6px 10px;"
+              value="${escapeHtml(state.newExtraStudentName)}"
+              placeholder="Thêm tên học viên..."
+            />
+            <button type="submit" class="btn btn-sm">+ Thêm</button>
+          </form>
+        </div>
+
+        ${absenceList.length > 0 ? `
+          <div style="margin-bottom:4px;">
+            <span class="card-hint" style="margin-right:8px;">Thống kê vắng mặt:</span>
+            ${absenceList.map(a => `<span class="absent-tag" style="margin-right:6px;">${escapeHtml(a.name)}: vắng ${a.count} buổi</span>`).join("")}
+          </div>
+        ` : `<p class="card-hint">Chưa có ghi nhận vắng mặt nào ở lớp ${escapeHtml(state.activeClass)}.</p>`}
+      </div>
+
+      ${sessions.length === 0
+        ? `<div class="empty-state"><p>Chưa có buổi học nào được lưu cho lớp ${escapeHtml(state.activeClass)}.</p><button type="button" class="btn btn-primary" data-nav="${escapeHtml(state.activeClass)}:log">+ Thêm nội dung buổi học đầu tiên</button></div>`
+        : sessions.map(s => {
+          const absents = Array.isArray(s.absent_students) ? s.absent_students : [];
+          return `
+            <div class="session-card">
+              <div class="session-head">
+                <div class="session-date">
+                  ${escapeHtml(formatDateWithWeekdayVi(s.session_date))}
+                  ${absents.length > 0
+                    ? `<span class="absent-tag">Vắng ${absents.length}: ${absents.map(a => escapeHtml(a.name) + (a.reason ? ` (${escapeHtml(a.reason)})` : "")).join(", ")}</span>`
+                    : `<span class="status-badge done">Đủ lớp</span>`}
+                </div>
+                <div style="display:flex;gap:6px;">
+                  <button type="button" class="btn btn-sm" data-view-session-progress="${escapeHtml(s.id)}">Xem tiến độ</button>
+                  <button type="button" class="btn btn-sm" data-edit-session="${escapeHtml(s.id)}">Sửa</button>
+                  <button type="button" class="btn btn-sm btn-danger" data-delete-session="${escapeHtml(s.id)}">Xóa</button>
+                </div>
+              </div>
+
+              <div class="session-grid">
+                <div>
+                  <div class="session-section-title">Nội dung đã học</div>
+                  ${(s.learned_items || []).length === 0
+                    ? `<span class="card-hint">—</span>`
+                    : `<ul class="session-list">
+                        ${s.learned_items.map(it => `
+                          <li>
+                            ${renderSkillTag(it.skill, it.subLabel)}
+                            <span><strong>${escapeHtml(it.title)}</strong>${it.detail ? ` — ${escapeHtml(it.detail)}` : ""}</span>
+                          </li>
+                        `).join("")}
+                      </ul>`}
+                </div>
+
+                <div>
+                  <div class="session-section-title">
+                    Bài tập về nhà
+                    ${s.deadline_at ? ` · Hạn ${formatDateTimeVi(s.deadline_at)}` : ""}
+                  </div>
+                  ${(s.homework_items || []).length === 0
+                    ? `<span class="card-hint">—</span>`
+                    : `<ul class="session-list">
+                        ${s.homework_items.map(it => `
+                          <li>
+                            ${renderSkillTag(it.skill, it.subLabel)}
+                            <span><strong>${escapeHtml(it.title)}</strong>${it.detail ? ` — ${escapeHtml(it.detail)}` : ""}</span>
+                          </li>
+                        `).join("")}
+                      </ul>`}
+                  ${s.deadline_note ? `<div class="card-hint" style="margin-top:6px;">Ghi chú: ${escapeHtml(s.deadline_note)}</div>` : ""}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("")}
+    `;
+  }
+
+  function renderSqlModal() {
+    if (!state.showSqlModal) return "";
+    const sqlText = `-- Chạy trong Supabase Dashboard -> SQL Editor (dự án chung VSTEP)
+create table if not exists public.class_sessions (
+  id text primary key,
+  class_code text not null,
+  session_date date not null default current_date,
+  learned_items jsonb not null default '[]'::jsonb,
+  homework_items jsonb not null default '[]'::jsonb,
+  deadline_at timestamptz,
+  deadline_note text not null default '',
+  absent_students jsonb not null default '[]'::jsonb,
+  session_note text not null default '',
+  manual_completions jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+alter table public.class_sessions enable row level security;
+drop policy if exists "Class sessions: teacher manage all" on public.class_sessions;
+create policy "Class sessions: teacher manage all" on public.class_sessions
+  for all using (public.is_teacher()) with check (public.is_teacher());
+
+create table if not exists public.class_meta (
+  class_code text primary key,
+  display_note text not null default '',
+  extra_students jsonb not null default '[]'::jsonb,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+alter table public.class_meta enable row level security;
+drop policy if exists "Class meta: teacher manage all" on public.class_meta;
+create policy "Class meta: teacher manage all" on public.class_meta
+  for all using (public.is_teacher()) with check (public.is_teacher());
+
+grant select, insert, update, delete on table public.class_sessions to authenticated, service_role;
+grant select, insert, update, delete on table public.class_meta to authenticated, service_role;`;
+
+    return `
+      <div class="modal-backdrop" id="sql-modal-backdrop">
+        <div class="modal-box">
+          <div class="card-header" style="margin-bottom:8px;">
+            <div class="card-title">Bật đồng bộ Cloud cho Nhật ký buổi dạy</div>
+            <button type="button" class="icon-btn" id="btn-close-sql-modal">✕</button>
+          </div>
+          <p class="card-hint">Mở Supabase Dashboard → SQL Editor → dán file <code>supabase-setup.sql</code> rồi bấm RUN để lưu nhật ký dạy lên Cloud.</p>
+          <pre class="sql-pre">${escapeHtml(sqlText)}</pre>
+          <div style="display:flex;justify-content:flex-end;gap:8px;">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-copy-sql">Copy SQL</button>
+            <button type="button" class="btn btn-sm" id="btn-close-sql-modal-2">Đóng</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function render() {
+    const root = document.getElementById("app");
+    if (!root) return;
+
+    const classes = getAllClasses();
+    const students = getStudentsInClass(state.activeClass);
+    const sessions = getSessionsInClass(state.activeClass);
+    const syncedLabel = state.lastSyncedAt ? formatDateTimeVi(state.lastSyncedAt) : "";
+
+    root.innerHTML = `
+      <div class="app-layout">
+        ${renderSidebar(classes)}
+
+        <div class="main-area">
+          <header class="main-topbar">
+            <div class="main-heading">
+              <button type="button" class="mobile-menu-btn" id="btn-mobile-menu">☰</button>
+              <span class="main-class-badge">${escapeHtml(state.activeClass)}</span>
+              <span class="main-page-title">${escapeHtml(TAB_TITLES[state.activeTab] || "")}</span>
+              ${getClassSchedule(state.activeClass) ? `<span class="schedule-tag">${escapeHtml(getClassSchedule(state.activeClass).label)}</span>` : ""}
+            </div>
+            <div class="main-sub-meta">
+              ${students.length} học viên${syncedLabel ? ` · Cập nhật ${syncedLabel}` : ""}
+            </div>
+          </header>
+
+          <main class="shell">
+            ${state.dbNotice ? `
+              <div class="notice-bar">
+                <span>${escapeHtml(state.dbNotice)}</span>
+                <button type="button" class="btn btn-sm" id="btn-open-sql-modal">Xem SQL đồng bộ Cloud</button>
+              </div>
+            ` : ""}
+
+            ${state.activeTab === "progress" ? renderProgressTab(students, sessions) : ""}
+            ${state.activeTab === "log" ? renderLogTab(students) : ""}
+            ${state.activeTab === "history" ? renderHistoryTab(students, sessions) : ""}
+          </main>
+        </div>
+      </div>
+
+      ${renderSqlModal()}
+      <div id="toast-host">${state.toast ? `<div class="toast">${escapeHtml(state.toast)}</div>` : ""}</div>
+    `;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Event Delegation
+  // ---------------------------------------------------------------------------
+  function bindEvents() {
+    const app = document.getElementById("app");
+    if (!app) return;
+
+    app.addEventListener("click", async e => {
+      const target = e.target;
+
+      // Mobile sidebar toggle
+      if (target.closest("#btn-mobile-menu")) {
+        state.mobileSidebarOpen = !state.mobileSidebarOpen;
+        render();
+        return;
+      }
+      if (target.id === "sidebar-backdrop") {
+        state.mobileSidebarOpen = false;
+        render();
+        return;
+      }
+
+      // Optional 1-time cloud sync connect (never blocks app usage)
+      if (target.closest("#btn-connect-cloud")) {
+        const client = getClient();
+        if (!client) return;
+        await client.auth.signInWithOAuth({
+          provider: "google",
+          options: {
+            redirectTo: window.location.origin + window.location.pathname,
+            queryParams: { prompt: "select_account" }
+          }
+        });
+        return;
+      }
+
+      if (target.closest("#btn-refresh")) {
+        await loadCloudData(false);
+        showToast("Đã đồng bộ dữ liệu mới nhất.");
+        return;
+      }
+
+      // SQL modal
+      if (target.closest("#btn-open-sql-modal")) {
+        state.showSqlModal = true;
+        render();
+        return;
+      }
+      if (target.closest("#btn-close-sql-modal") || target.closest("#btn-close-sql-modal-2") || target.id === "sql-modal-backdrop") {
+        state.showSqlModal = false;
+        render();
+        return;
+      }
+      if (target.closest("#btn-copy-sql")) {
+        const pre = document.querySelector(".sql-pre");
+        if (pre && navigator.clipboard) {
+          await navigator.clipboard.writeText(pre.textContent || "");
+          showToast("Đã copy đoạn SQL!");
+        }
+        return;
+      }
+
+      // Sidebar class accordion toggle & select
+      const toggleClassBtn = target.closest("[data-toggle-class]");
+      if (toggleClassBtn) {
+        const cls = toggleClassBtn.getAttribute("data-toggle-class");
+        if (cls === state.activeClass) {
+          state.expandedClasses[cls] = !state.expandedClasses[cls];
+        } else {
+          state.activeClass = cls;
+          state.expandedClasses[cls] = true;
+          state.progressSessionFilter = "latest";
+          state.editingSessionId = "";
+          state.form = createEmptyForm(cls);
+        }
+        render();
+        return;
+      }
+
+      // Sidebar sub-item navigation (class:tab)
+      const navBtn = target.closest("[data-nav]");
+      if (navBtn) {
+        const [cls, tab] = navBtn.getAttribute("data-nav").split(":");
+        const classChanged = cls !== state.activeClass;
+        state.activeClass = cls;
+        state.activeTab = tab;
+        state.expandedClasses[cls] = true;
+        state.mobileSidebarOpen = false;
+        if (classChanged) {
+          state.progressSessionFilter = "latest";
+          state.editingSessionId = "";
+          state.form = createEmptyForm(cls);
+        }
+        render();
+        window.scrollTo(0, 0);
+        return;
+      }
+
+      // Add class
+      if (target.closest("#btn-start-add-class")) {
+        state.addingClass = true;
+        state.newClassInput = "";
+        render();
+        const inp = document.getElementById("inp-new-class");
+        if (inp) inp.focus();
+        return;
+      }
+      if (target.closest("#btn-cancel-add-class")) {
+        state.addingClass = false;
+        render();
+        return;
+      }
+
+      // Progress filters & manual completion toggle
+      const progFilter = target.closest("[data-prog-filter]");
+      if (progFilter) {
+        state.progressStatusFilter = progFilter.getAttribute("data-prog-filter");
+        render();
+        return;
+      }
+
+      const manualBtn = target.closest("[data-toggle-manual]");
+      if (manualBtn) {
+        const [sessId, stId, hwId] = manualBtn.getAttribute("data-toggle-manual").split("::");
+        const sess = state.sessions.find(s => s.id === sessId);
+        if (sess) {
+          const map = { ...(sess.manual_completions || {}) };
+          const key = `${stId}::${hwId}`;
+          map[key] = !map[key];
+          sess.manual_completions = map;
+          sess.updated_at = new Date().toISOString();
+          await persistSession(sess);
+          render();
+        }
+        return;
+      }
+
+      // Smart picker interactions
+      const optBtn = target.closest("[data-picker-opt]");
+      if (optBtn) {
+        const field = optBtn.getAttribute("data-picker-opt");
+        const idx = Number(optBtn.getAttribute("data-opt-idx"));
+        const pk = state.pickers[field];
+        const opts = querySuggestions(pk.query, pk.subSkill, CATALOG);
+        selectPickerOption(field, opts[idx]);
+        return;
+      }
+
+      const clearSub = target.closest("[data-clear-sub]");
+      if (clearSub) {
+        const field = clearSub.getAttribute("data-clear-sub");
+        state.pickers[field].subSkill = "";
+        state.pickers[field].query = "";
+        state.pickers[field].open = true;
+        state.pickers[field].hi = 0;
+        render();
+        const inp = document.getElementById(`picker-input-${field}`);
+        if (inp) inp.focus();
+        return;
+      }
+
+      const stepDateBtn = target.closest("[data-step-date]");
+      if (stepDateBtn) {
+        const dir = Number(stepDateBtn.getAttribute("data-step-date"));
+        state.form.sessionDate = stepSessionDateForClass(state.activeClass, state.form.sessionDate, dir);
+        if (!state.editingSessionId) {
+          state.form.deadlineAt = getDefaultDeadlineForSession(state.activeClass, state.form.sessionDate);
+        }
+        render();
+        return;
+      }
+
+      const remItem = target.closest("[data-remove-item]");
+      if (remItem) {
+        const [field, idxStr] = remItem.getAttribute("data-remove-item").split(":");
+        const listKey = field === "learned" ? "learnedItems" : "homeworkItems";
+        state.form[listKey].splice(Number(idxStr), 1);
+        render();
+        return;
+      }
+
+      // Deadline presets
+      const presetBtn = target.closest("[data-deadline-preset]");
+      if (presetBtn) {
+        const kind = presetBtn.getAttribute("data-deadline-preset");
+        const d = new Date();
+        if (kind === "tomorrow") d.setDate(d.getDate() + 1);
+        else if (kind === "2days") d.setDate(d.getDate() + 2);
+        else if (kind === "3days") d.setDate(d.getDate() + 3);
+        else if (kind === "sunday") {
+          const add = (7 - d.getDay()) % 7 || 7;
+          d.setDate(d.getDate() + add);
+        }
+        d.setHours(22, 0, 0, 0);
+        state.form.deadlineAt = toLocalInputValue(d);
+        render();
+        return;
+      }
+
+      // Attendance toggle
+      const absToggle = target.closest("[data-toggle-absent]");
+      if (absToggle) {
+        const stId = absToggle.getAttribute("data-toggle-absent");
+        const stName = absToggle.getAttribute("data-absent-name");
+        if (state.form.absentMap[stId]) {
+          delete state.form.absentMap[stId];
+        } else {
+          state.form.absentMap[stId] = { name: stName, reason: "" };
+        }
+        render();
+        return;
+      }
+
+      // Form save / reset / cancel edit
+      if (target.closest("#btn-reset-form") || target.closest("#btn-cancel-edit")) {
+        state.editingSessionId = "";
+        state.form = createEmptyForm();
+        render();
+        return;
+      }
+
+      if (target.closest("#btn-save-session")) {
+        const f = state.form;
+        if (f.learnedItems.length === 0 && f.homeworkItems.length === 0 && Object.keys(f.absentMap).length === 0 && !f.sessionNote.trim()) {
+          showToast("Hãy nhập ít nhất 1 nội dung đã học, bài tập hoặc ghi chú vắng.");
+          return;
+        }
+        const existing = state.editingSessionId ? state.sessions.find(s => s.id === state.editingSessionId) : null;
+        const nowIso = new Date().toISOString();
+        const row = {
+          id: existing ? existing.id : `sess_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          class_code: state.activeClass,
+          session_date: f.sessionDate || todayIsoDate(),
+          learned_items: f.learnedItems,
+          homework_items: f.homeworkItems,
+          deadline_at: f.deadlineAt ? new Date(f.deadlineAt).toISOString() : null,
+          deadline_note: f.deadlineNote.trim(),
+          absent_students: Object.entries(f.absentMap).map(([id, v]) => ({ id, name: v.name, reason: (v.reason || "").trim() })),
+          session_note: f.sessionNote.trim(),
+          manual_completions: existing ? (existing.manual_completions || {}) : {},
+          created_at: existing ? existing.created_at : nowIso,
+          updated_at: nowIso
+        };
+        const ok = await persistSession(row);
+        if (ok) {
+          state.editingSessionId = "";
+          state.form = createEmptyForm(cls);
+          state.activeTab = row.homework_items.length > 0 ? "progress" : "history";
+          state.progressSessionFilter = row.id;
+          render();
+          window.scrollTo(0, 0);
+          showToast("Đã lưu buổi dạy thành công!");
+        }
+        return;
+      }
+
+      // History actions
+      const viewProg = target.closest("[data-view-session-progress]");
+      if (viewProg) {
+        state.progressSessionFilter = viewProg.getAttribute("data-view-session-progress");
+        state.activeTab = "progress";
+        render();
+        window.scrollTo(0, 0);
+        return;
+      }
+
+      const editBtn = target.closest("[data-edit-session]");
+      if (editBtn) {
+        const s = state.sessions.find(x => x.id === editBtn.getAttribute("data-edit-session"));
+        if (s) {
+          const absentMap = {};
+          (s.absent_students || []).forEach(a => { absentMap[a.id] = { name: a.name, reason: a.reason || "" }; });
+          state.editingSessionId = s.id;
+          state.form = {
+            sessionDate: String(s.session_date || todayIsoDate()).slice(0, 10),
+            learnedItems: JSON.parse(JSON.stringify(s.learned_items || [])),
+            homeworkItems: JSON.parse(JSON.stringify(s.homework_items || [])),
+            deadlineAt: s.deadline_at ? toLocalInputValue(s.deadline_at) : "",
+            deadlineNote: s.deadline_note || "",
+            absentMap,
+            sessionNote: s.session_note || ""
+          };
+          state.activeTab = "log";
+          render();
+          window.scrollTo(0, 0);
+        }
+        return;
+      }
+
+      const delBtn = target.closest("[data-delete-session]");
+      if (delBtn) {
+        if (window.confirm("Xóa buổi dạy này?")) {
+          await deleteSessionById(delBtn.getAttribute("data-delete-session"));
+          render();
+          showToast("Đã xóa buổi dạy.");
+        }
+        return;
+      }
+
+      // Close dropdowns when clicking outside picker
+      if (!target.closest(".smart-picker")) {
+        ["learned", "homework"].forEach(f => {
+          if (state.pickers[f].open) {
+            state.pickers[f].open = false;
+            updateDropdownInPlace(f);
+          }
+        });
+      }
+    });
+
+    app.addEventListener("focusin", e => {
+      const inp = e.target.closest("[data-picker-input]");
+      if (inp) {
+        const field = inp.getAttribute("data-picker-input");
+        const other = field === "learned" ? "homework" : "learned";
+        state.pickers[other].open = false;
+        updateDropdownInPlace(other);
+        state.pickers[field].open = true;
+        updateDropdownInPlace(field);
+      }
+    });
+
+    app.addEventListener("input", e => {
+      const t = e.target;
+      if (t.matches("[data-picker-input]")) {
+        const field = t.getAttribute("data-picker-input");
+        state.pickers[field].query = t.value;
+        state.pickers[field].open = true;
+        state.pickers[field].hi = 0;
+        updateDropdownInPlace(field);
+        return;
+      }
+      if (t.matches("[data-item-detail]")) {
+        const [field, idxStr] = t.getAttribute("data-item-detail").split(":");
+        const listKey = field === "learned" ? "learnedItems" : "homeworkItems";
+        const item = state.form[listKey][Number(idxStr)];
+        if (item) item.detail = t.value;
+        return;
+      }
+      if (t.matches("[data-absent-reason]")) {
+        const stId = t.getAttribute("data-absent-reason");
+        if (state.form.absentMap[stId]) state.form.absentMap[stId].reason = t.value;
+        return;
+      }
+      if (t.id === "inp-session-date") state.form.sessionDate = t.value;
+      else if (t.id === "inp-session-note") state.form.sessionNote = t.value;
+      else if (t.id === "inp-deadline-at") state.form.deadlineAt = t.value;
+      else if (t.id === "inp-deadline-note") state.form.deadlineNote = t.value;
+      else if (t.id === "inp-new-class") state.newClassInput = t.value;
+      else if (t.id === "inp-extra-student") state.newExtraStudentName = t.value;
+    });
+
+    app.addEventListener("keydown", e => {
+      const inp = e.target.closest("[data-picker-input]");
+      if (!inp) return;
+      const field = inp.getAttribute("data-picker-input");
+      const pk = state.pickers[field];
+      const opts = querySuggestions(pk.query, pk.subSkill, CATALOG);
+
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        pk.open = true;
+        pk.hi = opts.length > 0 ? (pk.hi + 1) % opts.length : 0;
+        updateDropdownInPlace(field);
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        pk.open = true;
+        pk.hi = opts.length > 0 ? (pk.hi - 1 + opts.length) % opts.length : 0;
+        updateDropdownInPlace(field);
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        if (opts[pk.hi]) selectPickerOption(field, opts[pk.hi]);
+      } else if (e.key === "Escape") {
+        pk.open = false;
+        updateDropdownInPlace(field);
+      } else if (e.key === "Backspace" && !pk.query && pk.subSkill) {
+        pk.subSkill = "";
+        pk.open = true;
+        pk.hi = 0;
+        render();
+        const nextInp = document.getElementById(`picker-input-${field}`);
+        if (nextInp) nextInp.focus();
+      }
+    });
+
+    app.addEventListener("change", e => {
+      if (e.target.id === "select-progress-session") {
+        state.progressSessionFilter = e.target.value;
+        render();
+      }
+    });
+
+    app.addEventListener("submit", async e => {
+      if (e.target.id === "form-add-class") {
+        e.preventDefault();
+        const code = state.newClassInput.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+        if (!code) return;
+        if (isExcludedClass(code)) {
+          showToast(`Lớp ${code} đang nằm trong danh sách lớp đã bỏ.`);
+          return;
+        }
+        if (!state.classMeta[code]) state.classMeta[code] = { display_note: "", extra_students: [] };
+        await persistClassMeta(code);
+        state.activeClass = code;
+        state.expandedClasses[code] = true;
+        state.addingClass = false;
+        state.newClassInput = "";
+        render();
+        showToast(`Đã thêm lớp ${code}`);
+        return;
+      }
+      if (e.target.id === "form-add-extra-student") {
+        e.preventDefault();
+        const name = state.newExtraStudentName.trim();
+        if (!name) return;
+        const meta = state.classMeta[state.activeClass] || { display_note: "", extra_students: [] };
+        meta.extra_students.push({ id: "ext_" + Date.now(), name });
+        state.classMeta[state.activeClass] = meta;
+        await persistClassMeta(state.activeClass);
+        state.newExtraStudentName = "";
+        render();
+        showToast(`Đã thêm ${name} vào lớp ${state.activeClass}`);
+      }
+    });
+  }
+
+  bindEvents();
+  render();
+  initBackgroundSync();
+})();

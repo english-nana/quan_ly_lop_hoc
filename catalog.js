@@ -1,0 +1,3120 @@
+// Tự động tổng hợp từ VSTEP Speaking, VSTEP Writing và VSTEP Reading & Listening
+window.VSTEP_CATALOG = {
+  DEFAULT_CLASSES: ["CB221", "ONB106", "ONB105", "ONB204"],
+  EXCLUDED_CLASSES: ["C1", "ONB102", "ONB104", "B210", "CB212"],
+  CLASS_SCHEDULES: {
+    CB221: { days: [1, 3, 5], label: "Thứ 2, 4, 6" },
+    ONB106: { days: [1, 3, 5], label: "Thứ 2, 4, 6" },
+    ONB105: { days: [2, 4, 6], label: "Thứ 3, 5, 7" },
+    ONB204: { days: [2, 4, 6], label: "Thứ 3, 5, 7" }
+  },
+  SKILLS: {
+    speaking: { id: "speaking", label: "Speaking", short: "SP", color: "#2563EB", bg: "#EFF6FF", border: "#BFDBFE" },
+    writing: { id: "writing", label: "Writing", short: "WR", color: "#7C3AED", bg: "#F5F3FF", border: "#DDD6FE" },
+    reading: { id: "reading", label: "Reading", short: "RD", color: "#059669", bg: "#ECFDF5", border: "#A7F3D0" },
+    listening: { id: "listening", label: "Listening", short: "LS", color: "#D97706", bg: "#FFFBEB", border: "#FDE68A" },
+    other: { id: "other", label: "Khác", short: "KH", color: "#475569", bg: "#F1F5F9", border: "#CBD5E1" }
+  },
+  SUBSKILLS: [
+  {
+    "id": "sp1",
+    "skill": "speaking",
+    "label": "Speaking Part 1",
+    "desc": "Tương tác xã hội (40 chủ đề)",
+    "aliases": [
+      "sp",
+      "sp1",
+      "s1",
+      "speaking",
+      "speaking 1",
+      "speaking part 1",
+      "noi",
+      "noi 1",
+      "part 1"
+    ]
+  },
+  {
+    "id": "sp2",
+    "skill": "speaking",
+    "label": "Speaking Part 2",
+    "desc": "Thảo luận giải pháp (7 nhóm / 15 tình huống)",
+    "aliases": [
+      "sp",
+      "sp2",
+      "s2",
+      "speaking",
+      "speaking 2",
+      "speaking part 2",
+      "noi",
+      "noi 2",
+      "part 2"
+    ]
+  },
+  {
+    "id": "sp3",
+    "skill": "speaking",
+    "label": "Speaking Part 3",
+    "desc": "Phát triển chủ đề (8 chủ đề)",
+    "aliases": [
+      "sp",
+      "sp3",
+      "s3",
+      "speaking",
+      "speaking 3",
+      "speaking part 3",
+      "noi",
+      "noi 3",
+      "part 3"
+    ]
+  },
+  {
+    "id": "wr1",
+    "skill": "writing",
+    "label": "Writing Task 1",
+    "desc": "Viết thư / Email (30 đề)",
+    "aliases": [
+      "wr",
+      "wr1",
+      "w1",
+      "wt1",
+      "writing",
+      "writing 1",
+      "task 1",
+      "thu",
+      "viet thu",
+      "email",
+      "letter"
+    ]
+  },
+  {
+    "id": "wr2",
+    "skill": "writing",
+    "label": "Writing Task 2",
+    "desc": "Viết luận / Essay (28 đề)",
+    "aliases": [
+      "wr",
+      "wr2",
+      "w2",
+      "wt2",
+      "writing",
+      "writing 2",
+      "task 2",
+      "luan",
+      "viet luan",
+      "essay"
+    ]
+  },
+  {
+    "id": "rd_qt",
+    "skill": "reading",
+    "label": "Reading · Dạng câu hỏi",
+    "desc": "8 dạng câu hỏi Reading",
+    "aliases": [
+      "rd",
+      "r",
+      "reading",
+      "doc",
+      "dang",
+      "qtype",
+      "rd qt",
+      "reading dang"
+    ]
+  },
+  {
+    "id": "rd_test",
+    "skill": "reading",
+    "label": "Reading · Full Test",
+    "desc": "8 đề Reading đầy đủ (40 câu)",
+    "aliases": [
+      "rd",
+      "r",
+      "reading",
+      "doc",
+      "de",
+      "full",
+      "test",
+      "rd full",
+      "de doc"
+    ]
+  },
+  {
+    "id": "rd_part",
+    "skill": "reading",
+    "label": "Reading · Theo Part",
+    "desc": "Từng bài đọc (Part 1–4 của 8 đề)",
+    "aliases": [
+      "rd",
+      "r",
+      "reading",
+      "doc",
+      "part",
+      "doan",
+      "passage",
+      "rd part"
+    ]
+  },
+  {
+    "id": "ls_qt",
+    "skill": "listening",
+    "label": "Listening · Dạng câu hỏi",
+    "desc": "5 dạng câu hỏi Listening",
+    "aliases": [
+      "ls",
+      "l",
+      "listening",
+      "nghe",
+      "dang",
+      "ls qt",
+      "listening dang"
+    ]
+  },
+  {
+    "id": "ls_part",
+    "skill": "listening",
+    "label": "Listening · Theo Part",
+    "desc": "Listening Part 1, Part 2, Part 3",
+    "aliases": [
+      "ls",
+      "l",
+      "listening",
+      "nghe",
+      "part",
+      "ls1",
+      "ls2",
+      "ls3",
+      "part 1",
+      "part 2",
+      "part 3"
+    ]
+  }
+],
+  ITEMS: [
+  {
+    "id": "sp1:topic-travelling",
+    "skill": "speaking",
+    "subSkill": "sp1",
+    "subLabel": "Speaking Part 1",
+    "title": "Travelling",
+    "subtitle": "Đi du lịch & Chuẩn bị chuyến đi",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "topic-travelling",
+      "questionIds": [
+        "travelling_q1",
+        "travelling_q2",
+        "travelling_q3"
+      ]
+    },
+    "meta": "3 câu"
+  },
+  {
+    "id": "sp1:topic-trips",
+    "skill": "speaking",
+    "subSkill": "sp1",
+    "subLabel": "Speaking Part 1",
+    "title": "Trips",
+    "subtitle": "Những chuyến đi & Kế hoạch du lịch",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "topic-trips",
+      "questionIds": [
+        "trips_q1",
+        "trips_q2",
+        "trips_q3"
+      ]
+    },
+    "meta": "3 câu"
+  },
+  {
+    "id": "sp1:topic-seasons",
+    "skill": "speaking",
+    "subSkill": "sp1",
+    "subLabel": "Speaking Part 1",
+    "title": "Seasons",
+    "subtitle": "Các mùa trong năm & Thời tiết địa phương",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "topic-seasons",
+      "questionIds": [
+        "seasons_q1",
+        "seasons_q2",
+        "seasons_q3"
+      ]
+    },
+    "meta": "3 câu"
+  },
+  {
+    "id": "sp1:topic-weather",
+    "skill": "speaking",
+    "subSkill": "sp1",
+    "subLabel": "Speaking Part 1",
+    "title": "Weather",
+    "subtitle": "Thời tiết & Ảnh hưởng đến tâm trạng, sinh hoạt",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "topic-weather",
+      "questionIds": [
+        "weather_q1",
+        "weather_q2",
+        "weather_q3"
+      ]
+    },
+    "meta": "3 câu"
+  },
+  {
+    "id": "sp1:topic-outdoor-activities",
+    "skill": "speaking",
+    "subSkill": "sp1",
+    "subLabel": "Speaking Part 1",
+    "title": "Outdoor activities",
+    "subtitle": "Hoạt động ngoài trời",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "topic-outdoor-activities",
+      "questionIds": [
+        "outdoor_activities_q1",
+        "outdoor_activities_q2",
+        "outdoor_activities_q3"
+      ]
+    },
+    "meta": "3 câu"
+  },
+  {
+    "id": "sp1:topic-zoos",
+    "skill": "speaking",
+    "subSkill": "sp1",
+    "subLabel": "Speaking Part 1",
+    "title": "Zoos",
+    "subtitle": "Sở thú",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "topic-zoos",
+      "questionIds": [
+        "zoos_q1",
+        "zoos_q2",
+        "zoos_q3"
+      ]
+    },
+    "meta": "3 câu"
+  },
+  {
+    "id": "sp1:topic-ai-tools",
+    "skill": "speaking",
+    "subSkill": "sp1",
+    "subLabel": "Speaking Part 1",
+    "title": "AI tools",
+    "subtitle": "Công cụ AI & Ứng dụng trí tuệ nhân tạo",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "topic-ai-tools",
+      "questionIds": [
+        "ai_q1",
+        "ai_q2",
+        "ai_q3"
+      ]
+    },
+    "meta": "3 câu"
+  },
+  {
+    "id": "sp1:topic-mobile-phones",
+    "skill": "speaking",
+    "subSkill": "sp1",
+    "subLabel": "Speaking Part 1",
+    "title": "Mobile phones",
+    "subtitle": "Điện thoại di động & Thói quen sử dụng",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "topic-mobile-phones",
+      "questionIds": [
+        "phone_q1",
+        "phone_q2",
+        "phone_q3"
+      ]
+    },
+    "meta": "3 câu"
+  },
+  {
+    "id": "sp1:topic-email",
+    "skill": "speaking",
+    "subSkill": "sp1",
+    "subLabel": "Speaking Part 1",
+    "title": "Email",
+    "subtitle": "Thư điện tử & Giao tiếp trực tuyến",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "topic-email",
+      "questionIds": [
+        "email_q1",
+        "email_q2",
+        "email_q3"
+      ]
+    },
+    "meta": "3 câu"
+  },
+  {
+    "id": "sp1:topic-inventions",
+    "skill": "speaking",
+    "subSkill": "sp1",
+    "subLabel": "Speaking Part 1",
+    "title": "Inventions",
+    "subtitle": "Những phát minh",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "topic-inventions",
+      "questionIds": [
+        "inventions_q1",
+        "inventions_q2",
+        "inventions_q3"
+      ]
+    },
+    "meta": "3 câu"
+  },
+  {
+    "id": "sp1:topic-advertising",
+    "skill": "speaking",
+    "subSkill": "sp1",
+    "subLabel": "Speaking Part 1",
+    "title": "Advertising",
+    "subtitle": "Quảng cáo & Thói quen mua sắm",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "topic-advertising",
+      "questionIds": [
+        "ads_q1",
+        "ads_q2",
+        "ads_q3"
+      ]
+    },
+    "meta": "3 câu"
+  },
+  {
+    "id": "sp1:topic-shopping",
+    "skill": "speaking",
+    "subSkill": "sp1",
+    "subLabel": "Speaking Part 1",
+    "title": "Shopping",
+    "subtitle": "Mua sắm",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "topic-shopping",
+      "questionIds": [
+        "shopping_q1",
+        "shopping_q2",
+        "shopping_q3"
+      ]
+    },
+    "meta": "3 câu"
+  },
+  {
+    "id": "sp1:topic-fashion",
+    "skill": "speaking",
+    "subSkill": "sp1",
+    "subLabel": "Speaking Part 1",
+    "title": "Fashion",
+    "subtitle": "Thời trang",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "topic-fashion",
+      "questionIds": [
+        "fashion_q1",
+        "fashion_q2",
+        "fashion_q3"
+      ]
+    },
+    "meta": "3 câu"
+  },
+  {
+    "id": "sp1:topic-clothes",
+    "skill": "speaking",
+    "subSkill": "sp1",
+    "subLabel": "Speaking Part 1",
+    "title": "Clothes",
+    "subtitle": "Quần áo & Trang phục",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "topic-clothes",
+      "questionIds": [
+        "clothes_q1",
+        "clothes_q2",
+        "clothes_q3"
+      ]
+    },
+    "meta": "3 câu"
+  },
+  {
+    "id": "sp1:topic-bags",
+    "skill": "speaking",
+    "subSkill": "sp1",
+    "subLabel": "Speaking Part 1",
+    "title": "Bags",
+    "subtitle": "Túi xách & Túi tái sử dụng",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "topic-bags",
+      "questionIds": [
+        "bags_q1",
+        "bags_q2",
+        "bags_q3"
+      ]
+    },
+    "meta": "3 câu"
+  },
+  {
+    "id": "sp1:topic-saving-money",
+    "skill": "speaking",
+    "subSkill": "sp1",
+    "subLabel": "Speaking Part 1",
+    "title": "Saving money",
+    "subtitle": "Tiết kiệm tiền",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "topic-saving-money",
+      "questionIds": [
+        "saving_money_q1",
+        "saving_money_q2",
+        "saving_money_q3"
+      ]
+    },
+    "meta": "3 câu"
+  },
+  {
+    "id": "sp1:topic-breakfast",
+    "skill": "speaking",
+    "subSkill": "sp1",
+    "subLabel": "Speaking Part 1",
+    "title": "Breakfast",
+    "subtitle": "Bữa sáng",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "topic-breakfast",
+      "questionIds": [
+        "breakfast_q1",
+        "breakfast_q2",
+        "breakfast_q3"
+      ]
+    },
+    "meta": "3 câu"
+  },
+  {
+    "id": "sp1:topic-balanced-diet",
+    "skill": "speaking",
+    "subSkill": "sp1",
+    "subLabel": "Speaking Part 1",
+    "title": "A balanced diet",
+    "subtitle": "Chế độ ăn cân bằng",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "topic-balanced-diet",
+      "questionIds": [
+        "balanced_diet_q1",
+        "balanced_diet_q2",
+        "balanced_diet_q3"
+      ]
+    },
+    "meta": "3 câu"
+  },
+  {
+    "id": "sp1:topic-cooking",
+    "skill": "speaking",
+    "subSkill": "sp1",
+    "subLabel": "Speaking Part 1",
+    "title": "Cooking",
+    "subtitle": "Nấu ăn",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "topic-cooking",
+      "questionIds": [
+        "cooking_q1",
+        "cooking_q2",
+        "cooking_q3"
+      ]
+    },
+    "meta": "3 câu"
+  },
+  {
+    "id": "sp1:topic-walking",
+    "skill": "speaking",
+    "subSkill": "sp1",
+    "subLabel": "Speaking Part 1",
+    "title": "Walking",
+    "subtitle": "Đi bộ",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "topic-walking",
+      "questionIds": [
+        "walking_q1",
+        "walking_q2",
+        "walking_q3"
+      ]
+    },
+    "meta": "3 câu"
+  },
+  {
+    "id": "sp1:topic-biggest-achievement",
+    "skill": "speaking",
+    "subSkill": "sp1",
+    "subLabel": "Speaking Part 1",
+    "title": "Your biggest achievement",
+    "subtitle": "Thành tựu lớn nhất của bản thân",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "topic-biggest-achievement",
+      "questionIds": [
+        "achievement_q1",
+        "achievement_q2",
+        "achievement_q3"
+      ]
+    },
+    "meta": "3 câu"
+  },
+  {
+    "id": "sp1:topic-success",
+    "skill": "speaking",
+    "subSkill": "sp1",
+    "subLabel": "Speaking Part 1",
+    "title": "Success",
+    "subtitle": "Sự thành công",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "topic-success",
+      "questionIds": [
+        "success_q1",
+        "success_q2",
+        "success_q3"
+      ]
+    },
+    "meta": "3 câu"
+  },
+  {
+    "id": "sp1:topic-competitions",
+    "skill": "speaking",
+    "subSkill": "sp1",
+    "subLabel": "Speaking Part 1",
+    "title": "Competitions",
+    "subtitle": "Các cuộc thi",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "topic-competitions",
+      "questionIds": [
+        "competitions_q1",
+        "competitions_q2",
+        "competitions_q3"
+      ]
+    },
+    "meta": "3 câu"
+  },
+  {
+    "id": "sp1:topic-difficulties-in-life",
+    "skill": "speaking",
+    "subSkill": "sp1",
+    "subLabel": "Speaking Part 1",
+    "title": "Difficulties in life",
+    "subtitle": "Khó khăn trong cuộc sống",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "topic-difficulties-in-life",
+      "questionIds": [
+        "difficulties_q1",
+        "difficulties_q2",
+        "difficulties_q3"
+      ]
+    },
+    "meta": "3 câu"
+  },
+  {
+    "id": "sp1:topic-happiness",
+    "skill": "speaking",
+    "subSkill": "sp1",
+    "subLabel": "Speaking Part 1",
+    "title": "Happiness",
+    "subtitle": "Hạnh phúc & Tinh thần tích cực",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "topic-happiness",
+      "questionIds": [
+        "happiness_q1",
+        "happiness_q2",
+        "happiness_q3"
+      ]
+    },
+    "meta": "3 câu"
+  },
+  {
+    "id": "sp1:topic-your-memories",
+    "skill": "speaking",
+    "subSkill": "sp1",
+    "subLabel": "Speaking Part 1",
+    "title": "Your memories",
+    "subtitle": "Kỷ niệm của bạn",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "topic-your-memories",
+      "questionIds": [
+        "memories_q1",
+        "memories_q2",
+        "memories_q3"
+      ]
+    },
+    "meta": "3 câu"
+  },
+  {
+    "id": "sp1:topic-making-plans",
+    "skill": "speaking",
+    "subSkill": "sp1",
+    "subLabel": "Speaking Part 1",
+    "title": "Making plans",
+    "subtitle": "Lập kế hoạch",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "topic-making-plans",
+      "questionIds": [
+        "making_plans_q1",
+        "making_plans_q2",
+        "making_plans_q3"
+      ]
+    },
+    "meta": "3 câu"
+  },
+  {
+    "id": "sp1:topic-your-friends",
+    "skill": "speaking",
+    "subSkill": "sp1",
+    "subLabel": "Speaking Part 1",
+    "title": "Your friends",
+    "subtitle": "Bạn bè của bạn",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "topic-your-friends",
+      "questionIds": [
+        "friends_q1",
+        "friends_q2",
+        "friends_q3"
+      ]
+    },
+    "meta": "3 câu"
+  },
+  {
+    "id": "sp1:topic-your-neighbors",
+    "skill": "speaking",
+    "subSkill": "sp1",
+    "subLabel": "Speaking Part 1",
+    "title": "Your neighbors",
+    "subtitle": "Hàng xóm của bạn",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "topic-your-neighbors",
+      "questionIds": [
+        "neighbors_q1",
+        "neighbors_q2",
+        "neighbors_q3"
+      ]
+    },
+    "meta": "3 câu"
+  },
+  {
+    "id": "sp1:topic-your-neighborhood",
+    "skill": "speaking",
+    "subSkill": "sp1",
+    "subLabel": "Speaking Part 1",
+    "title": "Your neighborhood",
+    "subtitle": "Khu phố nơi bạn sống",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "topic-your-neighborhood",
+      "questionIds": [
+        "neighborhood_q1",
+        "neighborhood_q2",
+        "neighborhood_q3"
+      ]
+    },
+    "meta": "3 câu"
+  },
+  {
+    "id": "sp1:topic-parties",
+    "skill": "speaking",
+    "subSkill": "sp1",
+    "subLabel": "Speaking Part 1",
+    "title": "Parties",
+    "subtitle": "Các bữa tiệc",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "topic-parties",
+      "questionIds": [
+        "parties_q1",
+        "parties_q2",
+        "parties_q3"
+      ]
+    },
+    "meta": "3 câu"
+  },
+  {
+    "id": "sp1:topic-teamwork",
+    "skill": "speaking",
+    "subSkill": "sp1",
+    "subLabel": "Speaking Part 1",
+    "title": "Teamwork",
+    "subtitle": "Làm việc nhóm",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "topic-teamwork",
+      "questionIds": [
+        "teamwork_q1",
+        "teamwork_q2",
+        "teamwork_q3"
+      ]
+    },
+    "meta": "3 câu"
+  },
+  {
+    "id": "sp1:topic-colors",
+    "skill": "speaking",
+    "subSkill": "sp1",
+    "subLabel": "Speaking Part 1",
+    "title": "Colors",
+    "subtitle": "Màu sắc",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "topic-colors",
+      "questionIds": [
+        "colors_q1",
+        "colors_q2",
+        "colors_q3"
+      ]
+    },
+    "meta": "3 câu"
+  },
+  {
+    "id": "sp1:topic-home-decoration",
+    "skill": "speaking",
+    "subSkill": "sp1",
+    "subLabel": "Speaking Part 1",
+    "title": "Home decoration",
+    "subtitle": "Trang trí nhà cửa & Phòng ở",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "topic-home-decoration",
+      "questionIds": [
+        "home_decoration_q1",
+        "home_decoration_q2",
+        "home_decoration_q3"
+      ]
+    },
+    "meta": "3 câu"
+  },
+  {
+    "id": "sp1:topic-cartoons",
+    "skill": "speaking",
+    "subSkill": "sp1",
+    "subLabel": "Speaking Part 1",
+    "title": "Cartoons",
+    "subtitle": "Phim hoạt hình",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "topic-cartoons",
+      "questionIds": [
+        "cartoons_q1",
+        "cartoons_q2",
+        "cartoons_q3"
+      ]
+    },
+    "meta": "3 câu"
+  },
+  {
+    "id": "sp1:topic-public-places",
+    "skill": "speaking",
+    "subSkill": "sp1",
+    "subLabel": "Speaking Part 1",
+    "title": "Public places",
+    "subtitle": "Địa điểm công cộng",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "topic-public-places",
+      "questionIds": [
+        "public_places_q1",
+        "public_places_q2",
+        "public_places_q3"
+      ]
+    },
+    "meta": "3 câu"
+  },
+  {
+    "id": "sp1:topic-recycling",
+    "skill": "speaking",
+    "subSkill": "sp1",
+    "subLabel": "Speaking Part 1",
+    "title": "Recycling",
+    "subtitle": "Tái chế rác thải",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "topic-recycling",
+      "questionIds": [
+        "recycling_q1",
+        "recycling_q2",
+        "recycling_q3"
+      ]
+    },
+    "meta": "3 câu"
+  },
+  {
+    "id": "sp1:topic-farming-in-vietnam",
+    "skill": "speaking",
+    "subSkill": "sp1",
+    "subLabel": "Speaking Part 1",
+    "title": "Farming in Vietnam",
+    "subtitle": "Nông nghiệp ở Việt Nam",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "topic-farming-in-vietnam",
+      "questionIds": [
+        "farming_q1",
+        "farming_q2",
+        "farming_q3"
+      ]
+    },
+    "meta": "3 câu"
+  },
+  {
+    "id": "sp1:topic-foreign-languages",
+    "skill": "speaking",
+    "subSkill": "sp1",
+    "subLabel": "Speaking Part 1",
+    "title": "Foreign languages",
+    "subtitle": "Ngoại ngữ",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "topic-foreign-languages",
+      "questionIds": [
+        "foreign_languages_q1",
+        "foreign_languages_q2",
+        "foreign_languages_q3"
+      ]
+    },
+    "meta": "3 câu"
+  },
+  {
+    "id": "sp1:topic-numbers",
+    "skill": "speaking",
+    "subSkill": "sp1",
+    "subLabel": "Speaking Part 1",
+    "title": "Numbers",
+    "subtitle": "Những con số",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "topic-numbers",
+      "questionIds": [
+        "numbers_q1",
+        "numbers_q2",
+        "numbers_q3"
+      ]
+    },
+    "meta": "3 câu"
+  },
+  {
+    "id": "sp2:part2-best-factor",
+    "skill": "speaking",
+    "subSkill": "sp2",
+    "subLabel": "Speaking Part 2",
+    "title": "Choosing the Best Factor",
+    "subtitle": "Chọn yếu tố / phẩm chất tốt nhất",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "part2-best-factor",
+      "questionIds": [
+        "p2_factor_q1",
+        "p2_factor_q2",
+        "p2_factor_q3"
+      ]
+    },
+    "meta": "3 tình huống"
+  },
+  {
+    "id": "sp2q:p2_factor_q1",
+    "skill": "speaking",
+    "subSkill": "sp2",
+    "subLabel": "Speaking Part 2",
+    "title": "Choosing the Best Factor — Choosing a university (ranking, distance, tuition fees)",
+    "subtitle": "Chọn yếu tố / phẩm chất tốt nhất",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "part2-best-factor",
+      "questionIds": [
+        "p2_factor_q1"
+      ]
+    },
+    "meta": "1 tình huống"
+  },
+  {
+    "id": "sp2q:p2_factor_q2",
+    "skill": "speaking",
+    "subSkill": "sp2",
+    "subLabel": "Speaking Part 2",
+    "title": "Choosing the Best Factor — Choosing the right university (fees, support, facilities)",
+    "subtitle": "Chọn yếu tố / phẩm chất tốt nhất",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "part2-best-factor",
+      "questionIds": [
+        "p2_factor_q2"
+      ]
+    },
+    "meta": "1 tình huống"
+  },
+  {
+    "id": "sp2q:p2_factor_q3",
+    "skill": "speaking",
+    "subSkill": "sp2",
+    "subLabel": "Speaking Part 2",
+    "title": "Choosing the Best Factor — Hiring a new employee (communication, honesty, skills)",
+    "subtitle": "Chọn yếu tố / phẩm chất tốt nhất",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "part2-best-factor",
+      "questionIds": [
+        "p2_factor_q3"
+      ]
+    },
+    "meta": "1 tình huống"
+  },
+  {
+    "id": "sp2:part2-genre",
+    "skill": "speaking",
+    "subSkill": "sp2",
+    "subLabel": "Speaking Part 2",
+    "title": "Choosing a Type",
+    "subtitle": "Chọn thể loại / loại hình phù hợp",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "part2-genre",
+      "questionIds": [
+        "p2_genre_q1",
+        "p2_genre_q2"
+      ]
+    },
+    "meta": "2 tình huống"
+  },
+  {
+    "id": "sp2q:p2_genre_q1",
+    "skill": "speaking",
+    "subSkill": "sp2",
+    "subLabel": "Speaking Part 2",
+    "title": "Choosing a Type — Reading a book to improve imagination (mystery, romance, action)",
+    "subtitle": "Chọn thể loại / loại hình phù hợp",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "part2-genre",
+      "questionIds": [
+        "p2_genre_q1"
+      ]
+    },
+    "meta": "1 tình huống"
+  },
+  {
+    "id": "sp2q:p2_genre_q2",
+    "skill": "speaking",
+    "subSkill": "sp2",
+    "subLabel": "Speaking Part 2",
+    "title": "Choosing a Type — Choosing a primary school (public, international, private)",
+    "subtitle": "Chọn thể loại / loại hình phù hợp",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "part2-genre",
+      "questionIds": [
+        "p2_genre_q2"
+      ]
+    },
+    "meta": "1 tình huống"
+  },
+  {
+    "id": "sp2:part2-career",
+    "skill": "speaking",
+    "subSkill": "sp2",
+    "subLabel": "Speaking Part 2",
+    "title": "Choosing a Career",
+    "subtitle": "Chọn nghề nghiệp phù hợp",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "part2-career",
+      "questionIds": [
+        "p2_career_q1",
+        "p2_career_q2",
+        "p2_career_q3",
+        "p2_career_q4"
+      ]
+    },
+    "meta": "4 tình huống"
+  },
+  {
+    "id": "sp2q:p2_career_q1",
+    "skill": "speaking",
+    "subSkill": "sp2",
+    "subLabel": "Speaking Part 2",
+    "title": "Choosing a Career — Choosing a stable and well-paid job (government, foreign company, own business)",
+    "subtitle": "Chọn nghề nghiệp phù hợp",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "part2-career",
+      "questionIds": [
+        "p2_career_q1"
+      ]
+    },
+    "meta": "1 tình huống"
+  },
+  {
+    "id": "sp2q:p2_career_q2",
+    "skill": "speaking",
+    "subSkill": "sp2",
+    "subLabel": "Speaking Part 2",
+    "title": "Choosing a Career — Choosing a job with a good work-life balance (office, freelancer, small business)",
+    "subtitle": "Chọn nghề nghiệp phù hợp",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "part2-career",
+      "questionIds": [
+        "p2_career_q2"
+      ]
+    },
+    "meta": "1 tình huống"
+  },
+  {
+    "id": "sp2q:p2_career_q3",
+    "skill": "speaking",
+    "subSkill": "sp2",
+    "subLabel": "Speaking Part 2",
+    "title": "Choosing a Career — Choosing a creative career (graphic designer, interior decorator, fashion designer)",
+    "subtitle": "Chọn nghề nghiệp phù hợp",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "part2-career",
+      "questionIds": [
+        "p2_career_q3"
+      ]
+    },
+    "meta": "1 tình huống"
+  },
+  {
+    "id": "sp2q:p2_career_q4",
+    "skill": "speaking",
+    "subSkill": "sp2",
+    "subLabel": "Speaking Part 2",
+    "title": "Choosing a Career — Choosing a teaching job (rural school, big city school, international school)",
+    "subtitle": "Chọn nghề nghiệp phù hợp",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "part2-career",
+      "questionIds": [
+        "p2_career_q4"
+      ]
+    },
+    "meta": "1 tình huống"
+  },
+  {
+    "id": "sp2:part2-activity",
+    "skill": "speaking",
+    "subSkill": "sp2",
+    "subLabel": "Speaking Part 2",
+    "title": "Choosing an Activity",
+    "subtitle": "Chọn hoạt động phù hợp",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "part2-activity",
+      "questionIds": [
+        "p2_activity_q1"
+      ]
+    },
+    "meta": "1 tình huống"
+  },
+  {
+    "id": "sp2:part2-place",
+    "skill": "speaking",
+    "subSkill": "sp2",
+    "subLabel": "Speaking Part 2",
+    "title": "Choosing a Place",
+    "subtitle": "Chọn địa điểm phù hợp",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "part2-place",
+      "questionIds": [
+        "p2_place_q1"
+      ]
+    },
+    "meta": "1 tình huống"
+  },
+  {
+    "id": "sp2:part2-solution",
+    "skill": "speaking",
+    "subSkill": "sp2",
+    "subLabel": "Speaking Part 2",
+    "title": "Choosing a Solution",
+    "subtitle": "Chọn giải pháp & Đưa lời khuyên",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "part2-solution",
+      "questionIds": [
+        "p2_solution_q1",
+        "p2_solution_q2",
+        "p2_solution_q3"
+      ]
+    },
+    "meta": "3 tình huống"
+  },
+  {
+    "id": "sp2q:p2_solution_q1",
+    "skill": "speaking",
+    "subSkill": "sp2",
+    "subLabel": "Speaking Part 2",
+    "title": "Choosing a Solution — Reducing social media use (deleting apps, limiting screen time, outdoor activities)",
+    "subtitle": "Chọn giải pháp & Đưa lời khuyên",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "part2-solution",
+      "questionIds": [
+        "p2_solution_q1"
+      ]
+    },
+    "meta": "1 tình huống"
+  },
+  {
+    "id": "sp2q:p2_solution_q2",
+    "skill": "speaking",
+    "subSkill": "sp2",
+    "subLabel": "Speaking Part 2",
+    "title": "Choosing a Solution — Losing weight (going to the gym, going on a diet, weight-loss medicine)",
+    "subtitle": "Chọn giải pháp & Đưa lời khuyên",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "part2-solution",
+      "questionIds": [
+        "p2_solution_q2"
+      ]
+    },
+    "meta": "1 tình huống"
+  },
+  {
+    "id": "sp2q:p2_solution_q3",
+    "skill": "speaking",
+    "subSkill": "sp2",
+    "subLabel": "Speaking Part 2",
+    "title": "Choosing a Solution — Reducing plastic waste at school (reusable bottles, no plastic day, posters)",
+    "subtitle": "Chọn giải pháp & Đưa lời khuyên",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "part2-solution",
+      "questionIds": [
+        "p2_solution_q3"
+      ]
+    },
+    "meta": "1 tình huống"
+  },
+  {
+    "id": "sp2:part2-person",
+    "skill": "speaking",
+    "subSkill": "sp2",
+    "subLabel": "Speaking Part 2",
+    "title": "Choosing a Person",
+    "subtitle": "Chọn người phù hợp",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "part2-person",
+      "questionIds": [
+        "p2_person_q1"
+      ]
+    },
+    "meta": "1 tình huống"
+  },
+  {
+    "id": "sp3:part3-musical-education",
+    "skill": "speaking",
+    "subSkill": "sp3",
+    "subLabel": "Speaking Part 3",
+    "title": "Musical Education in Schools",
+    "subtitle": "Vai trò của giáo dục âm nhạc trong trường học",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "part3-musical-education",
+      "questionIds": [
+        "p3_music_q1"
+      ]
+    },
+    "meta": "1 đề"
+  },
+  {
+    "id": "sp3:part3-job-interview",
+    "skill": "speaking",
+    "subSkill": "sp3",
+    "subLabel": "Speaking Part 3",
+    "title": "Impressing at Job Interviews",
+    "subtitle": "Cách tạo ấn tượng tốt khi phỏng vấn xin việc",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "part3-job-interview",
+      "questionIds": [
+        "p3_interview_q1"
+      ]
+    },
+    "meta": "1 đề"
+  },
+  {
+    "id": "sp3:part3-ai-benefits",
+    "skill": "speaking",
+    "subSkill": "sp3",
+    "subLabel": "Speaking Part 3",
+    "title": "Benefits of AI for Students",
+    "subtitle": "Lợi ích của AI đối với học sinh, sinh viên",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "part3-ai-benefits",
+      "questionIds": [
+        "p3_ai_q1"
+      ]
+    },
+    "meta": "1 đề"
+  },
+  {
+    "id": "sp3:part3-charity-volunteering",
+    "skill": "speaking",
+    "subSkill": "sp3",
+    "subLabel": "Speaking Part 3",
+    "title": "Charity and Volunteering",
+    "subtitle": "Lợi ích của hoạt động từ thiện và tình nguyện",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "part3-charity-volunteering",
+      "questionIds": [
+        "p3_charity_q1"
+      ]
+    },
+    "meta": "1 đề"
+  },
+  {
+    "id": "sp3:part3-teamwork",
+    "skill": "speaking",
+    "subSkill": "sp3",
+    "subLabel": "Speaking Part 3",
+    "title": "The Importance of Teamwork",
+    "subtitle": "Tầm quan trọng của làm việc nhóm",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "part3-teamwork",
+      "questionIds": [
+        "p3_teamwork_q1"
+      ]
+    },
+    "meta": "1 đề"
+  },
+  {
+    "id": "sp3:part3-apartment-living",
+    "skill": "speaking",
+    "subSkill": "sp3",
+    "subLabel": "Speaking Part 3",
+    "title": "Disadvantages of Apartment Living",
+    "subtitle": "Bất lợi của việc sống ở chung cư",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "part3-apartment-living",
+      "questionIds": [
+        "p3_apartment_q1"
+      ]
+    },
+    "meta": "1 đề"
+  },
+  {
+    "id": "sp3:part3-workplace-relationships",
+    "skill": "speaking",
+    "subSkill": "sp3",
+    "subLabel": "Speaking Part 3",
+    "title": "Relationships at Work",
+    "subtitle": "Tầm quan trọng của mối quan hệ nơi công sở",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "part3-workplace-relationships",
+      "questionIds": [
+        "p3_workplace_q1"
+      ]
+    },
+    "meta": "1 đề"
+  },
+  {
+    "id": "sp3:part3-recycling",
+    "skill": "speaking",
+    "subSkill": "sp3",
+    "subLabel": "Speaking Part 3",
+    "title": "Benefits of Recycling",
+    "subtitle": "Lợi ích của việc tái chế",
+    "source": "speaking",
+    "match": {
+      "table": "speaking_attempts",
+      "topicId": "part3-recycling",
+      "questionIds": [
+        "p3_recycling_q1"
+      ]
+    },
+    "meta": "1 đề"
+  },
+  {
+    "id": "wr:advice-1",
+    "skill": "writing",
+    "subSkill": "wr1",
+    "subLabel": "Writing Task 1",
+    "title": "Đề 1: Mua hàng online lần đầu (Jay)",
+    "subtitle": "Viết thư",
+    "source": "writing",
+    "match": {
+      "table": "writing_submissions",
+      "lessonId": "advice-1"
+    },
+    "meta": "Task 1"
+  },
+  {
+    "id": "wr:advice-2",
+    "skill": "writing",
+    "subSkill": "wr1",
+    "subLabel": "Writing Task 1",
+    "title": "Đề 2: Thông tin hội thảo công ty (Carol)",
+    "subtitle": "Viết thư",
+    "source": "writing",
+    "match": {
+      "table": "writing_submissions",
+      "lessonId": "advice-2"
+    },
+    "meta": "Task 1"
+  },
+  {
+    "id": "wr:advice-3",
+    "skill": "writing",
+    "subSkill": "wr1",
+    "subLabel": "Writing Task 1",
+    "title": "Đề 3: Kinh nghiệm du lịch Hà Nội (Jane)",
+    "subtitle": "Viết thư",
+    "source": "writing",
+    "match": {
+      "table": "writing_submissions",
+      "lessonId": "advice-3"
+    },
+    "meta": "Task 1"
+  },
+  {
+    "id": "wr:advice-4",
+    "skill": "writing",
+    "subSkill": "wr1",
+    "subLabel": "Writing Task 1",
+    "title": "Đề 4: Kinh nghiệm chuyển nhà mới (Alex)",
+    "subtitle": "Viết thư",
+    "source": "writing",
+    "match": {
+      "table": "writing_submissions",
+      "lessonId": "advice-4"
+    },
+    "meta": "Task 1"
+  },
+  {
+    "id": "wr:advice-5",
+    "skill": "writing",
+    "subSkill": "wr1",
+    "subLabel": "Writing Task 1",
+    "title": "Đề 5: Chọn hoạt động mùa hè (Harry)",
+    "subtitle": "Viết thư",
+    "source": "writing",
+    "match": {
+      "table": "writing_submissions",
+      "lessonId": "advice-5"
+    },
+    "meta": "Task 1"
+  },
+  {
+    "id": "wr:inquiry-1",
+    "skill": "writing",
+    "subSkill": "wr1",
+    "subLabel": "Writing Task 1",
+    "title": "Hỏi thông tin 1: Vé xem hòa nhạc (Alex)",
+    "subtitle": "Viết thư",
+    "source": "writing",
+    "match": {
+      "table": "writing_submissions",
+      "lessonId": "inquiry-1"
+    },
+    "meta": "Task 1"
+  },
+  {
+    "id": "wr:inquiry-2",
+    "skill": "writing",
+    "subSkill": "wr1",
+    "subLabel": "Writing Task 1",
+    "title": "Hỏi thông tin 2: Mua thú cưng tại cửa hàng (Pet Shop)",
+    "subtitle": "Viết thư",
+    "source": "writing",
+    "match": {
+      "table": "writing_submissions",
+      "lessonId": "inquiry-2"
+    },
+    "meta": "Task 1"
+  },
+  {
+    "id": "wr:inquiry-3",
+    "skill": "writing",
+    "subSkill": "wr1",
+    "subLabel": "Writing Task 1",
+    "title": "Hỏi thông tin 3: Tổ chức tiệc sinh nhật (Sarah)",
+    "subtitle": "Viết thư",
+    "source": "writing",
+    "match": {
+      "table": "writing_submissions",
+      "lessonId": "inquiry-3"
+    },
+    "meta": "Task 1"
+  },
+  {
+    "id": "wr:inquiry-4",
+    "skill": "writing",
+    "subSkill": "wr1",
+    "subLabel": "Writing Task 1",
+    "title": "Hỏi thông tin 4: Khóa tiếng Anh mùa hè ở London",
+    "subtitle": "Viết thư",
+    "source": "writing",
+    "match": {
+      "table": "writing_submissions",
+      "lessonId": "inquiry-4"
+    },
+    "meta": "Task 1"
+  },
+  {
+    "id": "wr:info-1",
+    "skill": "writing",
+    "subSkill": "wr1",
+    "subLabel": "Writing Task 1",
+    "title": "Cung cấp thông tin 1: Làm mẫu vẽ tranh (Alex)",
+    "subtitle": "Viết thư",
+    "source": "writing",
+    "match": {
+      "table": "writing_submissions",
+      "lessonId": "info-1"
+    },
+    "meta": "Task 1"
+  },
+  {
+    "id": "wr:info-2",
+    "skill": "writing",
+    "subSkill": "wr1",
+    "subLabel": "Writing Task 1",
+    "title": "Cung cấp thông tin 2: Chuyến dã ngoại công viên (Mrs. Green)",
+    "subtitle": "Viết thư",
+    "source": "writing",
+    "match": {
+      "table": "writing_submissions",
+      "lessonId": "info-2"
+    },
+    "meta": "Task 1"
+  },
+  {
+    "id": "wr:info-3",
+    "skill": "writing",
+    "subSkill": "wr1",
+    "subLabel": "Writing Task 1",
+    "title": "Cung cấp thông tin 3: Kế hoạch & lời khuyên mùa hè (Harry)",
+    "subtitle": "Viết thư",
+    "source": "writing",
+    "match": {
+      "table": "writing_submissions",
+      "lessonId": "info-3"
+    },
+    "meta": "Task 1"
+  },
+  {
+    "id": "wr:info-4",
+    "skill": "writing",
+    "subSkill": "wr1",
+    "subLabel": "Writing Task 1",
+    "title": "Cung cấp thông tin 4: Kinh nghiệm tham gia trại hè (John)",
+    "subtitle": "Viết thư",
+    "source": "writing",
+    "match": {
+      "table": "writing_submissions",
+      "lessonId": "info-4"
+    },
+    "meta": "Task 1"
+  },
+  {
+    "id": "wr:info-5",
+    "skill": "writing",
+    "subSkill": "wr1",
+    "subLabel": "Writing Task 1",
+    "title": "Cung cấp thông tin 5: Đón bạn Hàn Quốc thăm thành phố (Jisoo)",
+    "subtitle": "Viết thư",
+    "source": "writing",
+    "match": {
+      "table": "writing_submissions",
+      "lessonId": "info-5"
+    },
+    "meta": "Task 1"
+  },
+  {
+    "id": "wr:info-6",
+    "skill": "writing",
+    "subSkill": "wr1",
+    "subLabel": "Writing Task 1",
+    "title": "Cung cấp thông tin 6: Giới thiệu thông tin về Hoa (Emily)",
+    "subtitle": "Viết thư",
+    "source": "writing",
+    "match": {
+      "table": "writing_submissions",
+      "lessonId": "info-6"
+    },
+    "meta": "Task 1"
+  },
+  {
+    "id": "wr:complaint-1",
+    "skill": "writing",
+    "subSkill": "wr1",
+    "subLabel": "Writing Task 1",
+    "title": "Phàn nàn 1: Dịch vụ dọn dẹp nhà cửa (Cleaning Service)",
+    "subtitle": "Viết thư",
+    "source": "writing",
+    "match": {
+      "table": "writing_submissions",
+      "lessonId": "complaint-1"
+    },
+    "meta": "Task 1"
+  },
+  {
+    "id": "wr:complaint-2",
+    "skill": "writing",
+    "subSkill": "wr1",
+    "subLabel": "Writing Task 1",
+    "title": "Phàn nàn 2: Thiết bị nhà bếp bị hỏng (Rice Cooker)",
+    "subtitle": "Viết thư",
+    "source": "writing",
+    "match": {
+      "table": "writing_submissions",
+      "lessonId": "complaint-2"
+    },
+    "meta": "Task 1"
+  },
+  {
+    "id": "wr:complaint-3",
+    "skill": "writing",
+    "subSkill": "wr1",
+    "subLabel": "Writing Task 1",
+    "title": "Phàn nàn 3: Phòng thay đồ trung tâm thể thao (Sports Center)",
+    "subtitle": "Viết thư",
+    "source": "writing",
+    "match": {
+      "table": "writing_submissions",
+      "lessonId": "complaint-3"
+    },
+    "meta": "Task 1"
+  },
+  {
+    "id": "wr:complaint-4",
+    "skill": "writing",
+    "subSkill": "wr1",
+    "subLabel": "Writing Task 1",
+    "title": "Phàn nàn 4: Đơn hàng Shopee (Wireless Headphones)",
+    "subtitle": "Viết thư",
+    "source": "writing",
+    "match": {
+      "table": "writing_submissions",
+      "lessonId": "complaint-4"
+    },
+    "meta": "Task 1"
+  },
+  {
+    "id": "wr:complaint-5",
+    "skill": "writing",
+    "subSkill": "wr1",
+    "subLabel": "Writing Task 1",
+    "title": "Phàn nàn 5: Dịch vụ dọn nhà Sparkle Home Cleaning Service",
+    "subtitle": "Viết thư",
+    "source": "writing",
+    "match": {
+      "table": "writing_submissions",
+      "lessonId": "complaint-5"
+    },
+    "meta": "Task 1"
+  },
+  {
+    "id": "wr:hotel-feedback",
+    "skill": "writing",
+    "subSkill": "wr1",
+    "subLabel": "Writing Task 1",
+    "title": "Đánh giá 1: Phản hồi khách sạn",
+    "subtitle": "Viết thư",
+    "source": "writing",
+    "match": {
+      "table": "writing_submissions",
+      "lessonId": "hotel-feedback"
+    },
+    "meta": "Task 1"
+  },
+  {
+    "id": "wr:bookstore-feedback",
+    "skill": "writing",
+    "subSkill": "wr1",
+    "subLabel": "Writing Task 1",
+    "title": "Đánh giá 2: Ý kiến đóng góp nhà sách",
+    "subtitle": "Viết thư",
+    "source": "writing",
+    "match": {
+      "table": "writing_submissions",
+      "lessonId": "bookstore-feedback"
+    },
+    "meta": "Task 1"
+  },
+  {
+    "id": "wr:danh-gia-3",
+    "skill": "writing",
+    "subSkill": "wr1",
+    "subLabel": "Writing Task 1",
+    "title": "Đánh giá 3: Đánh giá sách cho Mia",
+    "subtitle": "Viết thư",
+    "source": "writing",
+    "match": {
+      "table": "writing_submissions",
+      "lessonId": "danh-gia-3"
+    },
+    "meta": "Task 1"
+  },
+  {
+    "id": "wr:xin-loi-2",
+    "skill": "writing",
+    "subSkill": "wr1",
+    "subLabel": "Writing Task 1",
+    "title": "Xin lỗi 1: Nộp bài trễ hạn",
+    "subtitle": "Viết thư",
+    "source": "writing",
+    "match": {
+      "table": "writing_submissions",
+      "lessonId": "xin-loi-2"
+    },
+    "meta": "Task 1"
+  },
+  {
+    "id": "wr:xin-loi-1",
+    "skill": "writing",
+    "subSkill": "wr1",
+    "subLabel": "Writing Task 1",
+    "title": "Xin lỗi 2: Lỡ hẹn phỏng vấn",
+    "subtitle": "Viết thư",
+    "source": "writing",
+    "match": {
+      "table": "writing_submissions",
+      "lessonId": "xin-loi-1"
+    },
+    "meta": "Task 1"
+  },
+  {
+    "id": "wr:xin-loi-4",
+    "skill": "writing",
+    "subSkill": "wr1",
+    "subLabel": "Writing Task 1",
+    "title": "Xin lỗi 3: Phàn nàn dịch vụ khách sạn",
+    "subtitle": "Viết thư",
+    "source": "writing",
+    "match": {
+      "table": "writing_submissions",
+      "lessonId": "xin-loi-4"
+    },
+    "meta": "Task 1"
+  },
+  {
+    "id": "wr:xin-loi-3",
+    "skill": "writing",
+    "subSkill": "wr1",
+    "subLabel": "Writing Task 1",
+    "title": "Xin lỗi 4: Trả sách cho Anna",
+    "subtitle": "Viết thư",
+    "source": "writing",
+    "match": {
+      "table": "writing_submissions",
+      "lessonId": "xin-loi-3"
+    },
+    "meta": "Task 1"
+  },
+  {
+    "id": "wr:xin-viec-2",
+    "skill": "writing",
+    "subSkill": "wr1",
+    "subLabel": "Writing Task 1",
+    "title": "Xin việc 1: Trợ lý bán hàng cửa hàng quần áo",
+    "subtitle": "Viết thư",
+    "source": "writing",
+    "match": {
+      "table": "writing_submissions",
+      "lessonId": "xin-viec-2"
+    },
+    "meta": "Task 1"
+  },
+  {
+    "id": "wr:xin-viec-1",
+    "skill": "writing",
+    "subSkill": "wr1",
+    "subLabel": "Writing Task 1",
+    "title": "Xin việc 2: Tình nguyện viên thư viện",
+    "subtitle": "Viết thư",
+    "source": "writing",
+    "match": {
+      "table": "writing_submissions",
+      "lessonId": "xin-viec-1"
+    },
+    "meta": "Task 1"
+  },
+  {
+    "id": "wr:xin-viec-3",
+    "skill": "writing",
+    "subSkill": "wr1",
+    "subLabel": "Writing Task 1",
+    "title": "Xin việc 3: Kỹ thuật viên phần mềm",
+    "subtitle": "Viết thư",
+    "source": "writing",
+    "match": {
+      "table": "writing_submissions",
+      "lessonId": "xin-viec-3"
+    },
+    "meta": "Task 1"
+  },
+  {
+    "id": "wr:children-devices",
+    "skill": "writing",
+    "subSkill": "wr2",
+    "subLabel": "Writing Task 2",
+    "title": "Đề 1: Trẻ em & Thiết bị điện tử",
+    "subtitle": "Viết luận",
+    "source": "writing",
+    "match": {
+      "table": "writing_submissions",
+      "lessonId": "children-devices"
+    },
+    "meta": "Task 2"
+  },
+  {
+    "id": "wr:children-smartphones",
+    "skill": "writing",
+    "subSkill": "wr2",
+    "subLabel": "Writing Task 2",
+    "title": "Đề 2: Trẻ em sử dụng điện thoại thông minh",
+    "subtitle": "Viết luận",
+    "source": "writing",
+    "match": {
+      "table": "writing_submissions",
+      "lessonId": "children-smartphones"
+    },
+    "meta": "Task 2"
+  },
+  {
+    "id": "wr:social-media-youth",
+    "skill": "writing",
+    "subSkill": "wr2",
+    "subLabel": "Writing Task 2",
+    "title": "Đề 3: Mạng xã hội đối với giới trẻ",
+    "subtitle": "Viết luận",
+    "source": "writing",
+    "match": {
+      "table": "writing_submissions",
+      "lessonId": "social-media-youth"
+    },
+    "meta": "Task 2"
+  },
+  {
+    "id": "wr:social-media-relationships",
+    "skill": "writing",
+    "subSkill": "wr2",
+    "subLabel": "Writing Task 2",
+    "title": "Đề 4: Mạng xã hội & Các mối quan hệ cá nhân",
+    "subtitle": "Viết luận",
+    "source": "writing",
+    "match": {
+      "table": "writing_submissions",
+      "lessonId": "social-media-relationships"
+    },
+    "meta": "Task 2"
+  },
+  {
+    "id": "wr:elderly-technology",
+    "skill": "writing",
+    "subSkill": "wr2",
+    "subLabel": "Writing Task 2",
+    "title": "Đề 5: Người cao tuổi với Điện thoại & Internet",
+    "subtitle": "Viết luận",
+    "source": "writing",
+    "match": {
+      "table": "writing_submissions",
+      "lessonId": "elderly-technology"
+    },
+    "meta": "Task 2"
+  },
+  {
+    "id": "wr:learning-foreign-language",
+    "skill": "writing",
+    "subSkill": "wr2",
+    "subLabel": "Writing Task 2",
+    "title": "Đề 6: Ưu & nhược điểm của việc học ngoại ngữ",
+    "subtitle": "Viết luận",
+    "source": "writing",
+    "match": {
+      "table": "writing_submissions",
+      "lessonId": "learning-foreign-language"
+    },
+    "meta": "Task 2"
+  },
+  {
+    "id": "wr:foreign-languages-schools",
+    "skill": "writing",
+    "subSkill": "wr2",
+    "subLabel": "Writing Task 2",
+    "title": "Đề 7: Ngoại ngữ ở trường phổ thông hay đại học",
+    "subtitle": "Viết luận",
+    "source": "writing",
+    "match": {
+      "table": "writing_submissions",
+      "lessonId": "foreign-languages-schools"
+    },
+    "meta": "Task 2"
+  },
+  {
+    "id": "wr:education-future",
+    "skill": "writing",
+    "subSkill": "wr2",
+    "subLabel": "Writing Task 2",
+    "title": "Đề 8: Vai trò của giáo dục với tương lai",
+    "subtitle": "Viết luận",
+    "source": "writing",
+    "match": {
+      "table": "writing_submissions",
+      "lessonId": "education-future"
+    },
+    "meta": "Task 2"
+  },
+  {
+    "id": "wr:gap-year",
+    "skill": "writing",
+    "subSkill": "wr2",
+    "subLabel": "Writing Task 2",
+    "title": "Đề 9: Nghỉ 1 năm (Gap Year) trước khi vào đại học",
+    "subtitle": "Viết luận",
+    "source": "writing",
+    "match": {
+      "table": "writing_submissions",
+      "lessonId": "gap-year"
+    },
+    "meta": "Task 2"
+  },
+  {
+    "id": "wr:youth-stress",
+    "skill": "writing",
+    "subSkill": "wr2",
+    "subLabel": "Writing Task 2",
+    "title": "Đề 10: Nguyên nhân gây căng thẳng ở người trẻ",
+    "subtitle": "Viết luận",
+    "source": "writing",
+    "match": {
+      "table": "writing_submissions",
+      "lessonId": "youth-stress"
+    },
+    "meta": "Task 2"
+  },
+  {
+    "id": "wr:student-stress-solutions",
+    "skill": "writing",
+    "subSkill": "wr2",
+    "subLabel": "Writing Task 2",
+    "title": "Đề 11: Căng thẳng ở học sinh (Nguyên nhân & Giải pháp)",
+    "subtitle": "Viết luận",
+    "source": "writing",
+    "match": {
+      "table": "writing_submissions",
+      "lessonId": "student-stress-solutions"
+    },
+    "meta": "Task 2"
+  },
+  {
+    "id": "wr:children-unhealthy-eating",
+    "skill": "writing",
+    "subSkill": "wr2",
+    "subLabel": "Writing Task 2",
+    "title": "Đề 12: Thói quen ăn uống thiếu lành mạnh ở trẻ",
+    "subtitle": "Viết luận",
+    "source": "writing",
+    "match": {
+      "table": "writing_submissions",
+      "lessonId": "children-unhealthy-eating"
+    },
+    "meta": "Task 2"
+  },
+  {
+    "id": "wr:banning-fast-food",
+    "skill": "writing",
+    "subSkill": "wr2",
+    "subLabel": "Writing Task 2",
+    "title": "Đề 13: Cấm hoàn toàn thức ăn nhanh",
+    "subtitle": "Viết luận",
+    "source": "writing",
+    "match": {
+      "table": "writing_submissions",
+      "lessonId": "banning-fast-food"
+    },
+    "meta": "Task 2"
+  },
+  {
+    "id": "wr:choosing-job",
+    "skill": "writing",
+    "subSkill": "wr2",
+    "subLabel": "Writing Task 2",
+    "title": "Đề 14: Yếu tố quan trọng nhất khi chọn công việc",
+    "subtitle": "Viết luận",
+    "source": "writing",
+    "match": {
+      "table": "writing_submissions",
+      "lessonId": "choosing-job"
+    },
+    "meta": "Task 2"
+  },
+  {
+    "id": "wr:self-employment",
+    "skill": "writing",
+    "subSkill": "wr2",
+    "subLabel": "Writing Task 2",
+    "title": "Đề 15: Tự kinh doanh / Tự làm chủ",
+    "subtitle": "Viết luận",
+    "source": "writing",
+    "match": {
+      "table": "writing_submissions",
+      "lessonId": "self-employment"
+    },
+    "meta": "Task 2"
+  },
+  {
+    "id": "wr:job-hopping",
+    "skill": "writing",
+    "subSkill": "wr2",
+    "subLabel": "Writing Task 2",
+    "title": "Đề 16: Người trẻ thường xuyên nhảy việc",
+    "subtitle": "Viết luận",
+    "source": "writing",
+    "match": {
+      "table": "writing_submissions",
+      "lessonId": "job-hopping"
+    },
+    "meta": "Task 2"
+  },
+  {
+    "id": "wr:glass-office-buildings",
+    "skill": "writing",
+    "subSkill": "wr2",
+    "subLabel": "Writing Task 2",
+    "title": "Đề 17: Tác động của tòa nhà văn phòng kính",
+    "subtitle": "Viết luận",
+    "source": "writing",
+    "match": {
+      "table": "writing_submissions",
+      "lessonId": "glass-office-buildings"
+    },
+    "meta": "Task 2"
+  },
+  {
+    "id": "wr:working-public-places",
+    "skill": "writing",
+    "subSkill": "wr2",
+    "subLabel": "Writing Task 2",
+    "title": "Đề 18: Làm việc tại nơi công cộng",
+    "subtitle": "Viết luận",
+    "source": "writing",
+    "match": {
+      "table": "writing_submissions",
+      "lessonId": "working-public-places"
+    },
+    "meta": "Task 2"
+  },
+  {
+    "id": "wr:traffic-lights",
+    "skill": "writing",
+    "subSkill": "wr2",
+    "subLabel": "Writing Task 2",
+    "title": "Đề 19: Bỏ đèn giao thông tại ngã tư đông đúc",
+    "subtitle": "Viết luận",
+    "source": "writing",
+    "match": {
+      "table": "writing_submissions",
+      "lessonId": "traffic-lights"
+    },
+    "meta": "Task 2"
+  },
+  {
+    "id": "wr:traffic-countdown-timers",
+    "skill": "writing",
+    "subSkill": "wr2",
+    "subLabel": "Writing Task 2",
+    "title": "Đề 20: Bỏ đồng hồ đếm ngược ở đèn giao thông",
+    "subtitle": "Viết luận",
+    "source": "writing",
+    "match": {
+      "table": "writing_submissions",
+      "lessonId": "traffic-countdown-timers"
+    },
+    "meta": "Task 2"
+  },
+  {
+    "id": "wr:leaving-cities",
+    "skill": "writing",
+    "subSkill": "wr2",
+    "subLabel": "Writing Task 2",
+    "title": "Đề 21: Người trẻ bỏ phố về quê",
+    "subtitle": "Viết luận",
+    "source": "writing",
+    "match": {
+      "table": "writing_submissions",
+      "lessonId": "leaving-cities"
+    },
+    "meta": "Task 2"
+  },
+  {
+    "id": "wr:tourism-growth",
+    "skill": "writing",
+    "subSkill": "wr2",
+    "subLabel": "Writing Task 2",
+    "title": "Đề 22: Sự gia tăng lượng khách du lịch",
+    "subtitle": "Viết luận",
+    "source": "writing",
+    "match": {
+      "table": "writing_submissions",
+      "lessonId": "tourism-growth"
+    },
+    "meta": "Task 2"
+  },
+  {
+    "id": "wr:fast-fashion",
+    "skill": "writing",
+    "subSkill": "wr2",
+    "subLabel": "Writing Task 2",
+    "title": "Đề 23: Thời trang nhanh & Tác động môi trường",
+    "subtitle": "Viết luận",
+    "source": "writing",
+    "match": {
+      "table": "writing_submissions",
+      "lessonId": "fast-fashion"
+    },
+    "meta": "Task 2"
+  },
+  {
+    "id": "wr:ocean-temperatures",
+    "skill": "writing",
+    "subSkill": "wr2",
+    "subLabel": "Writing Task 2",
+    "title": "Đề 24: Biến đổi khí hậu & Nhiệt độ đại dương tăng",
+    "subtitle": "Viết luận",
+    "source": "writing",
+    "match": {
+      "table": "writing_submissions",
+      "lessonId": "ocean-temperatures"
+    },
+    "meta": "Task 2"
+  },
+  {
+    "id": "wr:historical-exhibitions",
+    "skill": "writing",
+    "subSkill": "wr2",
+    "subLabel": "Writing Task 2",
+    "title": "Đề 25: Lợi ích của triển lãm lịch sử",
+    "subtitle": "Viết luận",
+    "source": "writing",
+    "match": {
+      "table": "writing_submissions",
+      "lessonId": "historical-exhibitions"
+    },
+    "meta": "Task 2"
+  },
+  {
+    "id": "wr:youth-museums-history",
+    "skill": "writing",
+    "subSkill": "wr2",
+    "subLabel": "Writing Task 2",
+    "title": "Đề 26: Giới trẻ đến bảo tàng & học lịch sử Việt Nam",
+    "subtitle": "Viết luận",
+    "source": "writing",
+    "match": {
+      "table": "writing_submissions",
+      "lessonId": "youth-museums-history"
+    },
+    "meta": "Task 2"
+  },
+  {
+    "id": "wr:parent-teen-conflicts",
+    "skill": "writing",
+    "subSkill": "wr2",
+    "subLabel": "Writing Task 2",
+    "title": "Đề 27: Xung đột giữa cha mẹ và con tuổi teen",
+    "subtitle": "Viết luận",
+    "source": "writing",
+    "match": {
+      "table": "writing_submissions",
+      "lessonId": "parent-teen-conflicts"
+    },
+    "meta": "Task 2"
+  },
+  {
+    "id": "wr:human-connections-disasters",
+    "skill": "writing",
+    "subSkill": "wr2",
+    "subLabel": "Writing Task 2",
+    "title": "Đề 28: Kết nối con người trong thiên tai",
+    "subtitle": "Viết luận",
+    "source": "writing",
+    "match": {
+      "table": "writing_submissions",
+      "lessonId": "human-connections-disasters"
+    },
+    "meta": "Task 2"
+  },
+  {
+    "id": "rdqt:qtype-detail",
+    "skill": "reading",
+    "subSkill": "rd_qt",
+    "subLabel": "Reading · Dạng câu hỏi",
+    "title": "Dạng 01: Thông tin chi tiết",
+    "subtitle": "detail",
+    "source": "reading_listening",
+    "match": {
+      "table": "reading_submissions",
+      "testId": "qtype-detail",
+      "partId": "practice-4"
+    },
+    "meta": "4 bài tập"
+  },
+  {
+    "id": "rdqt:qtype-not_mentioned",
+    "skill": "reading",
+    "subSkill": "rd_qt",
+    "subLabel": "Reading · Dạng câu hỏi",
+    "title": "Dạng 02: Thông tin ngoại lệ",
+    "subtitle": "not_mentioned",
+    "source": "reading_listening",
+    "match": {
+      "table": "reading_submissions",
+      "testId": "qtype-not_mentioned",
+      "partId": "practice-4"
+    },
+    "meta": "4 bài tập"
+  },
+  {
+    "id": "rdqt:qtype-vocab",
+    "skill": "reading",
+    "subSkill": "rd_qt",
+    "subLabel": "Reading · Dạng câu hỏi",
+    "title": "Dạng 03: Từ vựng ngữ cảnh",
+    "subtitle": "vocab",
+    "source": "reading_listening",
+    "match": {
+      "table": "reading_submissions",
+      "testId": "qtype-vocab",
+      "partId": "practice-4"
+    },
+    "meta": "4 bài tập"
+  },
+  {
+    "id": "rdqt:qtype-reference",
+    "skill": "reading",
+    "subSkill": "rd_qt",
+    "subLabel": "Reading · Dạng câu hỏi",
+    "title": "Dạng 04: Từ quy chiếu",
+    "subtitle": "reference",
+    "source": "reading_listening",
+    "match": {
+      "table": "reading_submissions",
+      "testId": "qtype-reference",
+      "partId": "practice-4"
+    },
+    "meta": "4 bài tập"
+  },
+  {
+    "id": "rdqt:qtype-main_idea",
+    "skill": "reading",
+    "subSkill": "rd_qt",
+    "subLabel": "Reading · Dạng câu hỏi",
+    "title": "Dạng 05: Ý chính & Tiêu đề",
+    "subtitle": "main_idea",
+    "source": "reading_listening",
+    "match": {
+      "table": "reading_submissions",
+      "testId": "qtype-main_idea",
+      "partId": "practice-4"
+    },
+    "meta": "4 bài tập"
+  },
+  {
+    "id": "rdqt:qtype-inference",
+    "skill": "reading",
+    "subSkill": "rd_qt",
+    "subLabel": "Reading · Dạng câu hỏi",
+    "title": "Dạng 06: Suy luận",
+    "subtitle": "inference",
+    "source": "reading_listening",
+    "match": {
+      "table": "reading_submissions",
+      "testId": "qtype-inference",
+      "partId": "practice-4"
+    },
+    "meta": "4 bài tập"
+  },
+  {
+    "id": "rdqt:qtype-attitude",
+    "skill": "reading",
+    "subSkill": "rd_qt",
+    "subLabel": "Reading · Dạng câu hỏi",
+    "title": "Dạng 07: Thái độ tác giả",
+    "subtitle": "attitude",
+    "source": "reading_listening",
+    "match": {
+      "table": "reading_submissions",
+      "testId": "qtype-attitude",
+      "partId": "practice-4"
+    },
+    "meta": "4 bài tập"
+  },
+  {
+    "id": "rdqt:qtype-insertion",
+    "skill": "reading",
+    "subSkill": "rd_qt",
+    "subLabel": "Reading · Dạng câu hỏi",
+    "title": "Dạng 08: Chèn câu vào đoạn",
+    "subtitle": "insertion",
+    "source": "reading_listening",
+    "match": {
+      "table": "reading_submissions",
+      "testId": "qtype-insertion",
+      "partId": "practice-4"
+    },
+    "meta": "4 bài tập"
+  },
+  {
+    "id": "rdtest:vstep-reading-01",
+    "skill": "reading",
+    "subSkill": "rd_test",
+    "subLabel": "Reading · Full Test",
+    "title": "Đề VSTEP Reading 01",
+    "subtitle": "Full 4 bài đọc (40 câu)",
+    "source": "reading_listening",
+    "match": {
+      "table": "reading_submissions",
+      "testId": "vstep-reading-01",
+      "partId": "full",
+      "allPartIds": [
+        "t199-p1",
+        "t199-p2",
+        "t199-p3",
+        "t199-p4"
+      ]
+    },
+    "meta": "40 câu"
+  },
+  {
+    "id": "rdpart:vstep-reading-01:t199-p1",
+    "skill": "reading",
+    "subSkill": "rd_part",
+    "subLabel": "Reading · Theo Part",
+    "title": "Đề VSTEP Reading 01 — Part 1: The 'Kangaroo Family' in Korea",
+    "subtitle": "Đoạn đọc 1",
+    "source": "reading_listening",
+    "match": {
+      "table": "reading_submissions",
+      "testId": "vstep-reading-01",
+      "partId": "t199-p1"
+    },
+    "meta": "10 câu"
+  },
+  {
+    "id": "rdpart:vstep-reading-01:t199-p2",
+    "skill": "reading",
+    "subSkill": "rd_part",
+    "subLabel": "Reading · Theo Part",
+    "title": "Đề VSTEP Reading 01 — Part 2: Individualism: A Useful but Imperfect Lens",
+    "subtitle": "Đoạn đọc 2",
+    "source": "reading_listening",
+    "match": {
+      "table": "reading_submissions",
+      "testId": "vstep-reading-01",
+      "partId": "t199-p2"
+    },
+    "meta": "10 câu"
+  },
+  {
+    "id": "rdpart:vstep-reading-01:t199-p3",
+    "skill": "reading",
+    "subSkill": "rd_part",
+    "subLabel": "Reading · Theo Part",
+    "title": "Đề VSTEP Reading 01 — Part 3: Vietnam's Coffee Paradox",
+    "subtitle": "Đoạn đọc 3",
+    "source": "reading_listening",
+    "match": {
+      "table": "reading_submissions",
+      "testId": "vstep-reading-01",
+      "partId": "t199-p3"
+    },
+    "meta": "10 câu"
+  },
+  {
+    "id": "rdpart:vstep-reading-01:t199-p4",
+    "skill": "reading",
+    "subSkill": "rd_part",
+    "subLabel": "Reading · Theo Part",
+    "title": "Đề VSTEP Reading 01 — Part 4: The Elusive Bangkok-Singapore Rail Corridor",
+    "subtitle": "Đoạn đọc 4",
+    "source": "reading_listening",
+    "match": {
+      "table": "reading_submissions",
+      "testId": "vstep-reading-01",
+      "partId": "t199-p4"
+    },
+    "meta": "10 câu"
+  },
+  {
+    "id": "rdtest:vstep-reading-02",
+    "skill": "reading",
+    "subSkill": "rd_test",
+    "subLabel": "Reading · Full Test",
+    "title": "Đề VSTEP Reading 02",
+    "subtitle": "Full 4 bài đọc (40 câu)",
+    "source": "reading_listening",
+    "match": {
+      "table": "reading_submissions",
+      "testId": "vstep-reading-02",
+      "partId": "full",
+      "allPartIds": [
+        "t200-p1",
+        "t200-p2",
+        "t200-p3",
+        "t200-p4"
+      ]
+    },
+    "meta": "40 câu"
+  },
+  {
+    "id": "rdpart:vstep-reading-02:t200-p1",
+    "skill": "reading",
+    "subSkill": "rd_part",
+    "subLabel": "Reading · Theo Part",
+    "title": "Đề VSTEP Reading 02 — Part 1: Obesity and the Body Mass Index",
+    "subtitle": "Đoạn đọc 1",
+    "source": "reading_listening",
+    "match": {
+      "table": "reading_submissions",
+      "testId": "vstep-reading-02",
+      "partId": "t200-p1"
+    },
+    "meta": "10 câu"
+  },
+  {
+    "id": "rdpart:vstep-reading-02:t200-p2",
+    "skill": "reading",
+    "subSkill": "rd_part",
+    "subLabel": "Reading · Theo Part",
+    "title": "Đề VSTEP Reading 02 — Part 2: Figure Skating: Between Sport and Art",
+    "subtitle": "Đoạn đọc 2",
+    "source": "reading_listening",
+    "match": {
+      "table": "reading_submissions",
+      "testId": "vstep-reading-02",
+      "partId": "t200-p2"
+    },
+    "meta": "10 câu"
+  },
+  {
+    "id": "rdpart:vstep-reading-02:t200-p3",
+    "skill": "reading",
+    "subSkill": "rd_part",
+    "subLabel": "Reading · Theo Part",
+    "title": "Đề VSTEP Reading 02 — Part 3: The Elusive Causes of Crime",
+    "subtitle": "Đoạn đọc 3",
+    "source": "reading_listening",
+    "match": {
+      "table": "reading_submissions",
+      "testId": "vstep-reading-02",
+      "partId": "t200-p3"
+    },
+    "meta": "10 câu"
+  },
+  {
+    "id": "rdpart:vstep-reading-02:t200-p4",
+    "skill": "reading",
+    "subSkill": "rd_part",
+    "subLabel": "Reading · Theo Part",
+    "title": "Đề VSTEP Reading 02 — Part 4: Solar Power's Uncertain Trajectory",
+    "subtitle": "Đoạn đọc 4",
+    "source": "reading_listening",
+    "match": {
+      "table": "reading_submissions",
+      "testId": "vstep-reading-02",
+      "partId": "t200-p4"
+    },
+    "meta": "10 câu"
+  },
+  {
+    "id": "rdtest:vstep-reading-03",
+    "skill": "reading",
+    "subSkill": "rd_test",
+    "subLabel": "Reading · Full Test",
+    "title": "Đề VSTEP Reading 03",
+    "subtitle": "Full 4 bài đọc (40 câu)",
+    "source": "reading_listening",
+    "match": {
+      "table": "reading_submissions",
+      "testId": "vstep-reading-03",
+      "partId": "full",
+      "allPartIds": [
+        "t217-p1",
+        "t217-p2",
+        "t217-p3",
+        "t217-p4"
+      ]
+    },
+    "meta": "40 câu"
+  },
+  {
+    "id": "rdpart:vstep-reading-03:t217-p1",
+    "skill": "reading",
+    "subSkill": "rd_part",
+    "subLabel": "Reading · Theo Part",
+    "title": "Đề VSTEP Reading 03 — Part 1: Dengue Fever: A Growing Threat in Warm Countries",
+    "subtitle": "Đoạn đọc 1",
+    "source": "reading_listening",
+    "match": {
+      "table": "reading_submissions",
+      "testId": "vstep-reading-03",
+      "partId": "t217-p1"
+    },
+    "meta": "10 câu"
+  },
+  {
+    "id": "rdpart:vstep-reading-03:t217-p2",
+    "skill": "reading",
+    "subSkill": "rd_part",
+    "subLabel": "Reading · Theo Part",
+    "title": "Đề VSTEP Reading 03 — Part 2: From Running Machine to Modern Bicycle",
+    "subtitle": "Đoạn đọc 2",
+    "source": "reading_listening",
+    "match": {
+      "table": "reading_submissions",
+      "testId": "vstep-reading-03",
+      "partId": "t217-p2"
+    },
+    "meta": "10 câu"
+  },
+  {
+    "id": "rdpart:vstep-reading-03:t217-p3",
+    "skill": "reading",
+    "subSkill": "rd_part",
+    "subLabel": "Reading · Theo Part",
+    "title": "Đề VSTEP Reading 03 — Part 3: Fatal Attraction: Artificial Light and Migrating Birds",
+    "subtitle": "Đoạn đọc 3",
+    "source": "reading_listening",
+    "match": {
+      "table": "reading_submissions",
+      "testId": "vstep-reading-03",
+      "partId": "t217-p3"
+    },
+    "meta": "10 câu"
+  },
+  {
+    "id": "rdpart:vstep-reading-03:t217-p4",
+    "skill": "reading",
+    "subSkill": "rd_part",
+    "subLabel": "Reading · Theo Part",
+    "title": "Đề VSTEP Reading 03 — Part 4: Why We Sleep: The Search for a Single Answer",
+    "subtitle": "Đoạn đọc 4",
+    "source": "reading_listening",
+    "match": {
+      "table": "reading_submissions",
+      "testId": "vstep-reading-03",
+      "partId": "t217-p4"
+    },
+    "meta": "10 câu"
+  },
+  {
+    "id": "rdtest:vstep-reading-04",
+    "skill": "reading",
+    "subSkill": "rd_test",
+    "subLabel": "Reading · Full Test",
+    "title": "Đề VSTEP Reading 04",
+    "subtitle": "Full 4 bài đọc (40 câu)",
+    "source": "reading_listening",
+    "match": {
+      "table": "reading_submissions",
+      "testId": "vstep-reading-04",
+      "partId": "full",
+      "allPartIds": [
+        "t218-p1",
+        "t218-p2",
+        "t218-p3",
+        "t218-p4"
+      ]
+    },
+    "meta": "40 câu"
+  },
+  {
+    "id": "rdpart:vstep-reading-04:t218-p1",
+    "skill": "reading",
+    "subSkill": "rd_part",
+    "subLabel": "Reading · Theo Part",
+    "title": "Đề VSTEP Reading 04 — Part 1: Green Spaces in Growing Cities",
+    "subtitle": "Đoạn đọc 1",
+    "source": "reading_listening",
+    "match": {
+      "table": "reading_submissions",
+      "testId": "vstep-reading-04",
+      "partId": "t218-p1"
+    },
+    "meta": "10 câu"
+  },
+  {
+    "id": "rdpart:vstep-reading-04:t218-p2",
+    "skill": "reading",
+    "subSkill": "rd_part",
+    "subLabel": "Reading · Theo Part",
+    "title": "Đề VSTEP Reading 04 — Part 2: Plastic: A Useful Material with a Lasting Problem",
+    "subtitle": "Đoạn đọc 2",
+    "source": "reading_listening",
+    "match": {
+      "table": "reading_submissions",
+      "testId": "vstep-reading-04",
+      "partId": "t218-p2"
+    },
+    "meta": "10 câu"
+  },
+  {
+    "id": "rdpart:vstep-reading-04:t218-p3",
+    "skill": "reading",
+    "subSkill": "rd_part",
+    "subLabel": "Reading · Theo Part",
+    "title": "Đề VSTEP Reading 04 — Part 3: COVID-19: Lessons from a Pandemic",
+    "subtitle": "Đoạn đọc 3",
+    "source": "reading_listening",
+    "match": {
+      "table": "reading_submissions",
+      "testId": "vstep-reading-04",
+      "partId": "t218-p3"
+    },
+    "meta": "10 câu"
+  },
+  {
+    "id": "rdpart:vstep-reading-04:t218-p4",
+    "skill": "reading",
+    "subSkill": "rd_part",
+    "subLabel": "Reading · Theo Part",
+    "title": "Đề VSTEP Reading 04 — Part 4: Agarwood: The Price of a Precious Scent",
+    "subtitle": "Đoạn đọc 4",
+    "source": "reading_listening",
+    "match": {
+      "table": "reading_submissions",
+      "testId": "vstep-reading-04",
+      "partId": "t218-p4"
+    },
+    "meta": "10 câu"
+  },
+  {
+    "id": "rdtest:vstep-reading-05",
+    "skill": "reading",
+    "subSkill": "rd_test",
+    "subLabel": "Reading · Full Test",
+    "title": "Đề VSTEP Reading 05",
+    "subtitle": "Full 4 bài đọc (40 câu)",
+    "source": "reading_listening",
+    "match": {
+      "table": "reading_submissions",
+      "testId": "vstep-reading-05",
+      "partId": "full",
+      "allPartIds": [
+        "t219-p1",
+        "t219-p2",
+        "t219-p3",
+        "t219-p4"
+      ]
+    },
+    "meta": "40 câu"
+  },
+  {
+    "id": "rdpart:vstep-reading-05:t219-p1",
+    "skill": "reading",
+    "subSkill": "rd_part",
+    "subLabel": "Reading · Theo Part",
+    "title": "Đề VSTEP Reading 05 — Part 1: Mathematics in Everyday Life",
+    "subtitle": "Đoạn đọc 1",
+    "source": "reading_listening",
+    "match": {
+      "table": "reading_submissions",
+      "testId": "vstep-reading-05",
+      "partId": "t219-p1"
+    },
+    "meta": "10 câu"
+  },
+  {
+    "id": "rdpart:vstep-reading-05:t219-p2",
+    "skill": "reading",
+    "subSkill": "rd_part",
+    "subLabel": "Reading · Theo Part",
+    "title": "Đề VSTEP Reading 05 — Part 2: The Korean Wave: How Much Did Government Investment Matter?",
+    "subtitle": "Đoạn đọc 2",
+    "source": "reading_listening",
+    "match": {
+      "table": "reading_submissions",
+      "testId": "vstep-reading-05",
+      "partId": "t219-p2"
+    },
+    "meta": "10 câu"
+  },
+  {
+    "id": "rdpart:vstep-reading-05:t219-p3",
+    "skill": "reading",
+    "subSkill": "rd_part",
+    "subLabel": "Reading · Theo Part",
+    "title": "Đề VSTEP Reading 05 — Part 3: The Race After School: Academic Pressure in East Asia",
+    "subtitle": "Đoạn đọc 3",
+    "source": "reading_listening",
+    "match": {
+      "table": "reading_submissions",
+      "testId": "vstep-reading-05",
+      "partId": "t219-p3"
+    },
+    "meta": "10 câu"
+  },
+  {
+    "id": "rdpart:vstep-reading-05:t219-p4",
+    "skill": "reading",
+    "subSkill": "rd_part",
+    "subLabel": "Reading · Theo Part",
+    "title": "Đề VSTEP Reading 05 — Part 4: Organic Goes Mainstream: Supermarkets and Shoppers",
+    "subtitle": "Đoạn đọc 4",
+    "source": "reading_listening",
+    "match": {
+      "table": "reading_submissions",
+      "testId": "vstep-reading-05",
+      "partId": "t219-p4"
+    },
+    "meta": "10 câu"
+  },
+  {
+    "id": "rdtest:vstep-reading-06",
+    "skill": "reading",
+    "subSkill": "rd_test",
+    "subLabel": "Reading · Full Test",
+    "title": "Đề VSTEP Reading 06",
+    "subtitle": "Full 4 bài đọc (40 câu)",
+    "source": "reading_listening",
+    "match": {
+      "table": "reading_submissions",
+      "testId": "vstep-reading-06",
+      "partId": "full",
+      "allPartIds": [
+        "t220-p1",
+        "t220-p2",
+        "t220-p3",
+        "t220-p4"
+      ]
+    },
+    "meta": "40 câu"
+  },
+  {
+    "id": "rdpart:vstep-reading-06:t220-p1",
+    "skill": "reading",
+    "subSkill": "rd_part",
+    "subLabel": "Reading · Theo Part",
+    "title": "Đề VSTEP Reading 06 — Part 1: Finding Our Way: Satellite Navigation in Daily Life",
+    "subtitle": "Đoạn đọc 1",
+    "source": "reading_listening",
+    "match": {
+      "table": "reading_submissions",
+      "testId": "vstep-reading-06",
+      "partId": "t220-p1"
+    },
+    "meta": "10 câu"
+  },
+  {
+    "id": "rdpart:vstep-reading-06:t220-p2",
+    "skill": "reading",
+    "subSkill": "rd_part",
+    "subLabel": "Reading · Theo Part",
+    "title": "Đề VSTEP Reading 06 — Part 2: The Developing Brain: Early Windows and Lifelong Change",
+    "subtitle": "Đoạn đọc 2",
+    "source": "reading_listening",
+    "match": {
+      "table": "reading_submissions",
+      "testId": "vstep-reading-06",
+      "partId": "t220-p2"
+    },
+    "meta": "10 câu"
+  },
+  {
+    "id": "rdpart:vstep-reading-06:t220-p3",
+    "skill": "reading",
+    "subSkill": "rd_part",
+    "subLabel": "Reading · Theo Part",
+    "title": "Đề VSTEP Reading 06 — Part 3: From Prosperity to Crisis: Europe in the Thirteenth and Fourteenth Centuries",
+    "subtitle": "Đoạn đọc 3",
+    "source": "reading_listening",
+    "match": {
+      "table": "reading_submissions",
+      "testId": "vstep-reading-06",
+      "partId": "t220-p3"
+    },
+    "meta": "10 câu"
+  },
+  {
+    "id": "rdpart:vstep-reading-06:t220-p4",
+    "skill": "reading",
+    "subSkill": "rd_part",
+    "subLabel": "Reading · Theo Part",
+    "title": "Đề VSTEP Reading 06 — Part 4: Living in the Shadow of Volcanoes",
+    "subtitle": "Đoạn đọc 4",
+    "source": "reading_listening",
+    "match": {
+      "table": "reading_submissions",
+      "testId": "vstep-reading-06",
+      "partId": "t220-p4"
+    },
+    "meta": "10 câu"
+  },
+  {
+    "id": "rdtest:vstep-reading-07",
+    "skill": "reading",
+    "subSkill": "rd_test",
+    "subLabel": "Reading · Full Test",
+    "title": "Đề VSTEP Reading 07",
+    "subtitle": "Full 4 bài đọc (40 câu)",
+    "source": "reading_listening",
+    "match": {
+      "table": "reading_submissions",
+      "testId": "vstep-reading-07",
+      "partId": "full",
+      "allPartIds": [
+        "t221-p1",
+        "t221-p2",
+        "t221-p3",
+        "t221-p4"
+      ]
+    },
+    "meta": "40 câu"
+  },
+  {
+    "id": "rdpart:vstep-reading-07:t221-p1",
+    "skill": "reading",
+    "subSkill": "rd_part",
+    "subLabel": "Reading · Theo Part",
+    "title": "Đề VSTEP Reading 07 — Part 1: The Samurai: Warriors of the Past, Symbols of the Present",
+    "subtitle": "Đoạn đọc 1",
+    "source": "reading_listening",
+    "match": {
+      "table": "reading_submissions",
+      "testId": "vstep-reading-07",
+      "partId": "t221-p1"
+    },
+    "meta": "10 câu"
+  },
+  {
+    "id": "rdpart:vstep-reading-07:t221-p2",
+    "skill": "reading",
+    "subSkill": "rd_part",
+    "subLabel": "Reading · Theo Part",
+    "title": "Đề VSTEP Reading 07 — Part 2: Moving On: How Social Media Migrates Across Generations",
+    "subtitle": "Đoạn đọc 2",
+    "source": "reading_listening",
+    "match": {
+      "table": "reading_submissions",
+      "testId": "vstep-reading-07",
+      "partId": "t221-p2"
+    },
+    "meta": "10 câu"
+  },
+  {
+    "id": "rdpart:vstep-reading-07:t221-p3",
+    "skill": "reading",
+    "subSkill": "rd_part",
+    "subLabel": "Reading · Theo Part",
+    "title": "Đề VSTEP Reading 07 — Part 3: Light, Melatonin and Sleep: Beyond the Screen",
+    "subtitle": "Đoạn đọc 3",
+    "source": "reading_listening",
+    "match": {
+      "table": "reading_submissions",
+      "testId": "vstep-reading-07",
+      "partId": "t221-p3"
+    },
+    "meta": "10 câu"
+  },
+  {
+    "id": "rdpart:vstep-reading-07:t221-p4",
+    "skill": "reading",
+    "subSkill": "rd_part",
+    "subLabel": "Reading · Theo Part",
+    "title": "Đề VSTEP Reading 07 — Part 4: Shielding the Ovary: Lessons from Mouse Research",
+    "subtitle": "Đoạn đọc 4",
+    "source": "reading_listening",
+    "match": {
+      "table": "reading_submissions",
+      "testId": "vstep-reading-07",
+      "partId": "t221-p4"
+    },
+    "meta": "10 câu"
+  },
+  {
+    "id": "rdtest:vstep-reading-08",
+    "skill": "reading",
+    "subSkill": "rd_test",
+    "subLabel": "Reading · Full Test",
+    "title": "Đề VSTEP Reading 08",
+    "subtitle": "Full 4 bài đọc (40 câu)",
+    "source": "reading_listening",
+    "match": {
+      "table": "reading_submissions",
+      "testId": "vstep-reading-08",
+      "partId": "full",
+      "allPartIds": [
+        "t223-p1",
+        "t223-p2",
+        "t223-p3",
+        "t223-p4"
+      ]
+    },
+    "meta": "40 câu"
+  },
+  {
+    "id": "rdpart:vstep-reading-08:t223-p1",
+    "skill": "reading",
+    "subSkill": "rd_part",
+    "subLabel": "Reading · Theo Part",
+    "title": "Đề VSTEP Reading 08 — Part 1: Sa Pa: Vietnam's Mountain Escape",
+    "subtitle": "Đoạn đọc 1",
+    "source": "reading_listening",
+    "match": {
+      "table": "reading_submissions",
+      "testId": "vstep-reading-08",
+      "partId": "t223-p1"
+    },
+    "meta": "10 câu"
+  },
+  {
+    "id": "rdpart:vstep-reading-08:t223-p2",
+    "skill": "reading",
+    "subSkill": "rd_part",
+    "subLabel": "Reading · Theo Part",
+    "title": "Đề VSTEP Reading 08 — Part 2: The Left-Handed Puzzle",
+    "subtitle": "Đoạn đọc 2",
+    "source": "reading_listening",
+    "match": {
+      "table": "reading_submissions",
+      "testId": "vstep-reading-08",
+      "partId": "t223-p2"
+    },
+    "meta": "10 câu"
+  },
+  {
+    "id": "rdpart:vstep-reading-08:t223-p3",
+    "skill": "reading",
+    "subSkill": "rd_part",
+    "subLabel": "Reading · Theo Part",
+    "title": "Đề VSTEP Reading 08 — Part 3: Burning Fields: Stubble Fires in Northern India",
+    "subtitle": "Đoạn đọc 3",
+    "source": "reading_listening",
+    "match": {
+      "table": "reading_submissions",
+      "testId": "vstep-reading-08",
+      "partId": "t223-p3"
+    },
+    "meta": "10 câu"
+  },
+  {
+    "id": "rdpart:vstep-reading-08:t223-p4",
+    "skill": "reading",
+    "subSkill": "rd_part",
+    "subLabel": "Reading · Theo Part",
+    "title": "Đề VSTEP Reading 08 — Part 4: The Naked Mole-Rat: Breaking the Rules of Mammalian Life",
+    "subtitle": "Đoạn đọc 4",
+    "source": "reading_listening",
+    "match": {
+      "table": "reading_submissions",
+      "testId": "vstep-reading-08",
+      "partId": "t223-p4"
+    },
+    "meta": "10 câu"
+  },
+  {
+    "id": "lsqt:ls-qtype-ls-qt-purpose",
+    "skill": "listening",
+    "subSkill": "ls_qt",
+    "subLabel": "Listening · Dạng câu hỏi",
+    "title": "Dạng 01: Mục đích & Ý chính",
+    "subtitle": "Luyện dạng Listening",
+    "source": "reading_listening",
+    "match": {
+      "table": "reading_submissions",
+      "testId": "ls-qtype-ls-qt-purpose",
+      "partId": "ls-practice"
+    },
+    "meta": "Luyện dạng"
+  },
+  {
+    "id": "lsqt:ls-qtype-ls-qt-action",
+    "skill": "listening",
+    "subSkill": "ls_qt",
+    "subLabel": "Listening · Dạng câu hỏi",
+    "title": "Dạng 02: Hướng dẫn & Hành động",
+    "subtitle": "Luyện dạng Listening",
+    "source": "reading_listening",
+    "match": {
+      "table": "reading_submissions",
+      "testId": "ls-qtype-ls-qt-action",
+      "partId": "ls-practice"
+    },
+    "meta": "Luyện dạng"
+  },
+  {
+    "id": "lsqt:ls-qtype-ls-qt-detail",
+    "skill": "listening",
+    "subSkill": "ls_qt",
+    "subLabel": "Listening · Dạng câu hỏi",
+    "title": "Dạng 03: Chi tiết & Bẫy đổi ý",
+    "subtitle": "Luyện dạng Listening",
+    "source": "reading_listening",
+    "match": {
+      "table": "reading_submissions",
+      "testId": "ls-qtype-ls-qt-detail",
+      "partId": "ls-practice"
+    },
+    "meta": "Luyện dạng"
+  },
+  {
+    "id": "lsqt:ls-qtype-ls-qt-location",
+    "skill": "listening",
+    "subSkill": "ls_qt",
+    "subLabel": "Listening · Dạng câu hỏi",
+    "title": "Dạng 04: Địa điểm, Giờ & Cách thức",
+    "subtitle": "Luyện dạng Listening",
+    "source": "reading_listening",
+    "match": {
+      "table": "reading_submissions",
+      "testId": "ls-qtype-ls-qt-location",
+      "partId": "ls-practice"
+    },
+    "meta": "Luyện dạng"
+  },
+  {
+    "id": "lsqt:ls-qtype-ls-qt-infer",
+    "skill": "listening",
+    "subSkill": "ls_qt",
+    "subLabel": "Listening · Dạng câu hỏi",
+    "title": "Dạng 05: Nhân vật, Nguyên nhân & Suy luận",
+    "subtitle": "Luyện dạng Listening",
+    "source": "reading_listening",
+    "match": {
+      "table": "reading_submissions",
+      "testId": "ls-qtype-ls-qt-infer",
+      "partId": "ls-practice"
+    },
+    "meta": "Luyện dạng"
+  },
+  {
+    "id": "lspart:ls-part-part-1",
+    "skill": "listening",
+    "subSkill": "ls_part",
+    "subLabel": "Listening · Theo Part",
+    "title": "Part 1 · Thông báo ngắn",
+    "subtitle": "Luyện đề Listening",
+    "source": "reading_listening",
+    "match": {
+      "table": "reading_submissions",
+      "testId": "ls-part-part-1",
+      "partId": "ls-practice"
+    },
+    "meta": "Luyện Part"
+  },
+  {
+    "id": "lspart:ls-part-part-2",
+    "skill": "listening",
+    "subSkill": "ls_part",
+    "subLabel": "Listening · Theo Part",
+    "title": "Part 2 · Hội thoại ngắn",
+    "subtitle": "Luyện đề Listening",
+    "source": "reading_listening",
+    "match": {
+      "table": "reading_submissions",
+      "testId": "ls-part-part-2",
+      "partId": "ls-practice"
+    },
+    "meta": "Luyện Part"
+  },
+  {
+    "id": "lspart:ls-part-part-3",
+    "skill": "listening",
+    "subSkill": "ls_part",
+    "subLabel": "Listening · Theo Part",
+    "title": "Part 3 · Bài nói & Bài giảng",
+    "subtitle": "Luyện đề Listening",
+    "source": "reading_listening",
+    "match": {
+      "table": "reading_submissions",
+      "testId": "ls-part-part-3",
+      "partId": "ls-practice"
+    },
+    "meta": "Luyện Part"
+  }
+]
+};

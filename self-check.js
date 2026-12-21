@@ -1,0 +1,101 @@
+const assert = require("assert");
+const fs = require("fs");
+const vm = require("vm");
+const path = require("path");
+
+const dir = __dirname;
+const ctx = { window: {}, console };
+ctx.globalThis = ctx;
+vm.runInNewContext(fs.readFileSync(path.join(dir, "catalog.js"), "utf8"), ctx);
+vm.runInNewContext(fs.readFileSync(path.join(dir, "app.js"), "utf8"), ctx);
+
+const core = ctx.window.__VSTEP_CM_CORE__;
+const catalog = ctx.window.VSTEP_CATALOG;
+
+// 1. Class parsing
+assert.deepEqual(core.parseFullNameAndClass("[CB221] Nguyễn Minh Anh"), {
+  className: "CB221",
+  fullName: "Nguyễn Minh Anh"
+});
+assert.deepEqual(core.parseFullNameAndClass("[onb106] Lê Thu Hà"), {
+  className: "ONB106",
+  fullName: "Lê Thu Hà"
+});
+assert.deepEqual(core.parseFullNameAndClass("Phạm Gia Huy"), {
+  className: "",
+  fullName: "Phạm Gia Huy"
+});
+
+// 1b. Excluded classes check
+["C1", "ONB102", "ONB104", "B210", "CB212"].forEach(c => {
+  assert.strictEqual(core.isExcludedClass(c), true, `Expected ${c} to be excluded`);
+  assert.ok(!catalog.DEFAULT_CLASSES.includes(c), `Did not expect ${c} in DEFAULT_CLASSES`);
+});
+assert.deepEqual(catalog.DEFAULT_CLASSES, ["CB221", "ONB106", "ONB105", "ONB204"]);
+
+// 1c. Fixed schedules (2026-12-21 is Monday / Thứ 2)
+const mon = new Date(2026, 11, 21, 15, 0, 0);
+assert.strictEqual(core.getDefaultSessionDateForClass("CB221", mon), "2026-12-21"); // Mon
+assert.strictEqual(core.getDefaultSessionDateForClass("ONB106", mon), "2026-12-21"); // Mon
+assert.strictEqual(core.getDefaultSessionDateForClass("ONB105", mon), "2026-12-19"); // Sat (most recent T3/5/7)
+assert.strictEqual(core.getDefaultSessionDateForClass("ONB204", mon), "2026-12-19"); // Sat
+assert.strictEqual(core.stepSessionDateForClass("CB221", "2026-12-21", 1), "2026-12-23"); // Mon -> Wed
+assert.strictEqual(core.stepSessionDateForClass("CB221", "2026-12-21", -1), "2026-12-18"); // Mon -> Fri
+assert.strictEqual(core.stepSessionDateForClass("ONB105", "2026-12-19", 1), "2026-12-22"); // Sat -> Tue
+
+// 2. Smart shorthand suggestions ("sp" -> Speaking Part 1/2/3 -> "ad" -> Advertising)
+const spOpts = core.querySuggestions("sp", "", catalog);
+const spSubIds = spOpts.filter(o => o.kind === "subskill").map(o => o.sub.id);
+assert.deepEqual(spSubIds, ["sp1", "sp2", "sp3"]);
+
+const adOpts = core.querySuggestions("ad", "sp1", catalog);
+assert.ok(adOpts.some(o => o.kind === "item" && o.item.id === "sp1:topic-advertising"), "Expected Advertising in sp1");
+
+const wrOpts = core.querySuggestions("wr", "", catalog);
+assert.deepEqual(wrOpts.filter(o => o.kind === "subskill").map(o => o.sub.id), ["wr1", "wr2"]);
+
+const lsOpts = core.querySuggestions("ls", "", catalog);
+assert.deepEqual(lsOpts.filter(o => o.kind === "subskill").map(o => o.sub.id), ["ls_qt", "ls_part"]);
+
+// 3. Homework status matching across Speaking, Writing, Reading, Listening, Custom
+const spHw = catalog.ITEMS.find(i => i.id === "sp1:topic-advertising");
+const wrHw = catalog.ITEMS.find(i => i.id === "wr:advice-1");
+const rdFullHw = catalog.ITEMS.find(i => i.id === "rdtest:vstep-reading-01");
+const lsHw = catalog.ITEMS.find(i => i.id === "lspart:ls-part-part-1");
+const customHw = { id: "custom-1", title: "Làm đề giấy số 3", match: null };
+
+const subs = {
+  speaking: [
+    { user_id: "u1", topic_id: "topic-advertising", question_id: "ads_q1", is_submitted: true, submitted_at: "2026-12-21T10:00:00Z" },
+    { user_id: "u1", topic_id: "topic-advertising", question_id: "ads_q2", is_submitted: true, submitted_at: "2026-12-21T10:05:00Z" },
+    { user_id: "u1", topic_id: "topic-advertising", question_id: "ads_q3", is_submitted: true, submitted_at: "2026-12-21T10:10:00Z" },
+    { user_id: "u2", topic_id: "topic-advertising", question_id: "ads_q1", is_submitted: true, submitted_at: "2026-12-21T10:00:00Z" }
+  ],
+  writing: [
+    { user_id: "u1", lesson_id: "advice-1", is_submitted: true, word_count: 150, submitted_at: "2026-12-21T11:00:00Z" }
+  ],
+  reading: [
+    { user_id: "u1", test_id: "vstep-reading-01", part_id: "full", score: 32, total: 40, score_10: 8.0, submitted_at: "2026-12-21T12:00:00Z" },
+    { user_id: "u2", test_id: "vstep-reading-01", part_id: "t199-p1", score: 8, total: 10, score_10: 8.0, submitted_at: "2026-12-21T12:00:00Z" },
+    { user_id: "u1", test_id: "ls-part-part-1", part_id: "ls-practice", score: 7, total: 8, score_10: 9.0, submitted_at: "2026-12-21T12:00:00Z" }
+  ]
+};
+
+assert.strictEqual(core.evaluateHomeworkStatus("u1", spHw, {}, subs).status, "done");
+assert.strictEqual(core.evaluateHomeworkStatus("u2", spHw, {}, subs).status, "partial");
+assert.strictEqual(core.evaluateHomeworkStatus("u3", spHw, {}, subs).status, "missing");
+
+assert.strictEqual(core.evaluateHomeworkStatus("u1", wrHw, {}, subs).status, "done");
+assert.strictEqual(core.evaluateHomeworkStatus("u2", wrHw, {}, subs).status, "missing");
+
+assert.strictEqual(core.evaluateHomeworkStatus("u1", rdFullHw, {}, subs).status, "done");
+assert.strictEqual(core.evaluateHomeworkStatus("u2", rdFullHw, {}, subs).status, "partial");
+assert.strictEqual(core.evaluateHomeworkStatus("u3", rdFullHw, {}, subs).status, "missing");
+
+assert.strictEqual(core.evaluateHomeworkStatus("u1", lsHw, {}, subs).status, "done");
+assert.strictEqual(core.evaluateHomeworkStatus("u2", lsHw, {}, subs).status, "missing");
+
+assert.strictEqual(core.evaluateHomeworkStatus("u1", customHw, { manual_completions: { "u1::custom-1": true } }, subs).status, "done");
+assert.strictEqual(core.evaluateHomeworkStatus("u2", customHw, { manual_completions: {} }, subs).status, "missing");
+
+console.log("ALL SELF-CHECKS PASSED!");
