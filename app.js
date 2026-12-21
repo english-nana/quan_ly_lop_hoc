@@ -1821,6 +1821,7 @@ grant select, insert, update, delete on table public.class_meta to authenticated
       }
 
       if (target.closest("#btn-refresh")) {
+        checkZaloBridgeHealth();
         await loadCloudData(false);
         showToast("Đã đồng bộ dữ liệu mới nhất.");
         return;
