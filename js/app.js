@@ -716,7 +716,7 @@
       <div class="sb-class-group ${isExpanded ? "expanded" : ""} ${isActiveClass ? "active-class" : ""}">
         <button type="button" class="sb-class-btn" data-toggle-class="${escapeHtml(c)}">
           <span class="sb-class-left">
-            <span class="sb-chevron">▶</span>
+            <svg class="sb-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
             <span>${escapeHtml(c)}</span>
           </span>
           <span class="sb-count">${stuCount} HV</span>
@@ -754,8 +754,6 @@
   function renderSidebar(classes) {
     const riverClasses = classes.filter(c => !isExtraClass(c));
     const extraClasses = classes.filter(c => isExtraClass(c));
-    const activeIsIelts = isIeltsClass(state.activeClass);
-    const showConnectFooter = activeIsIelts ? !state.ieltsConnected : !state.cloudConnected;
 
     return `
       <aside class="sidebar ${state.mobileSidebarOpen ? "open" : ""}">
@@ -794,9 +792,8 @@
             class="sb-add-class-btn ${state.activeTab === "links" && state.linksGroup === "ielts" ? "active" : ""}"
             data-open-links="ielts"
           >Link bài giảng IELTS</button>
-          ${showConnectFooter ? (activeIsIelts
-            ? `<button type="button" class="btn btn-sm btn-full" id="btn-connect-ielts" title="Kết nối 1 lần để tự động lấy danh sách học viên và bài nộp từ 2 web IELTS">Đồng bộ bài nộp IELTS</button>`
-            : `<button type="button" class="btn btn-sm btn-full" id="btn-connect-cloud" title="Kết nối 1 lần để tự động lấy danh sách học viên và bài nộp từ 3 web VSTEP">Đồng bộ bài nộp VSTEP</button>`) : ""}
+          ${!state.cloudConnected ? `<button type="button" class="btn btn-sm btn-full" id="btn-connect-cloud" title="Kết nối 1 lần để tự động lấy danh sách học viên và bài nộp từ 3 web VSTEP">Đồng bộ bài nộp VSTEP</button>` : ""}
+          ${!state.ieltsConnected ? `<button type="button" class="btn btn-sm btn-full" id="btn-connect-ielts" title="Kết nối 1 lần để tự động lấy danh sách học viên và bài nộp từ 2 web IELTS">Đồng bộ bài nộp IELTS</button>` : ""}
         </div>
       </aside>
       <div class="sidebar-backdrop ${state.mobileSidebarOpen ? "open" : ""}" id="sidebar-backdrop"></div>
