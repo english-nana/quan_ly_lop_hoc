@@ -1276,8 +1276,11 @@
           <div class="selected-items">
             ${items.map((it, idx) => `
               <div class="selected-item-row">
-                ${renderSkillTag(it.skill, it.subLabel)}
-                <span class="selected-item-label">${escapeHtml(it.title)}</span>
+                <div class="selected-item-main">
+                  ${renderSkillTag(it.skill, it.subLabel)}
+                  <span class="selected-item-label">${escapeHtml(it.title)}</span>
+                </div>
+                <button type="button" class="icon-btn" data-remove-item="${field}:${idx}" title="Xóa">✕</button>
                 ${field === "learned" ? `
                   <input
                     type="text"
@@ -1287,7 +1290,6 @@
                     placeholder="Nội dung chi tiết (tùy chọn)..."
                   />
                 ` : ""}
-                <button type="button" class="icon-btn" data-remove-item="${field}:${idx}" title="Xóa">✕</button>
               </div>
             `).join("")}
           </div>
@@ -1425,7 +1427,7 @@
     const sched = getClassSchedule(state.activeClass);
 
     return `
-      <div class="log-top-grid">
+      <div class="log-grid-row">
         ${renderIosCalendarWidget(f.sessionDate, sched)}
         ${renderSmartPickerBlock(
           "learned",
@@ -1437,7 +1439,7 @@
         )}
       </div>
 
-      <div class="log-hw-grid">
+      <div class="log-grid-row">
         ${renderSmartPickerBlock(
           "homework",
           "2. Bài tập về nhà",
@@ -1457,7 +1459,6 @@
             <div class="preset-row">
               <button type="button" class="shortcut-btn" data-deadline-preset="nextclass">Buổi kế tiếp (${getClassDeadlineHour(state.activeClass)}:00)</button>
               <button type="button" class="shortcut-btn" data-deadline-preset="tomorrow">Ngày mai (${getClassDeadlineHour(state.activeClass)}:00)</button>
-              <button type="button" class="shortcut-btn" data-deadline-preset="2days">+2 ngày (${getClassDeadlineHour(state.activeClass)}:00)</button>
               <button type="button" class="shortcut-btn" data-deadline-preset="sunday">Chủ nhật (${getClassDeadlineHour(state.activeClass)}:00)</button>
             </div>
           </div>
@@ -1959,7 +1960,6 @@ grant select, insert, update, delete on table public.class_meta to authenticated
         }
         const d = new Date();
         if (kind === "tomorrow") d.setDate(d.getDate() + 1);
-        else if (kind === "2days") d.setDate(d.getDate() + 2);
         else if (kind === "sunday") {
           const add = (7 - d.getDay()) % 7 || 7;
           d.setDate(d.getDate() + add);
