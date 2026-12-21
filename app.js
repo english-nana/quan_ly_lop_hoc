@@ -1642,7 +1642,7 @@
       <div class="card">
         <div class="card-header">
           <div class="card-title">
-            4. Điểm danh — Ghi chú học viên vắng
+            4. Điểm danh
             ${absentIds.length > 0
               ? `<span class="absent-tag">Vắng ${absentIds.length}/${students.length}</span>`
               : `<span class="status-badge done">Đủ lớp (${students.length})</span>`}
@@ -1664,17 +1664,17 @@
                         <span class="attendance-idx">${idx + 1}.</span>
                         <span class="attendance-name" title="${escapeHtml(st.name)}">${escapeHtml(st.name)}</span>
                       </span>
+                      ${isAbsent ? `
+                        <input
+                          type="text"
+                          class="attendance-reason"
+                          data-absent-reason="${escapeHtml(st.id)}"
+                          value="${escapeHtml(reason)}"
+                          placeholder="Lý do..."
+                        />
+                      ` : ""}
                       <span class="attendance-pill">${isAbsent ? "Vắng" : "Có mặt"}</span>
                     </div>
-                    ${isAbsent ? `
-                      <input
-                        type="text"
-                        class="attendance-reason"
-                        data-absent-reason="${escapeHtml(st.id)}"
-                        value="${escapeHtml(reason)}"
-                        placeholder="Lý do vắng (VD: Xin phép)..."
-                      />
-                    ` : ""}
                   </div>
                 `;
               }).join("")}
@@ -2168,9 +2168,9 @@ grant select, insert, update, delete on table public.class_meta to authenticated
         return;
       }
 
-      // Attendance toggle
+      // Attendance toggle (ignore clicks inside the inline reason input)
       const absToggle = target.closest("[data-toggle-absent]");
-      if (absToggle) {
+      if (absToggle && !target.closest("[data-absent-reason]")) {
         const stId = absToggle.getAttribute("data-toggle-absent");
         const stName = absToggle.getAttribute("data-absent-name");
         if (state.form.absentMap[stId]) {
