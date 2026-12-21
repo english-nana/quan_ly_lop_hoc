@@ -1376,12 +1376,14 @@
 
     for (const endpoint of ZALO_BRIDGE_ENDPOINTS) {
       try {
-        const resp = await fetch(endpoint, {
+        const opts = {
           method: "POST",
           // text/plain avoids unnecessary CORS preflight while server still parses JSON
           headers: { "Content-Type": "text/plain;charset=UTF-8" },
           body: bodyText
-        });
+        };
+        if (endpoint.startsWith("http://")) opts.targetAddressSpace = "loopback";
+        const resp = await fetch(endpoint, opts);
         lastNetworkError = false;
         const data = await resp.json().catch(() => ({}));
         if (resp.ok && data.ok) {
@@ -1421,7 +1423,8 @@
         : ["http://localhost:4891/health", "http://127.0.0.1:4891/health"];
     for (const url of healthUrls) {
       try {
-        const resp = await fetch(url);
+        const opts = url.startsWith("http://") ? { targetAddressSpace: "loopback" } : {};
+        const resp = await fetch(url, opts);
         if (resp.ok) {
           state.zaloBridgeOk = true;
           render();
