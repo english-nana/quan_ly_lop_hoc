@@ -1297,19 +1297,24 @@ button {
   color: #94a3b8;
 }
 
-.ios-cal-cell:hover {
+.ios-cal-cell:hover:not(.today):not(.selected) {
   background: var(--surface-alt);
 }
 
-.ios-cal-cell.today:not(.selected) {
-  color: #f04438;
-  font-weight: 800;
-}
-
-.ios-cal-cell.selected {
+.ios-cal-cell.today {
   background: #f04438;
   color: #ffffff;
   font-weight: 700;
+}
+
+.ios-cal-cell.selected:not(.today) {
+  background: #0f172a;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.ios-cal-cell.today.selected {
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px #0f172a;
 }
 
 .schedule-tag {
