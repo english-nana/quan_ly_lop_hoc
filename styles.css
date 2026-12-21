@@ -156,13 +156,11 @@ button {
 
 .brand-title {
   font-size: 14.5px;
-  font-weight: 800;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.015em;
   line-height: 1.2;
-}
-
-.brand-sub {
-  font-size: 11px;
-  color: var(--text-soft);
+  white-space: nowrap;
 }
 
 .sidebar-nav {

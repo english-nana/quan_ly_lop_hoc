@@ -993,11 +993,14 @@
       <aside class="sidebar ${state.mobileSidebarOpen ? "open" : ""}">
         <div class="sidebar-header">
           <div class="brand">
-            <div class="brand-mark">VS</div>
-            <div>
-              <div class="brand-title">Quản lý Lớp VSTEP</div>
-              <div class="brand-sub">Speaking · Writing · R&amp;L</div>
+            <div class="brand-mark" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="3" width="20" height="14" rx="2.5"></rect>
+                <path d="M6.5 12l3.5-3.5 3 3 4.5-4.5"></path>
+                <path d="M8 21h8M12 17v4"></path>
+              </svg>
             </div>
+            <div class="brand-title">QUẢN LÝ LỚP HỌC</div>
           </div>
         </div>
 
@@ -1889,7 +1892,6 @@ grant select, insert, update, delete on table public.class_meta to authenticated
               <button type="button" class="mobile-menu-btn" id="btn-mobile-menu">☰</button>
               <span class="main-class-badge">${escapeHtml(state.activeClass)}</span>
               <span class="main-page-title">${escapeHtml(TAB_TITLES[state.activeTab] || "")}</span>
-              ${getClassSchedule(state.activeClass) ? `<span class="schedule-tag">${escapeHtml(getClassSchedule(state.activeClass).label)}</span>` : ""}
               ${getClassSchedule(state.activeClass) && getClassSchedule(state.activeClass).stage === "foundation" ? `<span class="schedule-tag" style="background:#F0FDFA;color:#0F766E;">Foundation</span>` : ""}
             </div>
             <div class="main-sub-meta">
