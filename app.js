@@ -144,7 +144,7 @@
     return `${DAY_NAMES_VI[d.getDay()]}, ${formatDateVi(isoDate)}`;
   }
 
-  function querySuggestions(query, activeSubSkillId, catalogObj) {
+  function querySuggestions(query, activeSubSkillId, catalogObj, activeGroupId) {
     const cat = catalogObj || CATALOG;
     const q = normalizeText(query);
     const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
@@ -160,7 +160,7 @@
 
       if (q.length >= 2) {
         const directItems = (cat.ITEMS || []).filter(it => {
-          const hay = normalizeText([it.subLabel, it.title, it.subtitle, it.id].join(" "));
+          const hay = normalizeText([it.subLabel, it.groupLabel || "", it.title, it.subtitle, it.id].join(" "));
           return tokens.every(t => hay.includes(t));
         }).slice(0, 8);
         directItems.forEach(item => results.push({ kind: "item", item }));
@@ -172,8 +172,43 @@
     }
 
     const subObj = (cat.SUBSKILLS || []).find(s => s.id === activeSubSkillId);
+    const groupsForSub = (cat.SUBSKILL_GROUPS || []).filter(g => g.subSkill === activeSubSkillId);
+
+    // Stage 2 (for subskills with groups, e.g. Writing Task 1 -> 7 dạng thư)
+    if (groupsForSub.length > 0 && !activeGroupId) {
+      const groupMatches = groupsForSub.filter(g => {
+        if (!q) return true;
+        const hay = normalizeText([g.label, g.desc, ...(g.aliases || [])].join(" "));
+        return tokens.every(t => hay.includes(t));
+      });
+      groupMatches.forEach(group => results.push({ kind: "group", group, sub: subObj }));
+
+      if (q.length >= 2) {
+        const directInSub = (cat.ITEMS || []).filter(it => {
+          if (it.subSkill !== activeSubSkillId) return false;
+          const hay = normalizeText([it.groupLabel || "", it.title, it.subtitle, it.id].join(" "));
+          return tokens.every(t => hay.includes(t));
+        }).slice(0, 8);
+        directInSub.forEach(item => results.push({ kind: "item", item }));
+      }
+
+      if (query.trim().length >= 1) {
+        results.push({
+          kind: "custom",
+          label: query.trim(),
+          subSkill: subObj ? subObj.id : "",
+          skill: subObj ? subObj.skill : "other",
+          subLabel: subObj ? subObj.label : "Khác"
+        });
+      }
+      return results;
+    }
+
+    // Stage 3 (specific items inside subSkill or subSkill + group)
+    const activeGrp = activeGroupId ? groupsForSub.find(g => g.id === activeGroupId) : null;
     const filtered = (cat.ITEMS || []).filter(it => {
       if (it.subSkill !== activeSubSkillId) return false;
+      if (activeGroupId && it.group !== activeGroupId) return false;
       if (!q) return true;
       const hay = normalizeText([it.title, it.subtitle, it.meta, it.id].join(" "));
       return tokens.every(t => hay.includes(t));
@@ -186,7 +221,7 @@
         label: query.trim(),
         subSkill: subObj ? subObj.id : "",
         skill: subObj ? subObj.skill : "other",
-        subLabel: subObj ? subObj.label : "Khác"
+        subLabel: activeGrp && subObj ? `${subObj.label} · ${activeGrp.label}` : (subObj ? subObj.label : "Khác")
       });
     }
     return results;
@@ -416,8 +451,8 @@
     calViewYm: "", // "YYYY-MM" override when browsing months in iOS calendar widget
 
     pickers: {
-      learned: { subSkill: "", query: "", open: false, hi: 0 },
-      homework: { subSkill: "", query: "", open: false, hi: 0 }
+      learned: { subSkill: "", group: "", query: "", open: false, hi: 0 },
+      homework: { subSkill: "", group: "", query: "", open: false, hi: 0 }
     },
 
     toast: ""
@@ -703,7 +738,7 @@
       match: itemObj.match || null
     };
     state.form[listKey].push(entry);
-    state.pickers[field] = { subSkill: "", query: "", open: false, hi: 0 };
+    state.pickers[field] = { subSkill: "", group: "", query: "", open: false, hi: 0 };
     render();
   }
 
@@ -711,6 +746,17 @@
     if (!opt) return;
     if (opt.kind === "subskill") {
       state.pickers[field].subSkill = opt.sub.id;
+      state.pickers[field].group = "";
+      state.pickers[field].query = "";
+      state.pickers[field].open = true;
+      state.pickers[field].hi = 0;
+      render();
+      const inp = document.getElementById(`picker-input-${field}`);
+      if (inp) inp.focus();
+      return;
+    }
+    if (opt.kind === "group") {
+      state.pickers[field].group = opt.group.id;
       state.pickers[field].query = "";
       state.pickers[field].open = true;
       state.pickers[field].hi = 0;
@@ -743,15 +789,19 @@
   function buildDropdownHtml(field) {
     const pk = state.pickers[field];
     if (!pk.open) return "";
-    const opts = querySuggestions(pk.query, pk.subSkill, CATALOG);
+    const opts = querySuggestions(pk.query, pk.subSkill, CATALOG, pk.group);
     if (opts.length === 0) {
       return `<div class="smart-dropdown"><div class="smart-dropdown-header">Không có gợi ý — gõ tự do rồi nhấn Enter</div></div>`;
     }
     if (pk.hi >= opts.length) pk.hi = 0;
     const subObj = pk.subSkill ? CATALOG.SUBSKILLS.find(s => s.id === pk.subSkill) : null;
-    const header = subObj
-      ? `Chọn chủ đề / bài học trong ${escapeHtml(subObj.label)} (Enter để chọn)`
-      : `Gõ mã nhanh: fn, sp, wr, rd, ls hoặc tên bài học`;
+    const grpObj = pk.group ? (CATALOG.SUBSKILL_GROUPS || []).find(g => g.id === pk.group) : null;
+    const hasGroups = Boolean(pk.subSkill && (CATALOG.SUBSKILL_GROUPS || []).some(g => g.subSkill === pk.subSkill));
+    const header = grpObj
+      ? `Chọn đề cụ thể trong ${escapeHtml(grpObj.label)} (Enter để chọn)`
+      : (subObj
+          ? (hasGroups ? `Chọn dạng thư trong ${escapeHtml(subObj.label)}` : `Chọn chủ đề / bài học trong ${escapeHtml(subObj.label)} (Enter để chọn)`)
+          : `Gõ mã nhanh: fn, sp, wr, rd, ls hoặc tên bài học`);
 
     return `
       <div class="smart-dropdown">
@@ -769,11 +819,22 @@
               </button>
             `;
           }
+          if (opt.kind === "group") {
+            return `
+              <button type="button" class="smart-option ${hiClass}" data-picker-opt="${field}" data-opt-idx="${idx}">
+                <div class="smart-option-main">
+                  ${renderSkillTag(opt.sub ? opt.sub.skill : "writing", opt.group.label)}
+                  <span class="smart-option-sub">${escapeHtml(opt.group.desc)}</span>
+                </div>
+                <span class="smart-option-meta">Chọn →</span>
+              </button>
+            `;
+          }
           if (opt.kind === "item") {
             return `
               <button type="button" class="smart-option ${hiClass}" data-picker-opt="${field}" data-opt-idx="${idx}">
                 <div class="smart-option-main">
-                  ${!pk.subSkill ? renderSkillTag(opt.item.skill, opt.item.subLabel) : ""}
+                  ${!pk.subSkill || (hasGroups && !pk.group) ? renderSkillTag(opt.item.skill, opt.item.groupLabel || opt.item.subLabel) : ""}
                   <div>
                     <div class="smart-option-title">${escapeHtml(opt.item.title)}</div>
                     ${opt.item.subtitle ? `<div class="smart-option-sub">${escapeHtml(opt.item.subtitle)}</div>` : ""}
@@ -1089,9 +1150,13 @@
   function renderSmartPickerBlock(field, title, placeholder, items) {
     const pk = state.pickers[field];
     const subObj = pk.subSkill ? CATALOG.SUBSKILLS.find(s => s.id === pk.subSkill) : null;
-    const effectivePlaceholder = subObj
-      ? `Gõ tên chủ đề / bài trong ${subObj.label}...`
-      : (items.length > 0 ? `+ Thêm mục tiếp theo (gõ sp, wr, rd, ls hoặc tự nhập)...` : placeholder);
+    const grpObj = pk.group ? (CATALOG.SUBSKILL_GROUPS || []).find(g => g.id === pk.group) : null;
+    const hasGroups = Boolean(pk.subSkill && (CATALOG.SUBSKILL_GROUPS || []).some(g => g.subSkill === pk.subSkill));
+    const effectivePlaceholder = grpObj
+      ? `Chọn đề cụ thể trong ${grpObj.label}...`
+      : (subObj
+          ? (hasGroups ? `Gõ tên dạng thư hoặc tên đề trong ${subObj.label}...` : `Gõ tên chủ đề / bài trong ${subObj.label}...`)
+          : (items.length > 0 ? `+ Thêm mục tiếp theo (gõ sp, wr, rd, ls hoặc tự nhập)...` : placeholder));
 
     return `
       <div class="card">
@@ -1108,6 +1173,12 @@
               <span class="smart-step-chip">
                 ${escapeHtml(subObj.label)}
                 <button type="button" data-clear-sub="${field}" aria-label="Bỏ chọn">×</button>
+              </span>
+            ` : ""}
+            ${grpObj ? `
+              <span class="smart-step-chip">
+                ${escapeHtml(grpObj.label)}
+                <button type="button" data-clear-group="${field}" aria-label="Bỏ dạng">×</button>
               </span>
             ` : ""}
             <input
@@ -1683,7 +1754,7 @@ grant select, insert, update, delete on table public.class_meta to authenticated
         const field = optBtn.getAttribute("data-picker-opt");
         const idx = Number(optBtn.getAttribute("data-opt-idx"));
         const pk = state.pickers[field];
-        const opts = querySuggestions(pk.query, pk.subSkill, CATALOG);
+        const opts = querySuggestions(pk.query, pk.subSkill, CATALOG, pk.group);
         selectPickerOption(field, opts[idx]);
         return;
       }
@@ -1692,6 +1763,20 @@ grant select, insert, update, delete on table public.class_meta to authenticated
       if (clearSub) {
         const field = clearSub.getAttribute("data-clear-sub");
         state.pickers[field].subSkill = "";
+        state.pickers[field].group = "";
+        state.pickers[field].query = "";
+        state.pickers[field].open = true;
+        state.pickers[field].hi = 0;
+        render();
+        const inp = document.getElementById(`picker-input-${field}`);
+        if (inp) inp.focus();
+        return;
+      }
+
+      const clearGroup = target.closest("[data-clear-group]");
+      if (clearGroup) {
+        const field = clearGroup.getAttribute("data-clear-group");
+        state.pickers[field].group = "";
         state.pickers[field].query = "";
         state.pickers[field].open = true;
         state.pickers[field].hi = 0;
@@ -1947,7 +2032,7 @@ grant select, insert, update, delete on table public.class_meta to authenticated
       if (!inp) return;
       const field = inp.getAttribute("data-picker-input");
       const pk = state.pickers[field];
-      const opts = querySuggestions(pk.query, pk.subSkill, CATALOG);
+      const opts = querySuggestions(pk.query, pk.subSkill, CATALOG, pk.group);
 
       if (e.key === "ArrowDown") {
         e.preventDefault();
@@ -1965,8 +2050,9 @@ grant select, insert, update, delete on table public.class_meta to authenticated
       } else if (e.key === "Escape") {
         pk.open = false;
         updateDropdownInPlace(field);
-      } else if (e.key === "Backspace" && !pk.query && pk.subSkill) {
-        pk.subSkill = "";
+      } else if (e.key === "Backspace" && !pk.query && (pk.group || pk.subSkill)) {
+        if (pk.group) pk.group = "";
+        else pk.subSkill = "";
         pk.open = true;
         pk.hi = 0;
         render();

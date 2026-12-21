@@ -54,6 +54,14 @@ assert.ok(adOpts.some(o => o.kind === "item" && o.item.id === "sp1:topic-adverti
 const wrOpts = core.querySuggestions("wr", "", catalog);
 assert.deepEqual(wrOpts.filter(o => o.kind === "subskill").map(o => o.sub.id), ["wr1", "wr2"]);
 
+// 3-step Writing Task 1 -> Dạng thư -> Đề cụ thể
+const wr1Groups = core.querySuggestions("", "wr1", catalog, "");
+assert.strictEqual(wr1Groups.filter(o => o.kind === "group").length, 7);
+const wr1AdviceItems = core.querySuggestions("", "wr1", catalog, "wr1_advice");
+assert.strictEqual(wr1AdviceItems.length, 5);
+assert.strictEqual(wr1AdviceItems[0].item.id, "wr:advice-1");
+assert.strictEqual(wr1AdviceItems[0].item.subLabel, "Writing Task 1 · Thư khuyên / đề xuất");
+
 const lsOpts = core.querySuggestions("ls", "", catalog);
 assert.deepEqual(lsOpts.filter(o => o.kind === "subskill").map(o => o.sub.id), ["ls_qt", "ls_part"]);
 
