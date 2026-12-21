@@ -747,15 +747,6 @@
     return true;
   }
 
-  async function deleteSessionById(sessionId) {
-    state.sessions = state.sessions.filter(s => s.id !== sessionId);
-    saveLocalJson(LS_SESSIONS_KEY, state.sessions);
-    if (state.cloudConnected && state.cloudSessionsReady) {
-      const client = getClient();
-      await client.from("class_sessions").delete().eq("id", sessionId);
-    }
-  }
-
   async function persistClassMeta(classCode) {
     const meta = state.classMeta[classCode] || { display_note: "", extra_students: [] };
     state.classMeta[classCode] = meta;
@@ -1434,38 +1425,41 @@
     const sched = getClassSchedule(state.activeClass);
 
     return `
-      ${renderIosCalendarWidget(f.sessionDate, sched)}
+      <div class="log-top-grid">
+        ${renderIosCalendarWidget(f.sessionDate, sched)}
+        ${renderSmartPickerBlock(
+          "learned",
+          "1. Nội dung đã học",
+          sched && sched.stage === "foundation"
+            ? "VD: gõ 'fn' hoặc 'danh tu', 'cau don', 'menh de'..."
+            : "VD: gõ 'sp' -> chọn Speaking Part 1 -> gõ 'advertising'...",
+          f.learnedItems
+        )}
+      </div>
 
-      ${renderSmartPickerBlock(
-        "learned",
-        "1. Nội dung đã học",
-        sched && sched.stage === "foundation"
-          ? "VD: gõ 'fn' hoặc 'danh tu', 'cau don', 'menh de'..."
-          : "VD: gõ 'sp' -> chọn Speaking Part 1 -> gõ 'advertising'...",
-        f.learnedItems
-      )}
+      <div class="log-hw-grid">
+        ${renderSmartPickerBlock(
+          "homework",
+          "2. Bài tập về nhà",
+          sched && sched.stage === "foundation"
+            ? "VD: gõ 'fn' chọn bài Foundation (check thủ công ở Tiến độ bài tập)..."
+            : "VD: gõ 'sp', 'wr', 'rd', 'ls' để giao bài trên hệ thống VSTEP...",
+          f.homeworkItems
+        )}
 
-      ${renderSmartPickerBlock(
-        "homework",
-        "2. Bài tập về nhà",
-        sched && sched.stage === "foundation"
-          ? "VD: gõ 'fn' chọn bài Foundation (check thủ công ở Tiến độ bài tập)..."
-          : "VD: gõ 'sp', 'wr', 'rd', 'ls' để giao bài trên hệ thống VSTEP...",
-        f.homeworkItems
-      )}
-
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title">3. Hạn chót bài tập</div>
-        </div>
-        <div class="field" style="max-width:360px;">
-          <label for="inp-deadline-at">Ngày &amp; giờ hạn chót (mặc định ${getClassDeadlineHour(state.activeClass)}:00)</label>
-          <input type="datetime-local" id="inp-deadline-at" class="input" value="${escapeHtml(f.deadlineAt)}" />
-          <div class="preset-row">
-            <button type="button" class="shortcut-btn" data-deadline-preset="nextclass">Buổi kế tiếp (${getClassDeadlineHour(state.activeClass)}:00)</button>
-            <button type="button" class="shortcut-btn" data-deadline-preset="tomorrow">Ngày mai (${getClassDeadlineHour(state.activeClass)}:00)</button>
-            <button type="button" class="shortcut-btn" data-deadline-preset="2days">+2 ngày (${getClassDeadlineHour(state.activeClass)}:00)</button>
-            <button type="button" class="shortcut-btn" data-deadline-preset="sunday">Chủ nhật (${getClassDeadlineHour(state.activeClass)}:00)</button>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">3. Hạn chót bài tập</div>
+          </div>
+          <div class="field">
+            <label for="inp-deadline-at">Ngày &amp; giờ hạn chót (mặc định ${getClassDeadlineHour(state.activeClass)}:00)</label>
+            <input type="datetime-local" id="inp-deadline-at" class="input" value="${escapeHtml(f.deadlineAt)}" />
+            <div class="preset-row">
+              <button type="button" class="shortcut-btn" data-deadline-preset="nextclass">Buổi kế tiếp (${getClassDeadlineHour(state.activeClass)}:00)</button>
+              <button type="button" class="shortcut-btn" data-deadline-preset="tomorrow">Ngày mai (${getClassDeadlineHour(state.activeClass)}:00)</button>
+              <button type="button" class="shortcut-btn" data-deadline-preset="2days">+2 ngày (${getClassDeadlineHour(state.activeClass)}:00)</button>
+              <button type="button" class="shortcut-btn" data-deadline-preset="sunday">Chủ nhật (${getClassDeadlineHour(state.activeClass)}:00)</button>
+            </div>
           </div>
         </div>
       </div>
@@ -1571,11 +1565,15 @@
                     ? `<span class="absent-tag">Vắng ${absents.length}: ${absents.map(a => escapeHtml(a.name) + (a.reason ? ` (${escapeHtml(a.reason)})` : "")).join(", ")}</span>`
                     : `<span class="status-badge done">Đủ lớp</span>`}
                 </div>
-                <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                  <button type="button" class="btn btn-sm btn-primary" data-copy-summary="${escapeHtml(s.id)}">Copy dặn dò</button>
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <button type="button" class="copy-icon-btn" data-copy-summary="${escapeHtml(s.id)}" title="Copy dặn dò" aria-label="Copy dặn dò">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                    </svg>
+                  </button>
                   <button type="button" class="btn btn-sm" data-view-session-progress="${escapeHtml(s.id)}">Xem tiến độ</button>
                   <button type="button" class="btn btn-sm" data-edit-session="${escapeHtml(s.id)}">Sửa</button>
-                  <button type="button" class="btn btn-sm btn-danger" data-delete-session="${escapeHtml(s.id)}">Xóa</button>
                 </div>
               </div>
 
@@ -2044,16 +2042,6 @@ grant select, insert, update, delete on table public.class_meta to authenticated
           state.activeTab = "log";
           render();
           window.scrollTo(0, 0);
-        }
-        return;
-      }
-
-      const delBtn = target.closest("[data-delete-session]");
-      if (delBtn) {
-        if (window.confirm("Xóa buổi dạy này?")) {
-          await deleteSessionById(delBtn.getAttribute("data-delete-session"));
-          render();
-          showToast("Đã xóa buổi dạy.");
         }
         return;
       }
