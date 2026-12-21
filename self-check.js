@@ -43,6 +43,20 @@ assert.strictEqual(core.stepSessionDateForClass("CB221", "2026-12-21", 1), "2026
 assert.strictEqual(core.stepSessionDateForClass("CB221", "2026-12-21", -1), "2026-12-18"); // Mon -> Fri
 assert.strictEqual(core.stepSessionDateForClass("ONB105", "2026-12-19", 1), "2026-12-22"); // Sat -> Tue
 
+// 1d. Per-class fixed deadline hours & deadline visibility check
+assert.strictEqual(core.getClassDeadlineHour("CB221"), 18);
+assert.strictEqual(core.getClassDeadlineHour("ONB106"), 20);
+assert.strictEqual(core.getClassDeadlineHour("ONB105"), 17);
+assert.strictEqual(core.getClassDeadlineHour("ONB204"), 19);
+assert.strictEqual(core.getDefaultDeadlineForSession("CB221", "2026-12-21"), "2026-12-23T18:00");
+assert.strictEqual(core.getDefaultDeadlineForSession("ONB106", "2026-12-21"), "2026-12-23T20:00");
+assert.strictEqual(core.getDefaultDeadlineForSession("ONB105", "2026-12-22"), "2026-12-24T17:00");
+assert.strictEqual(core.getDefaultDeadlineForSession("ONB204", "2026-12-22"), "2026-12-24T19:00");
+
+const dl = new Date(2026, 11, 23, 18, 0, 0).toISOString();
+assert.strictEqual(core.isPastDeadline(dl, new Date(2026, 11, 23, 17, 59, 0).getTime()), false);
+assert.strictEqual(core.isPastDeadline(dl, new Date(2026, 11, 23, 18, 0, 0).getTime()), true);
+
 // 2. Smart shorthand suggestions ("sp" -> Speaking Part 1/2/3 -> "ad" -> Advertising)
 const spOpts = core.querySuggestions("sp", "", catalog);
 const spSubIds = spOpts.filter(o => o.kind === "subskill").map(o => o.sub.id);

@@ -20,7 +20,8 @@ window.VSTEP_CATALOG = {
         3,
         5
       ],
-      "label": "Thứ 2, 4, 6"
+      "label": "Thứ 2, 4, 6",
+      "deadlineHour": 18
     },
     "ONB106": {
       "days": [
@@ -29,6 +30,7 @@ window.VSTEP_CATALOG = {
         5
       ],
       "label": "Thứ 2, 4, 6",
+      "deadlineHour": 20,
       "stage": "foundation"
     },
     "ONB105": {
@@ -38,6 +40,7 @@ window.VSTEP_CATALOG = {
         6
       ],
       "label": "Thứ 3, 5, 7",
+      "deadlineHour": 17,
       "stage": "foundation"
     },
     "ONB204": {
@@ -46,7 +49,8 @@ window.VSTEP_CATALOG = {
         4,
         6
       ],
-      "label": "Thứ 3, 5, 7"
+      "label": "Thứ 3, 5, 7",
+      "deadlineHour": 19
     }
   },
   "CLASS_ROSTERS": {

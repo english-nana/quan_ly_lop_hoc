@@ -124,18 +124,24 @@
     return toIsoDate(d);
   }
 
-  // Default deadline: 22:00 on the day before the next scheduled class day
+  function getClassDeadlineHour(classCode) {
+    const sched = getClassSchedule(classCode);
+    return sched && typeof sched.deadlineHour === "number" ? sched.deadlineHour : 22;
+  }
+
+  // Default deadline: class's fixed deadlineHour on the next scheduled class day
   function getDefaultDeadlineForSession(classCode, sessionIso) {
     const nextClassIso = stepSessionDateForClass(classCode, sessionIso, 1);
     const d = parseIsoDateLocal(nextClassIso);
-    const sched = getClassSchedule(classCode);
-    if (sched) {
-      d.setDate(d.getDate() - 1);
-    } else {
-      d.setDate(d.getDate() + 1);
-    }
-    d.setHours(22, 0, 0, 0);
+    d.setHours(getClassDeadlineHour(classCode), 0, 0, 0);
     return toLocalInputValue(d);
+  }
+
+  function isPastDeadline(deadlineAt, nowMs) {
+    if (!deadlineAt) return true;
+    const ms = new Date(deadlineAt).getTime();
+    if (isNaN(ms)) return true;
+    return (typeof nowMs === "number" ? nowMs : Date.now()) >= ms;
   }
 
   function formatDateWithWeekdayVi(isoDate) {
@@ -397,6 +403,9 @@
     isExcludedClass,
     getDefaultSessionDateForClass,
     stepSessionDateForClass,
+    getClassDeadlineHour,
+    getDefaultDeadlineForSession,
+    isPastDeadline,
     querySuggestions,
     evaluateHomeworkStatus,
     formatZaloAnnouncement,
@@ -1041,29 +1050,43 @@
     });
 
     const nowMs = Date.now();
+    const hasManualHw = hwColumns.some(col => !col.hw.match || !col.hw.match.table);
+    const anyPastDeadline = hwColumns.some(col => isPastDeadline(col.session.deadline_at, nowMs));
+    const earliestPendingDeadline = hwColumns
+      .map(col => col.session.deadline_at)
+      .filter(dl => dl && !isPastDeadline(dl, nowMs))
+      .sort()[0] || "";
+
     const matrix = students.map(st => {
       const cells = hwColumns.map(col => {
         const res = evaluateHomeworkStatus(st.id, col.hw, col.session, state.submissions);
-        const deadlineMs = col.session.deadline_at ? new Date(col.session.deadline_at).getTime() : 0;
-        const overdue = Boolean(deadlineMs && nowMs > deadlineMs && res.status !== "done");
-        return { ...res, overdue, col };
+        const past = isPastDeadline(col.session.deadline_at, nowMs);
+        const overdue = Boolean(past && res.status !== "done");
+        const pendingBeforeDeadline = Boolean(!past && res.status !== "done");
+        return { ...res, overdue, past, pendingBeforeDeadline, col };
       });
       const doneCount = cells.filter(c => c.status === "done").length;
+      const overdueMissingCount = cells.filter(c => c.overdue).length;
       const missingCount = cells.length - doneCount;
       const absentInScope = selectedSessions.some(sess =>
         (sess.absent_students || []).some(a => a.id === st.id)
       );
-      return { student: st, cells, doneCount, missingCount, absentInScope };
+      return { student: st, cells, doneCount, missingCount, overdueMissingCount, absentInScope };
     });
 
     const totalCells = matrix.length * hwColumns.length;
     const totalDone = matrix.reduce((acc, r) => acc + r.doneCount, 0);
     const completionPct = totalCells > 0 ? Math.round((totalDone / totalCells) * 100) : 0;
-    const incompleteStudents = matrix.filter(r => r.missingCount > 0);
+    const incompleteStudents = matrix.filter(r => r.overdueMissingCount > 0);
     const doneStudents = matrix.filter(r => r.missingCount === 0 && hwColumns.length > 0);
 
-    const visibleRows = matrix.filter(r => {
-      if (state.progressStatusFilter === "missing") return r.missingCount > 0;
+    // Before deadline: show students who already completed (or all rows if manual check is needed so teacher can tick early submissions)
+    const baseVisibleRows = anyPastDeadline || hasManualHw
+      ? matrix
+      : matrix.filter(r => r.doneCount > 0);
+
+    const visibleRows = baseVisibleRows.filter(r => {
+      if (state.progressStatusFilter === "missing") return r.overdueMissingCount > 0;
       if (state.progressStatusFilter === "done") return r.missingCount === 0;
       return true;
     });
@@ -1079,8 +1102,10 @@
           <div class="stat-val ok">${doneStudents.length} / ${students.length}</div>
         </div>
         <div class="stat-box">
-          <div class="stat-label">Còn chưa xong bài</div>
-          <div class="stat-val ${incompleteStudents.length > 0 ? "danger" : "ok"}">${incompleteStudents.length}</div>
+          <div class="stat-label">${anyPastDeadline ? "Chưa xong (quá hạn)" : "Trạng thái hạn chót"}</div>
+          <div class="stat-val ${incompleteStudents.length > 0 ? "danger" : "ok"}">
+            ${anyPastDeadline ? incompleteStudents.length : "Chưa tới hạn"}
+          </div>
         </div>
         <div class="stat-box">
           <div class="stat-label">Tỉ lệ nộp bài chung</div>
@@ -1090,28 +1115,32 @@
 
       ${students.length > 0 ? `
         <div class="missing-panel ${incompleteStudents.length === 0 ? "all-done" : ""}">
-          ${incompleteStudents.length === 0
-            ? `<div class="missing-title" style="color:var(--ok);margin-bottom:0;">Tất cả ${students.length} học viên đã hoàn thành bài tập trong phạm vi đang xem.</div>`
-            : `
-              <div class="missing-title" style="color:#9a3412;">
-                Chưa hoàn thành (${incompleteStudents.length} học viên):
-              </div>
-              <div class="missing-chips">
-                ${incompleteStudents.map(r => `
-                  <span class="missing-chip">
-                    ${escapeHtml(r.student.name)}
-                    <span class="cnt">thiếu ${r.missingCount}/${hwColumns.length}</span>
-                  </span>
-                `).join("")}
-              </div>
-            `}
+          ${!anyPastDeadline
+            ? `<div class="missing-title" style="color:var(--text-muted);margin-bottom:0;">
+                Chưa qua hạn chót${earliestPendingDeadline ? ` (${formatDateTimeVi(earliestPendingDeadline)})` : ""} — Đã có ${doneStudents.length}/${students.length} học viên hoàn thành. Danh sách chưa hoàn thành sẽ tự hiện sau giờ quy định.
+              </div>`
+            : (incompleteStudents.length === 0
+              ? `<div class="missing-title" style="color:var(--ok);margin-bottom:0;">Tất cả ${students.length} học viên đã hoàn thành bài tập trong phạm vi đang xem.</div>`
+              : `
+                <div class="missing-title" style="color:#9a3412;">
+                  Chưa hoàn thành (${incompleteStudents.length} học viên):
+                </div>
+                <div class="missing-chips">
+                  ${incompleteStudents.map(r => `
+                    <span class="missing-chip">
+                      ${escapeHtml(r.student.name)}
+                      <span class="cnt">thiếu ${r.overdueMissingCount}/${hwColumns.length}</span>
+                    </span>
+                  `).join("")}
+                </div>
+              `)}
         </div>
       ` : ""}
 
       <div class="filter-bar">
         <div class="pill-group">
           <button type="button" class="filter-pill ${state.progressStatusFilter === "all" ? "active" : ""}" data-prog-filter="all">
-            Tất cả (${matrix.length})
+            ${anyPastDeadline || hasManualHw ? `Tất cả (${baseVisibleRows.length})` : `Đã nộp sớm (${baseVisibleRows.length})`}
           </button>
           <button type="button" class="filter-pill ${state.progressStatusFilter === "missing" ? "active" : ""}" data-prog-filter="missing">
             Chưa xong (${incompleteStudents.length})
@@ -1165,7 +1194,7 @@
               </thead>
               <tbody>
                 ${visibleRows.length === 0
-                  ? `<tr><td colspan="${hwColumns.length + 2}" style="text-align:center;color:var(--text-soft);padding:24px;">Không có học viên nào khớp bộ lọc.</td></tr>`
+                  ? `<tr><td colspan="${hwColumns.length + 2}" style="text-align:center;color:var(--text-soft);padding:24px;">${!anyPastDeadline && state.progressStatusFilter !== "missing" ? `Chưa có học viên nào nộp bài sớm. Danh sách chưa hoàn thành sẽ hiện sau hạn chót${earliestPendingDeadline ? ` (${formatDateTimeVi(earliestPendingDeadline)})` : ""}.` : "Không có học viên nào khớp bộ lọc."}</td></tr>`
                   : visibleRows.map(row => `
                     <tr>
                       <td class="student-cell">
@@ -1179,11 +1208,29 @@
                         <strong>${row.doneCount}/${hwColumns.length}</strong>
                       </td>
                       ${row.cells.map(cell => {
-                        const icon = cell.status === "done" ? "✓" : cell.status === "partial" ? "◐" : "✕";
-                        const text = cell.overdue && cell.status === "missing" ? "Quá hạn" : cell.label;
                         const manualAttrs = cell.manual
                           ? `data-toggle-manual="${escapeHtml(cell.col.session.id)}::${escapeHtml(row.student.id)}::${escapeHtml(cell.col.hw.id)}" title="Bấm để đánh dấu hoàn thành / chưa làm"`
                           : "";
+                        if (cell.pendingBeforeDeadline) {
+                          if (cell.status === "partial") {
+                            return `
+                              <td>
+                                <span class="status-badge partial">◐ ${escapeHtml(cell.label)}</span>
+                                ${cell.subtext ? `<span class="status-sub">${escapeHtml(cell.subtext)}</span>` : ""}
+                              </td>
+                            `;
+                          }
+                          return `
+                            <td>
+                              <span class="status-badge ${cell.manual ? "manual-toggle" : ""}" style="background:var(--surface-alt);color:var(--text-soft);" ${manualAttrs}>
+                                Chưa tới hạn
+                              </span>
+                              ${cell.manual ? `<span class="status-sub">Bấm nếu đã xong</span>` : ""}
+                            </td>
+                          `;
+                        }
+                        const icon = cell.status === "done" ? "✓" : cell.status === "partial" ? "◐" : "✕";
+                        const text = cell.overdue && cell.status === "missing" ? "Quá hạn" : cell.label;
                         return `
                           <td>
                             <span class="status-badge ${cell.status} ${cell.manual ? "manual-toggle" : ""}" ${manualAttrs}>
@@ -1451,13 +1498,13 @@
         </div>
         <div class="form-row">
           <div class="field">
-            <label for="inp-deadline-at">Ngày &amp; giờ hạn chót</label>
+            <label for="inp-deadline-at">Ngày &amp; giờ hạn chót (mặc định ${getClassDeadlineHour(state.activeClass)}:00)</label>
             <input type="datetime-local" id="inp-deadline-at" class="input" value="${escapeHtml(f.deadlineAt)}" />
             <div class="preset-row">
-              <button type="button" class="shortcut-btn" data-deadline-preset="tomorrow">Tối mai 22:00</button>
-              <button type="button" class="shortcut-btn" data-deadline-preset="2days">+2 ngày (22:00)</button>
-              <button type="button" class="shortcut-btn" data-deadline-preset="3days">+3 ngày (22:00)</button>
-              <button type="button" class="shortcut-btn" data-deadline-preset="sunday">Chủ nhật 22:00</button>
+              <button type="button" class="shortcut-btn" data-deadline-preset="nextclass">Buổi kế tiếp (${getClassDeadlineHour(state.activeClass)}:00)</button>
+              <button type="button" class="shortcut-btn" data-deadline-preset="tomorrow">Ngày mai (${getClassDeadlineHour(state.activeClass)}:00)</button>
+              <button type="button" class="shortcut-btn" data-deadline-preset="2days">+2 ngày (${getClassDeadlineHour(state.activeClass)}:00)</button>
+              <button type="button" class="shortcut-btn" data-deadline-preset="sunday">Chủ nhật (${getClassDeadlineHour(state.activeClass)}:00)</button>
             </div>
           </div>
           <div class="field">
@@ -1972,19 +2019,24 @@ grant select, insert, update, delete on table public.class_meta to authenticated
         return;
       }
 
-      // Deadline presets
+      // Deadline presets (use each class's fixed deadline hour)
       const presetBtn = target.closest("[data-deadline-preset]");
       if (presetBtn) {
         const kind = presetBtn.getAttribute("data-deadline-preset");
+        const hr = getClassDeadlineHour(state.activeClass);
+        if (kind === "nextclass") {
+          state.form.deadlineAt = getDefaultDeadlineForSession(state.activeClass, state.form.sessionDate);
+          render();
+          return;
+        }
         const d = new Date();
         if (kind === "tomorrow") d.setDate(d.getDate() + 1);
         else if (kind === "2days") d.setDate(d.getDate() + 2);
-        else if (kind === "3days") d.setDate(d.getDate() + 3);
         else if (kind === "sunday") {
           const add = (7 - d.getDay()) % 7 || 7;
           d.setDate(d.getDate() + add);
         }
-        d.setHours(22, 0, 0, 0);
+        d.setHours(hr, 0, 0, 0);
         state.form.deadlineAt = toLocalInputValue(d);
         render();
         return;
