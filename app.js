@@ -369,10 +369,8 @@
         const detail = it.detail ? ` (${it.detail})` : "";
         lines.push(`- ${prefix}${it.title}${detail}`);
       });
-      if (session.deadline_at || session.deadline_note) {
-        const dl = session.deadline_at ? formatDateTimeVi(session.deadline_at) : "";
-        const note = session.deadline_note ? (dl ? ` (${session.deadline_note})` : session.deadline_note) : "";
-        lines.push(`Hạn chót: ${dl}${note}`);
+      if (session.deadline_at) {
+        lines.push(`Hạn chót: ${formatDateTimeVi(session.deadline_at)}`);
       }
     }
 
@@ -467,7 +465,6 @@
       learnedItems: [],
       homeworkItems: [],
       deadlineAt: getDefaultDeadlineForSession(cls, sessionDate),
-      deadlineNote: "",
       absentMap: {}
     };
   }
@@ -1290,13 +1287,15 @@
               <div class="selected-item-row">
                 ${renderSkillTag(it.skill, it.subLabel)}
                 <span class="selected-item-label">${escapeHtml(it.title)}</span>
-                <input
-                  type="text"
-                  class="selected-item-detail"
-                  data-item-detail="${field}:${idx}"
-                  value="${escapeHtml(it.detail || "")}"
-                  placeholder="Nội dung chi tiết (tùy chọn)..."
-                />
+                ${field === "learned" ? `
+                  <input
+                    type="text"
+                    class="selected-item-detail"
+                    data-item-detail="${field}:${idx}"
+                    value="${escapeHtml(it.detail || "")}"
+                    placeholder="Nội dung chi tiết (tùy chọn)..."
+                  />
+                ` : ""}
                 <button type="button" class="icon-btn" data-remove-item="${field}:${idx}" title="Xóa">✕</button>
               </div>
             `).join("")}
@@ -1420,7 +1419,7 @@
       learned_items: f.learnedItems,
       homework_items: f.homeworkItems,
       deadline_at: f.deadlineAt ? new Date(f.deadlineAt).toISOString() : null,
-      deadline_note: f.deadlineNote.trim(),
+      deadline_note: "",
       absent_students: Object.entries(f.absentMap).map(([id, v]) => ({ id, name: v.name, reason: (v.reason || "").trim() })),
       session_note: "",
       manual_completions: existing ? (existing.manual_completions || {}) : {},
@@ -1459,20 +1458,14 @@
         <div class="card-header">
           <div class="card-title">3. Hạn chót bài tập</div>
         </div>
-        <div class="form-row">
-          <div class="field">
-            <label for="inp-deadline-at">Ngày &amp; giờ hạn chót (mặc định ${getClassDeadlineHour(state.activeClass)}:00)</label>
-            <input type="datetime-local" id="inp-deadline-at" class="input" value="${escapeHtml(f.deadlineAt)}" />
-            <div class="preset-row">
-              <button type="button" class="shortcut-btn" data-deadline-preset="nextclass">Buổi kế tiếp (${getClassDeadlineHour(state.activeClass)}:00)</button>
-              <button type="button" class="shortcut-btn" data-deadline-preset="tomorrow">Ngày mai (${getClassDeadlineHour(state.activeClass)}:00)</button>
-              <button type="button" class="shortcut-btn" data-deadline-preset="2days">+2 ngày (${getClassDeadlineHour(state.activeClass)}:00)</button>
-              <button type="button" class="shortcut-btn" data-deadline-preset="sunday">Chủ nhật (${getClassDeadlineHour(state.activeClass)}:00)</button>
-            </div>
-          </div>
-          <div class="field">
-            <label for="inp-deadline-note">Ghi chú hạn chót / dặn dò</label>
-            <input type="text" id="inp-deadline-note" class="input" value="${escapeHtml(f.deadlineNote)}" placeholder="VD: Nộp trước buổi sau để thầy sửa..." />
+        <div class="field" style="max-width:360px;">
+          <label for="inp-deadline-at">Ngày &amp; giờ hạn chót (mặc định ${getClassDeadlineHour(state.activeClass)}:00)</label>
+          <input type="datetime-local" id="inp-deadline-at" class="input" value="${escapeHtml(f.deadlineAt)}" />
+          <div class="preset-row">
+            <button type="button" class="shortcut-btn" data-deadline-preset="nextclass">Buổi kế tiếp (${getClassDeadlineHour(state.activeClass)}:00)</button>
+            <button type="button" class="shortcut-btn" data-deadline-preset="tomorrow">Ngày mai (${getClassDeadlineHour(state.activeClass)}:00)</button>
+            <button type="button" class="shortcut-btn" data-deadline-preset="2days">+2 ngày (${getClassDeadlineHour(state.activeClass)}:00)</button>
+            <button type="button" class="shortcut-btn" data-deadline-preset="sunday">Chủ nhật (${getClassDeadlineHour(state.activeClass)}:00)</button>
           </div>
         </div>
       </div>
@@ -1563,19 +1556,6 @@
             ${absenceList.map(a => `<span class="absent-tag" style="margin-right:6px;">${escapeHtml(a.name)}: vắng ${a.count} buổi</span>`).join("")}
           </div>
         ` : `<p class="card-hint">Chưa có ghi nhận vắng mặt nào ở lớp ${escapeHtml(state.activeClass)}.</p>`}
-
-        ${students.length > 0 ? `
-          <div class="roster-chips">
-            ${students.map((st, idx) => `
-              <span class="roster-chip">
-                <span>${idx + 1}. ${escapeHtml(st.name)}</span>
-                ${st.source === "cloud" && state.cloudConnected
-                  ? `<button type="button" class="roster-chip-edit" data-rename-student="${escapeHtml(st.id)}" data-current-name="${escapeHtml(st.name)}">Sửa</button>`
-                  : ""}
-              </span>
-            `).join("")}
-          </div>
-        ` : ""}
       </div>
 
       ${sessions.length === 0
@@ -1600,36 +1580,43 @@
               </div>
 
               <div class="session-grid">
-                <div>
-                  <div class="session-section-title">Nội dung đã học</div>
+                <div class="session-panel learned">
+                  <div class="session-panel-head">
+                    <span class="session-section-title">Nội dung đã học</span>
+                    ${(s.learned_items || []).length > 0 ? `<span class="sb-sub-badge">${s.learned_items.length} mục</span>` : ""}
+                  </div>
                   ${(s.learned_items || []).length === 0
-                    ? `<span class="card-hint">—</span>`
+                    ? `<span class="card-hint">Không có</span>`
                     : `<ul class="session-list">
                         ${s.learned_items.map(it => `
                           <li>
                             ${renderSkillTag(it.skill, it.subLabel)}
-                            <span><strong>${escapeHtml(it.title)}</strong>${it.detail ? ` — ${escapeHtml(it.detail)}` : ""}</span>
+                            <div class="session-item-body">
+                              <strong>${escapeHtml(it.title)}</strong>
+                              ${it.detail ? `<span class="session-item-detail">${escapeHtml(it.detail)}</span>` : ""}
+                            </div>
                           </li>
                         `).join("")}
                       </ul>`}
                 </div>
 
-                <div>
-                  <div class="session-section-title">
-                    Bài tập về nhà
-                    ${s.deadline_at ? ` · Hạn ${formatDateTimeVi(s.deadline_at)}` : ""}
+                <div class="session-panel homework">
+                  <div class="session-panel-head">
+                    <span class="session-section-title">Bài tập về nhà</span>
+                    ${s.deadline_at ? `<span class="session-deadline-pill ${isPastDeadline(s.deadline_at) ? "overdue" : ""}">Hạn: ${formatDateTimeVi(s.deadline_at)}</span>` : ""}
                   </div>
                   ${(s.homework_items || []).length === 0
-                    ? `<span class="card-hint">—</span>`
+                    ? `<span class="card-hint">Không có bài tập</span>`
                     : `<ul class="session-list">
                         ${s.homework_items.map(it => `
                           <li>
                             ${renderSkillTag(it.skill, it.subLabel)}
-                            <span><strong>${escapeHtml(it.title)}</strong>${it.detail ? ` — ${escapeHtml(it.detail)}` : ""}</span>
+                            <div class="session-item-body">
+                              <strong>${escapeHtml(it.title)}</strong>
+                            </div>
                           </li>
                         `).join("")}
                       </ul>`}
-                  ${s.deadline_note ? `<div class="card-hint" style="margin-top:6px;">Ghi chú: ${escapeHtml(s.deadline_note)}</div>` : ""}
                 </div>
               </div>
             </div>
@@ -2030,31 +2017,6 @@ grant select, insert, update, delete on table public.class_meta to authenticated
         return;
       }
 
-      // Rename cloud student across all 4 VSTEP projects (updates shared public.profiles)
-      const renameBtn = target.closest("[data-rename-student]");
-      if (renameBtn) {
-        const stId = renameBtn.getAttribute("data-rename-student");
-        const curName = renameBtn.getAttribute("data-current-name") || "";
-        const nextName = window.prompt("Nhập họ tên mới (sẽ đồng bộ cho cả 4 web VSTEP):", curName);
-        if (nextName && nextName.trim() && nextName.trim() !== curName) {
-          const clean = nextName.trim();
-          const stored = `[${state.activeClass}] ${clean}`;
-          const client = getClient();
-          if (client) {
-            const { error } = await client.from("profiles").update({ full_name: stored }).eq("id", stId);
-            if (error) {
-              showToast("Lỗi đổi tên: " + error.message);
-            } else {
-              const found = state.cloudStudents.find(s => s.id === stId);
-              if (found) found.name = clean;
-              render();
-              showToast(`Đã đổi tên thành "${clean}" cho tất cả dự án VSTEP.`);
-            }
-          }
-        }
-        return;
-      }
-
       // History actions
       const viewProg = target.closest("[data-view-session-progress]");
       if (viewProg) {
@@ -2077,7 +2039,6 @@ grant select, insert, update, delete on table public.class_meta to authenticated
             learnedItems: JSON.parse(JSON.stringify(s.learned_items || [])),
             homeworkItems: JSON.parse(JSON.stringify(s.homework_items || [])),
             deadlineAt: s.deadline_at ? toLocalInputValue(s.deadline_at) : "",
-            deadlineNote: s.deadline_note || "",
             absentMap
           };
           state.activeTab = "log";
@@ -2144,7 +2105,6 @@ grant select, insert, update, delete on table public.class_meta to authenticated
       }
       if (t.id === "inp-session-date") state.form.sessionDate = t.value;
       else if (t.id === "inp-deadline-at") state.form.deadlineAt = t.value;
-      else if (t.id === "inp-deadline-note") state.form.deadlineNote = t.value;
       else if (t.id === "inp-new-class") state.newClassInput = t.value;
       else if (t.id === "inp-extra-student") state.newExtraStudentName = t.value;
     });
