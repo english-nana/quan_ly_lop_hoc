@@ -386,7 +386,7 @@
     if (!clean) return "zalo://";
     if (/^zalo:\/\//i.test(clean)) return clean;
     if (/^https?:\/\/(www\.)?zalo\.me\//i.test(clean)) {
-      return `zalo://qr/link/${clean}`;
+      return "zalo://";
     }
     return clean;
   }
@@ -1351,19 +1351,14 @@
     return /^(https?:\/\/|zalo:\/\/)/i.test(saved) ? saved : "";
   }
 
-  async function copyTextSafe(text) {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      try {
-        await navigator.clipboard.writeText(text);
-        return true;
-      } catch (_e) {}
-    }
+  function copyTextSyncFallback(text) {
     try {
       const ta = document.createElement("textarea");
       ta.value = text;
       ta.style.position = "fixed";
       ta.style.opacity = "0";
       document.body.appendChild(ta);
+      ta.focus();
       ta.select();
       const ok = document.execCommand("copy");
       document.body.removeChild(ta);
@@ -1375,27 +1370,28 @@
 
   function openExternalUri(uri) {
     if (/^zalo:\/\//i.test(uri)) {
-      const a = document.createElement("a");
-      a.href = uri;
-      a.style.display = "none";
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
+      // Synchronous navigation preserves Chrome's user gesture for external protocol launch
+      window.location.href = uri;
       return;
     }
     window.open(uri, "_blank", "noopener,noreferrer");
   }
 
-  async function exportSessionToZalo(session) {
+  function exportSessionToZalo(session) {
     const message = formatZaloAnnouncement(session);
-    const copied = await copyTextSafe(message);
+    // Copy synchronously first so user gesture stays intact before launching zalo://
+    let copied = copyTextSyncFallback(message);
+    if (!copied && navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(message).catch(() => {});
+      copied = true;
+    }
     const rawLink = getZaloGroupLink(session.class_code);
     const targetUri = toZaloDesktopUrl(rawLink);
     openExternalUri(targetUri);
     showToast(
       copied
-        ? "Đã copy thông báo & mở ứng dụng Zalo — chỉ cần Cmd+V rồi Enter!"
-        : "Đã mở ứng dụng Zalo (không tự copy được)."
+        ? "Đã copy thông báo & mở ứng dụng Zalo — chọn nhóm lớp rồi Cmd+V, Enter!"
+        : "Đã mở ứng dụng Zalo."
     );
   }
 
@@ -2020,6 +2016,10 @@ grant select, insert, update, delete on table public.class_meta to authenticated
         const shouldSendZalo = Boolean(target.closest("#btn-save-and-zalo"));
         const row = buildSessionRowFromForm();
         if (!row) return;
+        // Trigger copy & zalo:// synchronously inside click handler before awaiting cloud upsert
+        if (shouldSendZalo) {
+          exportSessionToZalo(row);
+        }
         const ok = await persistSession(row);
         if (ok) {
           state.editingSessionId = "";
@@ -2028,9 +2028,7 @@ grant select, insert, update, delete on table public.class_meta to authenticated
           state.progressSessionFilter = row.id;
           render();
           window.scrollTo(0, 0);
-          if (shouldSendZalo) {
-            await exportSessionToZalo(row);
-          } else {
+          if (!shouldSendZalo) {
             showToast("Đã lưu buổi dạy thành công!");
           }
         }
@@ -2040,7 +2038,7 @@ grant select, insert, update, delete on table public.class_meta to authenticated
       const exportZaloBtn = target.closest("[data-export-zalo]");
       if (exportZaloBtn) {
         const sess = state.sessions.find(x => x.id === exportZaloBtn.getAttribute("data-export-zalo"));
-        if (sess) await exportSessionToZalo(sess);
+        if (sess) exportSessionToZalo(sess);
         return;
       }
 
