@@ -1308,13 +1308,15 @@ button {
 }
 
 .ios-cal-cell.selected:not(.today) {
-  background: #0f172a;
-  color: #ffffff;
+  background: transparent;
+  color: #0f172a;
+  border: 1.5px dashed #0f172a;
   font-weight: 700;
 }
 
 .ios-cal-cell.today.selected {
-  box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px #0f172a;
+  outline: 1.5px dashed #0f172a;
+  outline-offset: 2px;
 }
 
 .schedule-tag {
