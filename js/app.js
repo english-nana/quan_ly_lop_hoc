@@ -636,8 +636,8 @@
     const subObj = pk.subSkill ? activeCat.SUBSKILLS.find(s => s.id === pk.subSkill) : null;
     const grpObj = pk.group ? (activeCat.SUBSKILL_GROUPS || []).find(g => g.id === pk.group) : null;
     const hasGroups = Boolean(pk.subSkill && (activeCat.SUBSKILL_GROUPS || []).some(g => g.subSkill === pk.subSkill));
-    const groupKindLabel = pk.subSkill === "wr1" ? "dạng thư" : "nhóm chủ đề";
-    const groupItemLabel = pk.subSkill === "wr1" ? "đề cụ thể" : "chủ đề";
+    const groupKindLabel = pk.subSkill === "wr1" ? "dạng thư" : pk.subSkill === "ls_qt" ? "dạng câu hỏi" : pk.subSkill === "ls_part" ? "Part" : "nhóm chủ đề";
+    const groupItemLabel = pk.subSkill === "wr1" ? "đề cụ thể" : (pk.subSkill === "ls_qt" || pk.subSkill === "ls_part") ? "ví dụ / bài tập" : "chủ đề";
     const header = grpObj
       ? `Chọn ${groupItemLabel} trong ${escapeHtml(grpObj.label)} (Enter để chọn)`
       : (subObj
@@ -1058,8 +1058,8 @@
     const subObj = pk.subSkill ? activeCat.SUBSKILLS.find(s => s.id === pk.subSkill) : null;
     const grpObj = pk.group ? (activeCat.SUBSKILL_GROUPS || []).find(g => g.id === pk.group) : null;
     const hasGroups = Boolean(pk.subSkill && (activeCat.SUBSKILL_GROUPS || []).some(g => g.subSkill === pk.subSkill));
-    const groupKindPlaceholder = pk.subSkill === "wr1" ? "dạng thư hoặc tên đề" : "nhóm hoặc chủ đề";
-    const groupItemPlaceholder = pk.subSkill === "wr1" ? "đề cụ thể" : "chủ đề";
+    const groupKindPlaceholder = pk.subSkill === "wr1" ? "dạng thư hoặc tên đề" : pk.subSkill === "ls_qt" ? "dạng hoặc VD/BT" : pk.subSkill === "ls_part" ? "Part hoặc VD/BT" : "nhóm hoặc chủ đề";
+    const groupItemPlaceholder = pk.subSkill === "wr1" ? "đề cụ thể" : (pk.subSkill === "ls_qt" || pk.subSkill === "ls_part") ? "VD/BT" : "chủ đề";
     const effectivePlaceholder = grpObj
       ? `Chọn ${groupItemPlaceholder} trong ${grpObj.label}...`
       : (subObj

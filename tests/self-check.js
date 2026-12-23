@@ -87,6 +87,24 @@ assert.strictEqual(wr1AdviceItems[0].item.subLabel, "Writing Task 1 · Thư khuy
 const lsOpts = core.querySuggestions("ls", "", catalog);
 assert.deepEqual(lsOpts.filter(o => o.kind === "subskill").map(o => o.sub.id), ["ls_qt", "ls_part"]);
 
+// 3-step Listening -> Dạng / Part -> Cả bài hoặc VD 1..3 / BT 1..4
+const lsQtGroups = core.querySuggestions("", "ls_qt", catalog, "");
+assert.strictEqual(lsQtGroups.filter(o => o.kind === "group").length, 5);
+assert.strictEqual(lsQtGroups[0].group.id, "lsqt_location");
+const lsQtLocItems = core.querySuggestions("", "ls_qt", catalog, "lsqt_location");
+assert.strictEqual(lsQtLocItems.length, 7); // full + VD1-3 + BT1-3
+assert.strictEqual(lsQtLocItems[0].item.id, "lsqt:ls-qtype-ls-qt-location");
+assert.strictEqual(lsQtLocItems[1].item.title.startsWith("VD 1:"), true);
+assert.strictEqual(lsQtLocItems[4].item.title.startsWith("BT 1:"), true);
+
+const lsPartGroups = core.querySuggestions("", "ls_part", catalog, "");
+assert.strictEqual(lsPartGroups.filter(o => o.kind === "group").length, 3);
+const lsPart1Items = core.querySuggestions("", "ls_part", catalog, "lspart_1");
+assert.strictEqual(lsPart1Items.length, 8); // full + VD1-3 + BT1-4
+assert.strictEqual(lsPart1Items[0].item.id, "lspart:ls-part-part-1");
+assert.strictEqual(lsPart1Items[1].item.title.startsWith("VD 1:"), true);
+assert.strictEqual(lsPart1Items[7].item.title.startsWith("BT 4:"), true);
+
 const fnOpts = core.querySuggestions("fn", "", catalog);
 assert.deepEqual(fnOpts.filter(o => o.kind === "subskill").map(o => o.sub.id), ["fn_word", "fn_sent"]);
 const fnNoun = core.querySuggestions("danh tu", "fn_word", catalog);
