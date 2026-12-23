@@ -636,10 +636,12 @@
     const subObj = pk.subSkill ? activeCat.SUBSKILLS.find(s => s.id === pk.subSkill) : null;
     const grpObj = pk.group ? (activeCat.SUBSKILL_GROUPS || []).find(g => g.id === pk.group) : null;
     const hasGroups = Boolean(pk.subSkill && (activeCat.SUBSKILL_GROUPS || []).some(g => g.subSkill === pk.subSkill));
+    const groupKindLabel = pk.subSkill === "wr1" ? "dạng thư" : "nhóm chủ đề";
+    const groupItemLabel = pk.subSkill === "wr1" ? "đề cụ thể" : "chủ đề";
     const header = grpObj
-      ? `Chọn đề cụ thể trong ${escapeHtml(grpObj.label)} (Enter để chọn)`
+      ? `Chọn ${groupItemLabel} trong ${escapeHtml(grpObj.label)} (Enter để chọn)`
       : (subObj
-          ? (hasGroups ? `Chọn dạng thư trong ${escapeHtml(subObj.label)}` : `Chọn chủ đề / bài học trong ${escapeHtml(subObj.label)} (Enter để chọn)`)
+          ? (hasGroups ? `Chọn ${groupKindLabel} trong ${escapeHtml(subObj.label)}` : `Chọn chủ đề / bài học trong ${escapeHtml(subObj.label)} (Enter để chọn)`)
           : (isIeltsClass(state.activeClass)
               ? `Gõ mã nhanh: sp, ls, rd, wr, w1 hoặc tên bài học`
               : `Gõ mã nhanh: fn, sp, wr, rd, ls hoặc tên bài học`));
@@ -1056,10 +1058,12 @@
     const subObj = pk.subSkill ? activeCat.SUBSKILLS.find(s => s.id === pk.subSkill) : null;
     const grpObj = pk.group ? (activeCat.SUBSKILL_GROUPS || []).find(g => g.id === pk.group) : null;
     const hasGroups = Boolean(pk.subSkill && (activeCat.SUBSKILL_GROUPS || []).some(g => g.subSkill === pk.subSkill));
+    const groupKindPlaceholder = pk.subSkill === "wr1" ? "dạng thư hoặc tên đề" : "nhóm hoặc chủ đề";
+    const groupItemPlaceholder = pk.subSkill === "wr1" ? "đề cụ thể" : "chủ đề";
     const effectivePlaceholder = grpObj
-      ? `Chọn đề cụ thể trong ${grpObj.label}...`
+      ? `Chọn ${groupItemPlaceholder} trong ${grpObj.label}...`
       : (subObj
-          ? (hasGroups ? `Gõ tên dạng thư hoặc tên đề trong ${subObj.label}...` : `Gõ tên chủ đề / bài trong ${subObj.label}...`)
+          ? (hasGroups ? `Gõ tên ${groupKindPlaceholder} trong ${subObj.label}...` : `Gõ tên chủ đề / bài trong ${subObj.label}...`)
           : (items.length > 0 ? `+ Thêm mục tiếp theo (gõ sp, wr, rd, ls hoặc tự nhập)...` : placeholder));
 
     return `
@@ -1082,7 +1086,7 @@
             ${grpObj ? `
               <span class="smart-step-chip">
                 ${escapeHtml(grpObj.label)}
-                <button type="button" data-clear-group="${field}" aria-label="Bỏ dạng">×</button>
+                <button type="button" data-clear-group="${field}" aria-label="Bỏ chọn">×</button>
               </span>
             ` : ""}
             <input
@@ -1107,15 +1111,13 @@
                   <span class="selected-item-label">${escapeHtml(it.title)}</span>
                 </div>
                 <button type="button" class="icon-btn" data-remove-item="${field}:${idx}" title="Xóa">✕</button>
-                ${field === "learned" ? `
-                  <input
-                    type="text"
-                    class="selected-item-detail"
-                    data-item-detail="${field}:${idx}"
-                    value="${escapeHtml(it.detail || "")}"
-                    placeholder="Nội dung chi tiết (tùy chọn)..."
-                  />
-                ` : ""}
+                <input
+                  type="text"
+                  class="selected-item-detail"
+                  data-item-detail="${field}:${idx}"
+                  value="${escapeHtml(it.detail || "")}"
+                  placeholder="Nội dung chi tiết (tùy chọn)..."
+                />
               </div>
             `).join("")}
           </div>
@@ -1570,6 +1572,7 @@
                             ${renderSkillTag(it.skill, it.subLabel)}
                             <div class="session-item-body">
                               <span class="session-item-title">${escapeHtml(it.title)}</span>
+                              ${it.detail ? `<span class="session-item-detail">${escapeHtml(it.detail)}</span>` : ""}
                             </div>
                           </li>
                         `).join("")}

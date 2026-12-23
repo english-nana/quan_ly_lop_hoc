@@ -227,7 +227,7 @@ window.VSTEP_CATALOG = {
       "id": "sp1",
       "skill": "speaking",
       "label": "Speaking Part 1",
-      "desc": "Tương tác xã hội (40 chủ đề)",
+      "desc": "Tương tác xã hội (8 nhóm · 40 chủ đề)",
       "aliases": [
         "sp",
         "sp1",
@@ -532,7 +532,7 @@ window.VSTEP_CATALOG = {
       "id": "sp1:topic-travelling",
       "skill": "speaking",
       "subSkill": "sp1",
-      "subLabel": "Speaking Part 1",
+      "subLabel": "Speaking Part 1 · Du lịch, Thiên nhiên & Thời tiết",
       "title": "Travelling",
       "subtitle": "Đi du lịch & Chuẩn bị chuyến đi",
       "source": "speaking",
@@ -545,13 +545,15 @@ window.VSTEP_CATALOG = {
           "travelling_q3"
         ]
       },
-      "meta": "3 câu"
+      "meta": "3 câu",
+      "group": "sp1_travel_nature",
+      "groupLabel": "Du lịch, Thiên nhiên & Thời tiết"
     },
     {
       "id": "sp1:topic-trips",
       "skill": "speaking",
       "subSkill": "sp1",
-      "subLabel": "Speaking Part 1",
+      "subLabel": "Speaking Part 1 · Du lịch, Thiên nhiên & Thời tiết",
       "title": "Trips",
       "subtitle": "Những chuyến đi & Kế hoạch du lịch",
       "source": "speaking",
@@ -564,13 +566,15 @@ window.VSTEP_CATALOG = {
           "trips_q3"
         ]
       },
-      "meta": "3 câu"
+      "meta": "3 câu",
+      "group": "sp1_travel_nature",
+      "groupLabel": "Du lịch, Thiên nhiên & Thời tiết"
     },
     {
       "id": "sp1:topic-seasons",
       "skill": "speaking",
       "subSkill": "sp1",
-      "subLabel": "Speaking Part 1",
+      "subLabel": "Speaking Part 1 · Du lịch, Thiên nhiên & Thời tiết",
       "title": "Seasons",
       "subtitle": "Các mùa trong năm & Thời tiết địa phương",
       "source": "speaking",
@@ -583,13 +587,15 @@ window.VSTEP_CATALOG = {
           "seasons_q3"
         ]
       },
-      "meta": "3 câu"
+      "meta": "3 câu",
+      "group": "sp1_travel_nature",
+      "groupLabel": "Du lịch, Thiên nhiên & Thời tiết"
     },
     {
       "id": "sp1:topic-weather",
       "skill": "speaking",
       "subSkill": "sp1",
-      "subLabel": "Speaking Part 1",
+      "subLabel": "Speaking Part 1 · Du lịch, Thiên nhiên & Thời tiết",
       "title": "Weather",
       "subtitle": "Thời tiết & Ảnh hưởng đến tâm trạng, sinh hoạt",
       "source": "speaking",
@@ -602,13 +608,15 @@ window.VSTEP_CATALOG = {
           "weather_q3"
         ]
       },
-      "meta": "3 câu"
+      "meta": "3 câu",
+      "group": "sp1_travel_nature",
+      "groupLabel": "Du lịch, Thiên nhiên & Thời tiết"
     },
     {
       "id": "sp1:topic-outdoor-activities",
       "skill": "speaking",
       "subSkill": "sp1",
-      "subLabel": "Speaking Part 1",
+      "subLabel": "Speaking Part 1 · Du lịch, Thiên nhiên & Thời tiết",
       "title": "Outdoor activities",
       "subtitle": "Hoạt động ngoài trời",
       "source": "speaking",
@@ -621,13 +629,15 @@ window.VSTEP_CATALOG = {
           "outdoor_activities_q3"
         ]
       },
-      "meta": "3 câu"
+      "meta": "3 câu",
+      "group": "sp1_travel_nature",
+      "groupLabel": "Du lịch, Thiên nhiên & Thời tiết"
     },
     {
       "id": "sp1:topic-zoos",
       "skill": "speaking",
       "subSkill": "sp1",
-      "subLabel": "Speaking Part 1",
+      "subLabel": "Speaking Part 1 · Du lịch, Thiên nhiên & Thời tiết",
       "title": "Zoos",
       "subtitle": "Sở thú",
       "source": "speaking",
@@ -640,13 +650,15 @@ window.VSTEP_CATALOG = {
           "zoos_q3"
         ]
       },
-      "meta": "3 câu"
+      "meta": "3 câu",
+      "group": "sp1_travel_nature",
+      "groupLabel": "Du lịch, Thiên nhiên & Thời tiết"
     },
     {
       "id": "sp1:topic-ai-tools",
       "skill": "speaking",
       "subSkill": "sp1",
-      "subLabel": "Speaking Part 1",
+      "subLabel": "Speaking Part 1 · Công nghệ & Giao tiếp số",
       "title": "AI tools",
       "subtitle": "Công cụ AI & Ứng dụng trí tuệ nhân tạo",
       "source": "speaking",
@@ -659,13 +671,15 @@ window.VSTEP_CATALOG = {
           "ai_q3"
         ]
       },
-      "meta": "3 câu"
+      "meta": "3 câu",
+      "group": "sp1_tech_comm",
+      "groupLabel": "Công nghệ & Giao tiếp số"
     },
     {
       "id": "sp1:topic-mobile-phones",
       "skill": "speaking",
       "subSkill": "sp1",
-      "subLabel": "Speaking Part 1",
+      "subLabel": "Speaking Part 1 · Công nghệ & Giao tiếp số",
       "title": "Mobile phones",
       "subtitle": "Điện thoại di động & Thói quen sử dụng",
       "source": "speaking",
@@ -678,13 +692,15 @@ window.VSTEP_CATALOG = {
           "phone_q3"
         ]
       },
-      "meta": "3 câu"
+      "meta": "3 câu",
+      "group": "sp1_tech_comm",
+      "groupLabel": "Công nghệ & Giao tiếp số"
     },
     {
       "id": "sp1:topic-email",
       "skill": "speaking",
       "subSkill": "sp1",
-      "subLabel": "Speaking Part 1",
+      "subLabel": "Speaking Part 1 · Công nghệ & Giao tiếp số",
       "title": "Email",
       "subtitle": "Thư điện tử & Giao tiếp trực tuyến",
       "source": "speaking",
@@ -697,13 +713,15 @@ window.VSTEP_CATALOG = {
           "email_q3"
         ]
       },
-      "meta": "3 câu"
+      "meta": "3 câu",
+      "group": "sp1_tech_comm",
+      "groupLabel": "Công nghệ & Giao tiếp số"
     },
     {
       "id": "sp1:topic-inventions",
       "skill": "speaking",
       "subSkill": "sp1",
-      "subLabel": "Speaking Part 1",
+      "subLabel": "Speaking Part 1 · Công nghệ & Giao tiếp số",
       "title": "Inventions",
       "subtitle": "Những phát minh",
       "source": "speaking",
@@ -716,13 +734,15 @@ window.VSTEP_CATALOG = {
           "inventions_q3"
         ]
       },
-      "meta": "3 câu"
+      "meta": "3 câu",
+      "group": "sp1_tech_comm",
+      "groupLabel": "Công nghệ & Giao tiếp số"
     },
     {
       "id": "sp1:topic-advertising",
       "skill": "speaking",
       "subSkill": "sp1",
-      "subLabel": "Speaking Part 1",
+      "subLabel": "Speaking Part 1 · Mua sắm, Thời trang & Tài chính",
       "title": "Advertising",
       "subtitle": "Quảng cáo & Thói quen mua sắm",
       "source": "speaking",
@@ -735,13 +755,15 @@ window.VSTEP_CATALOG = {
           "ads_q3"
         ]
       },
-      "meta": "3 câu"
+      "meta": "3 câu",
+      "group": "sp1_shopping_fashion",
+      "groupLabel": "Mua sắm, Thời trang & Tài chính"
     },
     {
       "id": "sp1:topic-shopping",
       "skill": "speaking",
       "subSkill": "sp1",
-      "subLabel": "Speaking Part 1",
+      "subLabel": "Speaking Part 1 · Mua sắm, Thời trang & Tài chính",
       "title": "Shopping",
       "subtitle": "Mua sắm",
       "source": "speaking",
@@ -754,13 +776,15 @@ window.VSTEP_CATALOG = {
           "shopping_q3"
         ]
       },
-      "meta": "3 câu"
+      "meta": "3 câu",
+      "group": "sp1_shopping_fashion",
+      "groupLabel": "Mua sắm, Thời trang & Tài chính"
     },
     {
       "id": "sp1:topic-fashion",
       "skill": "speaking",
       "subSkill": "sp1",
-      "subLabel": "Speaking Part 1",
+      "subLabel": "Speaking Part 1 · Mua sắm, Thời trang & Tài chính",
       "title": "Fashion",
       "subtitle": "Thời trang",
       "source": "speaking",
@@ -773,13 +797,15 @@ window.VSTEP_CATALOG = {
           "fashion_q3"
         ]
       },
-      "meta": "3 câu"
+      "meta": "3 câu",
+      "group": "sp1_shopping_fashion",
+      "groupLabel": "Mua sắm, Thời trang & Tài chính"
     },
     {
       "id": "sp1:topic-clothes",
       "skill": "speaking",
       "subSkill": "sp1",
-      "subLabel": "Speaking Part 1",
+      "subLabel": "Speaking Part 1 · Mua sắm, Thời trang & Tài chính",
       "title": "Clothes",
       "subtitle": "Quần áo & Trang phục",
       "source": "speaking",
@@ -792,13 +818,15 @@ window.VSTEP_CATALOG = {
           "clothes_q3"
         ]
       },
-      "meta": "3 câu"
+      "meta": "3 câu",
+      "group": "sp1_shopping_fashion",
+      "groupLabel": "Mua sắm, Thời trang & Tài chính"
     },
     {
       "id": "sp1:topic-bags",
       "skill": "speaking",
       "subSkill": "sp1",
-      "subLabel": "Speaking Part 1",
+      "subLabel": "Speaking Part 1 · Mua sắm, Thời trang & Tài chính",
       "title": "Bags",
       "subtitle": "Túi xách & Túi tái sử dụng",
       "source": "speaking",
@@ -811,13 +839,15 @@ window.VSTEP_CATALOG = {
           "bags_q3"
         ]
       },
-      "meta": "3 câu"
+      "meta": "3 câu",
+      "group": "sp1_shopping_fashion",
+      "groupLabel": "Mua sắm, Thời trang & Tài chính"
     },
     {
       "id": "sp1:topic-saving-money",
       "skill": "speaking",
       "subSkill": "sp1",
-      "subLabel": "Speaking Part 1",
+      "subLabel": "Speaking Part 1 · Mua sắm, Thời trang & Tài chính",
       "title": "Saving money",
       "subtitle": "Tiết kiệm tiền",
       "source": "speaking",
@@ -830,13 +860,15 @@ window.VSTEP_CATALOG = {
           "saving_money_q3"
         ]
       },
-      "meta": "3 câu"
+      "meta": "3 câu",
+      "group": "sp1_shopping_fashion",
+      "groupLabel": "Mua sắm, Thời trang & Tài chính"
     },
     {
       "id": "sp1:topic-breakfast",
       "skill": "speaking",
       "subSkill": "sp1",
-      "subLabel": "Speaking Part 1",
+      "subLabel": "Speaking Part 1 · Ẩm thực & Sức khỏe",
       "title": "Breakfast",
       "subtitle": "Bữa sáng",
       "source": "speaking",
@@ -849,13 +881,15 @@ window.VSTEP_CATALOG = {
           "breakfast_q3"
         ]
       },
-      "meta": "3 câu"
+      "meta": "3 câu",
+      "group": "sp1_food_health",
+      "groupLabel": "Ẩm thực & Sức khỏe"
     },
     {
       "id": "sp1:topic-balanced-diet",
       "skill": "speaking",
       "subSkill": "sp1",
-      "subLabel": "Speaking Part 1",
+      "subLabel": "Speaking Part 1 · Ẩm thực & Sức khỏe",
       "title": "A balanced diet",
       "subtitle": "Chế độ ăn cân bằng",
       "source": "speaking",
@@ -868,13 +902,15 @@ window.VSTEP_CATALOG = {
           "balanced_diet_q3"
         ]
       },
-      "meta": "3 câu"
+      "meta": "3 câu",
+      "group": "sp1_food_health",
+      "groupLabel": "Ẩm thực & Sức khỏe"
     },
     {
       "id": "sp1:topic-cooking",
       "skill": "speaking",
       "subSkill": "sp1",
-      "subLabel": "Speaking Part 1",
+      "subLabel": "Speaking Part 1 · Ẩm thực & Sức khỏe",
       "title": "Cooking",
       "subtitle": "Nấu ăn",
       "source": "speaking",
@@ -887,13 +923,15 @@ window.VSTEP_CATALOG = {
           "cooking_q3"
         ]
       },
-      "meta": "3 câu"
+      "meta": "3 câu",
+      "group": "sp1_food_health",
+      "groupLabel": "Ẩm thực & Sức khỏe"
     },
     {
       "id": "sp1:topic-walking",
       "skill": "speaking",
       "subSkill": "sp1",
-      "subLabel": "Speaking Part 1",
+      "subLabel": "Speaking Part 1 · Ẩm thực & Sức khỏe",
       "title": "Walking",
       "subtitle": "Đi bộ",
       "source": "speaking",
@@ -906,13 +944,15 @@ window.VSTEP_CATALOG = {
           "walking_q3"
         ]
       },
-      "meta": "3 câu"
+      "meta": "3 câu",
+      "group": "sp1_food_health",
+      "groupLabel": "Ẩm thực & Sức khỏe"
     },
     {
       "id": "sp1:topic-biggest-achievement",
       "skill": "speaking",
       "subSkill": "sp1",
-      "subLabel": "Speaking Part 1",
+      "subLabel": "Speaking Part 1 · Bản thân, Thành tựu & Cảm xúc",
       "title": "Your biggest achievement",
       "subtitle": "Thành tựu lớn nhất của bản thân",
       "source": "speaking",
@@ -925,13 +965,15 @@ window.VSTEP_CATALOG = {
           "achievement_q3"
         ]
       },
-      "meta": "3 câu"
+      "meta": "3 câu",
+      "group": "sp1_self_growth",
+      "groupLabel": "Bản thân, Thành tựu & Cảm xúc"
     },
     {
       "id": "sp1:topic-success",
       "skill": "speaking",
       "subSkill": "sp1",
-      "subLabel": "Speaking Part 1",
+      "subLabel": "Speaking Part 1 · Bản thân, Thành tựu & Cảm xúc",
       "title": "Success",
       "subtitle": "Sự thành công",
       "source": "speaking",
@@ -944,13 +986,15 @@ window.VSTEP_CATALOG = {
           "success_q3"
         ]
       },
-      "meta": "3 câu"
+      "meta": "3 câu",
+      "group": "sp1_self_growth",
+      "groupLabel": "Bản thân, Thành tựu & Cảm xúc"
     },
     {
       "id": "sp1:topic-competitions",
       "skill": "speaking",
       "subSkill": "sp1",
-      "subLabel": "Speaking Part 1",
+      "subLabel": "Speaking Part 1 · Bản thân, Thành tựu & Cảm xúc",
       "title": "Competitions",
       "subtitle": "Các cuộc thi",
       "source": "speaking",
@@ -963,13 +1007,15 @@ window.VSTEP_CATALOG = {
           "competitions_q3"
         ]
       },
-      "meta": "3 câu"
+      "meta": "3 câu",
+      "group": "sp1_self_growth",
+      "groupLabel": "Bản thân, Thành tựu & Cảm xúc"
     },
     {
       "id": "sp1:topic-difficulties-in-life",
       "skill": "speaking",
       "subSkill": "sp1",
-      "subLabel": "Speaking Part 1",
+      "subLabel": "Speaking Part 1 · Bản thân, Thành tựu & Cảm xúc",
       "title": "Difficulties in life",
       "subtitle": "Khó khăn trong cuộc sống",
       "source": "speaking",
@@ -982,13 +1028,15 @@ window.VSTEP_CATALOG = {
           "difficulties_q3"
         ]
       },
-      "meta": "3 câu"
+      "meta": "3 câu",
+      "group": "sp1_self_growth",
+      "groupLabel": "Bản thân, Thành tựu & Cảm xúc"
     },
     {
       "id": "sp1:topic-happiness",
       "skill": "speaking",
       "subSkill": "sp1",
-      "subLabel": "Speaking Part 1",
+      "subLabel": "Speaking Part 1 · Bản thân, Thành tựu & Cảm xúc",
       "title": "Happiness",
       "subtitle": "Hạnh phúc & Tinh thần tích cực",
       "source": "speaking",
@@ -1001,13 +1049,15 @@ window.VSTEP_CATALOG = {
           "happiness_q3"
         ]
       },
-      "meta": "3 câu"
+      "meta": "3 câu",
+      "group": "sp1_self_growth",
+      "groupLabel": "Bản thân, Thành tựu & Cảm xúc"
     },
     {
       "id": "sp1:topic-your-memories",
       "skill": "speaking",
       "subSkill": "sp1",
-      "subLabel": "Speaking Part 1",
+      "subLabel": "Speaking Part 1 · Bản thân, Thành tựu & Cảm xúc",
       "title": "Your memories",
       "subtitle": "Kỷ niệm của bạn",
       "source": "speaking",
@@ -1020,13 +1070,15 @@ window.VSTEP_CATALOG = {
           "memories_q3"
         ]
       },
-      "meta": "3 câu"
+      "meta": "3 câu",
+      "group": "sp1_self_growth",
+      "groupLabel": "Bản thân, Thành tựu & Cảm xúc"
     },
     {
       "id": "sp1:topic-making-plans",
       "skill": "speaking",
       "subSkill": "sp1",
-      "subLabel": "Speaking Part 1",
+      "subLabel": "Speaking Part 1 · Bản thân, Thành tựu & Cảm xúc",
       "title": "Making plans",
       "subtitle": "Lập kế hoạch",
       "source": "speaking",
@@ -1039,13 +1091,15 @@ window.VSTEP_CATALOG = {
           "making_plans_q3"
         ]
       },
-      "meta": "3 câu"
+      "meta": "3 câu",
+      "group": "sp1_self_growth",
+      "groupLabel": "Bản thân, Thành tựu & Cảm xúc"
     },
     {
       "id": "sp1:topic-your-friends",
       "skill": "speaking",
       "subSkill": "sp1",
-      "subLabel": "Speaking Part 1",
+      "subLabel": "Speaking Part 1 · Quan hệ xã hội & Cộng đồng",
       "title": "Your friends",
       "subtitle": "Bạn bè của bạn",
       "source": "speaking",
@@ -1058,13 +1112,15 @@ window.VSTEP_CATALOG = {
           "friends_q3"
         ]
       },
-      "meta": "3 câu"
+      "meta": "3 câu",
+      "group": "sp1_people_community",
+      "groupLabel": "Quan hệ xã hội & Cộng đồng"
     },
     {
       "id": "sp1:topic-your-neighbors",
       "skill": "speaking",
       "subSkill": "sp1",
-      "subLabel": "Speaking Part 1",
+      "subLabel": "Speaking Part 1 · Quan hệ xã hội & Cộng đồng",
       "title": "Your neighbors",
       "subtitle": "Hàng xóm của bạn",
       "source": "speaking",
@@ -1077,13 +1133,15 @@ window.VSTEP_CATALOG = {
           "neighbors_q3"
         ]
       },
-      "meta": "3 câu"
+      "meta": "3 câu",
+      "group": "sp1_people_community",
+      "groupLabel": "Quan hệ xã hội & Cộng đồng"
     },
     {
       "id": "sp1:topic-your-neighborhood",
       "skill": "speaking",
       "subSkill": "sp1",
-      "subLabel": "Speaking Part 1",
+      "subLabel": "Speaking Part 1 · Quan hệ xã hội & Cộng đồng",
       "title": "Your neighborhood",
       "subtitle": "Khu phố nơi bạn sống",
       "source": "speaking",
@@ -1096,13 +1154,15 @@ window.VSTEP_CATALOG = {
           "neighborhood_q3"
         ]
       },
-      "meta": "3 câu"
+      "meta": "3 câu",
+      "group": "sp1_people_community",
+      "groupLabel": "Quan hệ xã hội & Cộng đồng"
     },
     {
       "id": "sp1:topic-parties",
       "skill": "speaking",
       "subSkill": "sp1",
-      "subLabel": "Speaking Part 1",
+      "subLabel": "Speaking Part 1 · Quan hệ xã hội & Cộng đồng",
       "title": "Parties",
       "subtitle": "Các bữa tiệc",
       "source": "speaking",
@@ -1115,13 +1175,15 @@ window.VSTEP_CATALOG = {
           "parties_q3"
         ]
       },
-      "meta": "3 câu"
+      "meta": "3 câu",
+      "group": "sp1_people_community",
+      "groupLabel": "Quan hệ xã hội & Cộng đồng"
     },
     {
       "id": "sp1:topic-teamwork",
       "skill": "speaking",
       "subSkill": "sp1",
-      "subLabel": "Speaking Part 1",
+      "subLabel": "Speaking Part 1 · Quan hệ xã hội & Cộng đồng",
       "title": "Teamwork",
       "subtitle": "Làm việc nhóm",
       "source": "speaking",
@@ -1134,13 +1196,15 @@ window.VSTEP_CATALOG = {
           "teamwork_q3"
         ]
       },
-      "meta": "3 câu"
+      "meta": "3 câu",
+      "group": "sp1_people_community",
+      "groupLabel": "Quan hệ xã hội & Cộng đồng"
     },
     {
       "id": "sp1:topic-colors",
       "skill": "speaking",
       "subSkill": "sp1",
-      "subLabel": "Speaking Part 1",
+      "subLabel": "Speaking Part 1 · Không gian sống, Màu sắc & Giải trí",
       "title": "Colors",
       "subtitle": "Màu sắc",
       "source": "speaking",
@@ -1153,13 +1217,15 @@ window.VSTEP_CATALOG = {
           "colors_q3"
         ]
       },
-      "meta": "3 câu"
+      "meta": "3 câu",
+      "group": "sp1_home_leisure",
+      "groupLabel": "Không gian sống, Màu sắc & Giải trí"
     },
     {
       "id": "sp1:topic-home-decoration",
       "skill": "speaking",
       "subSkill": "sp1",
-      "subLabel": "Speaking Part 1",
+      "subLabel": "Speaking Part 1 · Không gian sống, Màu sắc & Giải trí",
       "title": "Home decoration",
       "subtitle": "Trang trí nhà cửa & Phòng ở",
       "source": "speaking",
@@ -1172,13 +1238,15 @@ window.VSTEP_CATALOG = {
           "home_decoration_q3"
         ]
       },
-      "meta": "3 câu"
+      "meta": "3 câu",
+      "group": "sp1_home_leisure",
+      "groupLabel": "Không gian sống, Màu sắc & Giải trí"
     },
     {
       "id": "sp1:topic-cartoons",
       "skill": "speaking",
       "subSkill": "sp1",
-      "subLabel": "Speaking Part 1",
+      "subLabel": "Speaking Part 1 · Không gian sống, Màu sắc & Giải trí",
       "title": "Cartoons",
       "subtitle": "Phim hoạt hình",
       "source": "speaking",
@@ -1191,13 +1259,15 @@ window.VSTEP_CATALOG = {
           "cartoons_q3"
         ]
       },
-      "meta": "3 câu"
+      "meta": "3 câu",
+      "group": "sp1_home_leisure",
+      "groupLabel": "Không gian sống, Màu sắc & Giải trí"
     },
     {
       "id": "sp1:topic-public-places",
       "skill": "speaking",
       "subSkill": "sp1",
-      "subLabel": "Speaking Part 1",
+      "subLabel": "Speaking Part 1 · Không gian sống, Màu sắc & Giải trí",
       "title": "Public places",
       "subtitle": "Địa điểm công cộng",
       "source": "speaking",
@@ -1210,13 +1280,15 @@ window.VSTEP_CATALOG = {
           "public_places_q3"
         ]
       },
-      "meta": "3 câu"
+      "meta": "3 câu",
+      "group": "sp1_home_leisure",
+      "groupLabel": "Không gian sống, Màu sắc & Giải trí"
     },
     {
       "id": "sp1:topic-recycling",
       "skill": "speaking",
       "subSkill": "sp1",
-      "subLabel": "Speaking Part 1",
+      "subLabel": "Speaking Part 1 · Xã hội, Môi trường & Học tập",
       "title": "Recycling",
       "subtitle": "Tái chế rác thải",
       "source": "speaking",
@@ -1229,13 +1301,15 @@ window.VSTEP_CATALOG = {
           "recycling_q3"
         ]
       },
-      "meta": "3 câu"
+      "meta": "3 câu",
+      "group": "sp1_society_learning",
+      "groupLabel": "Xã hội, Môi trường & Học tập"
     },
     {
       "id": "sp1:topic-farming-in-vietnam",
       "skill": "speaking",
       "subSkill": "sp1",
-      "subLabel": "Speaking Part 1",
+      "subLabel": "Speaking Part 1 · Xã hội, Môi trường & Học tập",
       "title": "Farming in Vietnam",
       "subtitle": "Nông nghiệp ở Việt Nam",
       "source": "speaking",
@@ -1248,13 +1322,15 @@ window.VSTEP_CATALOG = {
           "farming_q3"
         ]
       },
-      "meta": "3 câu"
+      "meta": "3 câu",
+      "group": "sp1_society_learning",
+      "groupLabel": "Xã hội, Môi trường & Học tập"
     },
     {
       "id": "sp1:topic-foreign-languages",
       "skill": "speaking",
       "subSkill": "sp1",
-      "subLabel": "Speaking Part 1",
+      "subLabel": "Speaking Part 1 · Xã hội, Môi trường & Học tập",
       "title": "Foreign languages",
       "subtitle": "Ngoại ngữ",
       "source": "speaking",
@@ -1267,13 +1343,15 @@ window.VSTEP_CATALOG = {
           "foreign_languages_q3"
         ]
       },
-      "meta": "3 câu"
+      "meta": "3 câu",
+      "group": "sp1_society_learning",
+      "groupLabel": "Xã hội, Môi trường & Học tập"
     },
     {
       "id": "sp1:topic-numbers",
       "skill": "speaking",
       "subSkill": "sp1",
-      "subLabel": "Speaking Part 1",
+      "subLabel": "Speaking Part 1 · Xã hội, Môi trường & Học tập",
       "title": "Numbers",
       "subtitle": "Những con số",
       "source": "speaking",
@@ -1286,7 +1364,9 @@ window.VSTEP_CATALOG = {
           "numbers_q3"
         ]
       },
-      "meta": "3 câu"
+      "meta": "3 câu",
+      "group": "sp1_society_learning",
+      "groupLabel": "Xã hội, Môi trường & Học tập"
     },
     {
       "id": "sp2:part2-best-factor",
@@ -3517,6 +3597,164 @@ window.VSTEP_CATALOG = {
     }
   ],
   "SUBSKILL_GROUPS": [
+    {
+      "id": "sp1_travel_nature",
+      "subSkill": "sp1",
+      "label": "Du lịch, Thiên nhiên & Thời tiết",
+      "desc": "Nhóm 01 · 6 chủ đề",
+      "aliases": [
+        "nhom 01",
+        "nhom 1",
+        "01",
+        "du lich & thien nhien",
+        "du",
+        "lich",
+        "thien",
+        "nhien",
+        "thoi",
+        "tiet",
+        "travel",
+        "nature"
+      ]
+    },
+    {
+      "id": "sp1_tech_comm",
+      "subSkill": "sp1",
+      "label": "Công nghệ & Giao tiếp số",
+      "desc": "Nhóm 02 · 4 chủ đề",
+      "aliases": [
+        "nhom 02",
+        "nhom 2",
+        "02",
+        "cong nghe & giao tiep",
+        "cong",
+        "nghe",
+        "giao",
+        "tiep",
+        "so",
+        "tech",
+        "comm"
+      ]
+    },
+    {
+      "id": "sp1_shopping_fashion",
+      "subSkill": "sp1",
+      "label": "Mua sắm, Thời trang & Tài chính",
+      "desc": "Nhóm 03 · 6 chủ đề",
+      "aliases": [
+        "nhom 03",
+        "nhom 3",
+        "03",
+        "mua sam & thoi trang",
+        "mua",
+        "sam",
+        "thoi",
+        "trang",
+        "tai",
+        "chinh",
+        "shopping",
+        "fashion"
+      ]
+    },
+    {
+      "id": "sp1_food_health",
+      "subSkill": "sp1",
+      "label": "Ẩm thực & Sức khỏe",
+      "desc": "Nhóm 04 · 4 chủ đề",
+      "aliases": [
+        "nhom 04",
+        "nhom 4",
+        "04",
+        "am thuc & suc khoe",
+        "am",
+        "thuc",
+        "suc",
+        "khoe",
+        "food",
+        "health"
+      ]
+    },
+    {
+      "id": "sp1_self_growth",
+      "subSkill": "sp1",
+      "label": "Bản thân, Thành tựu & Cảm xúc",
+      "desc": "Nhóm 05 · 7 chủ đề",
+      "aliases": [
+        "nhom 05",
+        "nhom 5",
+        "05",
+        "thanh tuu & cam xuc",
+        "ban",
+        "than",
+        "thanh",
+        "tuu",
+        "cam",
+        "xuc",
+        "self",
+        "growth"
+      ]
+    },
+    {
+      "id": "sp1_people_community",
+      "subSkill": "sp1",
+      "label": "Quan hệ xã hội & Cộng đồng",
+      "desc": "Nhóm 06 · 5 chủ đề",
+      "aliases": [
+        "nhom 06",
+        "nhom 6",
+        "06",
+        "ban be & cong dong",
+        "quan",
+        "he",
+        "xa",
+        "hoi",
+        "cong",
+        "dong",
+        "people",
+        "community"
+      ]
+    },
+    {
+      "id": "sp1_home_leisure",
+      "subSkill": "sp1",
+      "label": "Không gian sống, Màu sắc & Giải trí",
+      "desc": "Nhóm 07 · 4 chủ đề",
+      "aliases": [
+        "nhom 07",
+        "nhom 7",
+        "07",
+        "khong gian & giai tri",
+        "khong",
+        "gian",
+        "song",
+        "mau",
+        "sac",
+        "giai",
+        "tri",
+        "home",
+        "leisure"
+      ]
+    },
+    {
+      "id": "sp1_society_learning",
+      "subSkill": "sp1",
+      "label": "Xã hội, Môi trường & Học tập",
+      "desc": "Nhóm 08 · 4 chủ đề",
+      "aliases": [
+        "nhom 08",
+        "nhom 8",
+        "08",
+        "xa hoi & hoc tap",
+        "xa",
+        "hoi",
+        "moi",
+        "truong",
+        "hoc",
+        "tap",
+        "society",
+        "learning"
+      ]
+    },
     {
       "id": "wr1_advice",
       "subSkill": "wr1",

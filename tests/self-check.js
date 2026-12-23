@@ -65,6 +65,14 @@ assert.deepEqual(spSubIds, ["sp1", "sp2", "sp3"]);
 const adOpts = core.querySuggestions("ad", "sp1", catalog);
 assert.ok(adOpts.some(o => o.kind === "item" && o.item.id === "sp1:topic-advertising"), "Expected Advertising in sp1");
 
+// 3-step Speaking Part 1 -> Nhóm chủ đề -> Chủ đề cụ thể
+const sp1Groups = core.querySuggestions("", "sp1", catalog, "");
+assert.strictEqual(sp1Groups.filter(o => o.kind === "group").length, 8);
+const sp1TravelItems = core.querySuggestions("", "sp1", catalog, "sp1_travel_nature");
+assert.strictEqual(sp1TravelItems.length, 6);
+assert.strictEqual(sp1TravelItems[0].item.id, "sp1:topic-travelling");
+assert.strictEqual(sp1TravelItems[0].item.subLabel, "Speaking Part 1 · Du lịch, Thiên nhiên & Thời tiết");
+
 const wrOpts = core.querySuggestions("wr", "", catalog);
 assert.deepEqual(wrOpts.filter(o => o.kind === "subskill").map(o => o.sub.id), ["wr1", "wr2"]);
 
