@@ -407,6 +407,16 @@
           };
         }
       }
+      // Allow teacher-verified completion for items assigned before per-item auto-sync existed
+      if (session && session.manual_completions && session.manual_completions[`${studentId}::${hwItem.id}`]) {
+        return {
+          status: "done",
+          label: "Đã xong",
+          subtext: "Tự đánh dấu",
+          manual: true,
+          submittedAt: null
+        };
+      }
       return { status: "missing", label: "Chưa làm", subtext: "Chưa nộp", manual: false, submittedAt: null };
     }
 

@@ -146,6 +146,22 @@ assert.strictEqual(core.evaluateHomeworkStatus("u3", p1Bt1, {}, lsItemSubs).subt
 assert.strictEqual(core.evaluateHomeworkStatus("u4", p1Vd3, {}, lsItemSubs).status, "missing");
 assert.strictEqual(core.evaluateHomeworkStatus("u4", p1Bt1, {}, lsItemSubs).status, "missing");
 
+// Manual completion override works on reading_submissions items when no cloud row exists,
+// and real cloud submissions still take precedence
+const p1Vd1 = catalog.ITEMS.find(i => i.id === "lspart:part-1:ls-p1-ex1");
+const vd1Hw = { ...p1Vd1, id: "hw-vd1" };
+const vd1ManualSess = { manual_completions: { "u1::hw-vd1": true, "u2::hw-vd1": true } };
+const vd1Subs = {
+  reading: [
+    { user_id: "u2", test_id: "ls-part-part-1", part_id: "ls-item-ls-p1-ex1", score: 7, total: 8, score_10: 9.0, submitted_at: "2026-12-25T12:00:00Z" }
+  ]
+};
+assert.strictEqual(core.evaluateHomeworkStatus("u1", vd1Hw, vd1ManualSess, vd1Subs).status, "done");
+assert.strictEqual(core.evaluateHomeworkStatus("u1", vd1Hw, vd1ManualSess, vd1Subs).manual, true);
+assert.strictEqual(core.evaluateHomeworkStatus("u2", vd1Hw, vd1ManualSess, vd1Subs).subtext, "7/8 (9.0đ)");
+assert.strictEqual(core.evaluateHomeworkStatus("u2", vd1Hw, vd1ManualSess, vd1Subs).manual, false);
+assert.strictEqual(core.evaluateHomeworkStatus("u3", vd1Hw, vd1ManualSess, vd1Subs).status, "missing");
+
 const fnOpts = core.querySuggestions("fn", "", catalog);
 assert.deepEqual(fnOpts.filter(o => o.kind === "subskill").map(o => o.sub.id), ["fn_word", "fn_sent"]);
 const fnNoun = core.querySuggestions("danh tu", "fn_word", catalog);
