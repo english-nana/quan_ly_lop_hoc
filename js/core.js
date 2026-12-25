@@ -272,6 +272,24 @@
     return results;
   }
 
+  // Upgrades legacy 22:00 deadlines and stale saved homework match rules from the current catalog
+  function normalizeSession(session) {
+    let next = normalizeLegacyDeadline(session);
+    if (!next || !Array.isArray(next.homework_items) || next.homework_items.length === 0) return next;
+    const cat = getCatalogForClass(next.class_code);
+    const byId = new Map((cat.ITEMS || []).map(it => [it.id, it]));
+    let changed = false;
+    const nextItems = next.homework_items.map(hw => {
+      if (!hw || !hw.catalogId || !byId.has(hw.catalogId)) return hw;
+      const latestMatch = byId.get(hw.catalogId).match || null;
+      if (JSON.stringify(hw.match || null) === JSON.stringify(latestMatch)) return hw;
+      changed = true;
+      return { ...hw, match: latestMatch };
+    });
+    if (changed) next = { ...next, homework_items: nextItems };
+    return next;
+  }
+
   function evaluateHomeworkStatus(studentId, hwItem, session, submissions) {
     const subs = submissions || { speaking: [], writing: [], reading: [] };
     const m = hwItem && hwItem.match;
@@ -555,6 +573,7 @@
     getClassDeadlineHour,
     getDefaultDeadlineForSession,
     normalizeLegacyDeadline,
+    normalizeSession,
     isPastDeadline,
     isIeltsClass,
     isExtraClass,

@@ -209,6 +209,31 @@ const migratedOnb106 = core.normalizeLegacyDeadline({
 });
 assert.strictEqual(new Date(migratedOnb106.deadline_at).getHours(), 20);
 
+// 4b. Upgrade stale saved Listening VD/BT homework items (match: null -> ls-item-*)
+const legacyCb221 = core.normalizeSession({
+  class_code: "CB221",
+  session_date: "2026-12-23",
+  deadline_at: new Date(2026, 11, 25, 18, 0, 0).toISOString(),
+  homework_items: [
+    { id: "h1", catalogId: "lspart:part-1:ls-p1-ex3", title: "VD 3: Gọi món ăn Ý", match: null },
+    { id: "h2", catalogId: "lspart:part-1:ls-p1-pr1", title: "BT 1: Hộp đựng dùng lại ở căng tin", match: null },
+    { id: "h3", catalogId: "", title: "Bài tự nhập", match: null }
+  ]
+});
+assert.deepEqual(legacyCb221.homework_items[0].match, {
+  table: "reading_submissions",
+  testId: "ls-part-part-1",
+  partId: "ls-item-ls-p1-ex3"
+});
+assert.deepEqual(legacyCb221.homework_items[1].match, {
+  table: "reading_submissions",
+  testId: "ls-part-part-1",
+  partId: "ls-item-ls-p1-pr1",
+  fallbackPartId: "ls-practice"
+});
+assert.strictEqual(legacyCb221.homework_items[2].match, null);
+assert.strictEqual(core.normalizeSession(legacyCb221), legacyCb221); // idempotent
+
 // 5. Session announcement format (matches user's exact Zalo image template)
 const lines = core.buildAnnouncementLines({
   class_code: "ONB106",

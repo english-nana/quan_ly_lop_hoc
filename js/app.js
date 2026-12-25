@@ -18,7 +18,7 @@
     stepSessionDateForClass,
     getClassDeadlineHour,
     getDefaultDeadlineForSession,
-    normalizeLegacyDeadline,
+    normalizeSession,
     isPastDeadline,
     isIeltsClass,
     isExtraClass,
@@ -178,7 +178,7 @@
     ieltsStudents: [],
     sessions: (() => {
       const raw = loadLocalJson(LS_SESSIONS_KEY, []);
-      const migrated = raw.map(normalizeLegacyDeadline);
+      const migrated = raw.map(normalizeSession);
       if (migrated.some((s, i) => s !== raw[i])) saveLocalJson(LS_SESSIONS_KEY, migrated);
       return migrated;
     })(),
@@ -322,7 +322,7 @@
         const byId = {};
         const migratedRows = [];
         (sessRes.data || []).forEach(r => {
-          const norm = normalizeLegacyDeadline(r);
+          const norm = normalizeSession(r);
           if (norm !== r) migratedRows.push(norm);
           byId[norm.id] = norm;
         });
