@@ -146,6 +146,8 @@
     const cls = classCode || (typeof state !== "undefined" ? state.activeClass : "CB221");
     const sessionDate = getDefaultSessionDateForClass(cls);
     return {
+      editingSessionId: "",
+      editingCreatedAt: "",
       sessionDate,
       learnedItems: [],
       homeworkItems: [],
@@ -1420,18 +1422,19 @@
       return null;
     }
     const nowIso = new Date().toISOString();
+    const existing = f.editingSessionId ? state.sessions.find(s => s.id === f.editingSessionId) : null;
     return {
-      id: `sess_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      id: existing ? existing.id : `sess_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
       class_code: state.activeClass,
       session_date: f.sessionDate || todayIsoDate(),
       learned_items: f.learnedItems,
       homework_items: f.homeworkItems,
       deadline_at: f.deadlineAt ? new Date(f.deadlineAt).toISOString() : null,
-      deadline_note: "",
+      deadline_note: existing ? (existing.deadline_note || "") : "",
       absent_students: Object.entries(f.absentMap).map(([id, v]) => ({ id, name: v.name, reason: (v.reason || "").trim() })),
-      session_note: "",
-      manual_completions: {},
-      created_at: nowIso,
+      session_note: existing ? (existing.session_note || "") : "",
+      manual_completions: existing && existing.manual_completions ? { ...existing.manual_completions } : {},
+      created_at: existing ? (existing.created_at || nowIso) : nowIso,
       updated_at: nowIso
     };
   }
@@ -1528,8 +1531,8 @@
       </div>
 
       <div class="log-actions">
-        <button type="button" class="btn" id="btn-reset-form">Xóa nháp</button>
-        <button type="button" class="btn btn-primary" id="btn-save-session">Lưu buổi dạy</button>
+        <button type="button" class="btn" id="btn-reset-form">${f.editingSessionId ? "Hủy sửa" : "Xóa nháp"}</button>
+        <button type="button" class="btn btn-primary" id="btn-save-session">${f.editingSessionId ? "Lưu thay đổi" : "Lưu buổi dạy"}</button>
       </div>
     `;
   }
@@ -1589,6 +1592,7 @@
                       <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
                     </svg>
                   </button>
+                  <button type="button" class="btn btn-sm" data-edit-session="${escapeHtml(s.id)}">Sửa</button>
                   <button type="button" class="btn btn-sm" data-view-session-progress="${escapeHtml(s.id)}">Xem tiến độ</button>
                 </div>
               </div>
@@ -2092,6 +2096,7 @@ grant select, insert, update, delete on table public.class_meta to authenticated
       }
 
       if (target.closest("#btn-save-session")) {
+        const wasEditing = Boolean(state.form.editingSessionId);
         const row = buildSessionRowFromForm();
         if (!row) return;
         const ok = await persistSession(row);
@@ -2101,7 +2106,32 @@ grant select, insert, update, delete on table public.class_meta to authenticated
           state.progressSessionFilter = row.id;
           render();
           window.scrollTo(0, 0);
-          showToast("Đã lưu buổi dạy thành công!");
+          showToast(wasEditing ? "Đã cập nhật buổi dạy!" : "Đã lưu buổi dạy thành công!");
+        }
+        return;
+      }
+
+      const editSessBtn = target.closest("[data-edit-session]");
+      if (editSessBtn) {
+        const sess = state.sessions.find(x => x.id === editSessBtn.getAttribute("data-edit-session"));
+        if (sess) {
+          const absentMap = {};
+          (sess.absent_students || []).forEach(a => {
+            if (a && a.id) absentMap[a.id] = { name: a.name || "", reason: a.reason || "" };
+          });
+          state.form = {
+            editingSessionId: sess.id,
+            editingCreatedAt: sess.created_at || "",
+            sessionDate: sess.session_date || todayIsoDate(),
+            learnedItems: (sess.learned_items || []).map(it => ({ ...it })),
+            homeworkItems: (sess.homework_items || []).map(it => ({ ...it })),
+            deadlineAt: sess.deadline_at ? toLocalInputValue(sess.deadline_at) : "",
+            absentMap
+          };
+          state.calViewYm = state.form.sessionDate.slice(0, 7);
+          state.activeTab = "log";
+          render();
+          window.scrollTo(0, 0);
         }
         return;
       }

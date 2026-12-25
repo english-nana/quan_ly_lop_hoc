@@ -161,6 +161,7 @@ assert.strictEqual(core.evaluateHomeworkStatus("u1", vd1Hw, vd1ManualSess, vd1Su
 assert.strictEqual(core.evaluateHomeworkStatus("u2", vd1Hw, vd1ManualSess, vd1Subs).subtext, "7/8 (9.0đ)");
 assert.strictEqual(core.evaluateHomeworkStatus("u2", vd1Hw, vd1ManualSess, vd1Subs).manual, false);
 assert.strictEqual(core.evaluateHomeworkStatus("u3", vd1Hw, vd1ManualSess, vd1Subs).status, "missing");
+assert.strictEqual(core.evaluateHomeworkStatus("u3", vd1Hw, vd1ManualSess, vd1Subs).manual, true);
 
 const fnOpts = core.querySuggestions("fn", "", catalog);
 assert.deepEqual(fnOpts.filter(o => o.kind === "subskill").map(o => o.sub.id), ["fn_word", "fn_sent"]);

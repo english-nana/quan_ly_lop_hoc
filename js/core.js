@@ -417,7 +417,13 @@
           submittedAt: null
         };
       }
-      return { status: "missing", label: "Chưa làm", subtext: "Chưa nộp", manual: false, submittedAt: null };
+      return {
+        status: "missing",
+        label: "Chưa làm",
+        subtext: "Chưa nộp",
+        manual: Boolean(m.partId && String(m.partId).startsWith("ls-item-")),
+        submittedAt: null
+      };
     }
 
     if (m.table === "ielts_listening_submissions") {
