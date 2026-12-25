@@ -563,6 +563,18 @@
   // ---------------------------------------------------------------------------
   // Smart Picker Logic
   // ---------------------------------------------------------------------------
+  function isListeningUnitItem(item) {
+    return Boolean(item && item.match && String(item.match.partId || "").startsWith("ls-item-"));
+  }
+
+  function formatHwColumnLabel(hw) {
+    const rawTitle = String((hw && hw.title) || "").trim();
+    const shortTitle = rawTitle.split(":")[0].trim();
+    const partMatch = String((hw && hw.subLabel) || "").match(/(Part\s+\d+|Dạng\s+\d+)/i);
+    if (/^(VD|BT)\s+\d+$/i.test(shortTitle) && partMatch) return `${partMatch[1]} · ${shortTitle}`;
+    return rawTitle;
+  }
+
   function addPickedItem(field, itemObj) {
     const listKey = field === "learned" ? "learnedItems" : "homeworkItems";
     const entry = {
@@ -578,6 +590,28 @@
     state.form[listKey].push(entry);
     state.pickers[field] = { subSkill: "", group: "", query: "", open: false, hi: 0 };
     render();
+  }
+
+  function togglePickedItem(field, itemObj) {
+    const listKey = field === "learned" ? "learnedItems" : "homeworkItems";
+    const idx = state.form[listKey].findIndex(it => it.catalogId && it.catalogId === itemObj.id);
+    if (idx >= 0) {
+      state.form[listKey].splice(idx, 1);
+    } else {
+      state.form[listKey].push({
+        id: "it_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        catalogId: itemObj.id || "",
+        skill: itemObj.skill || "other",
+        subSkill: itemObj.subSkill || "",
+        subLabel: itemObj.subLabel || "Khác",
+        title: itemObj.title,
+        detail: "",
+        match: itemObj.match || null
+      });
+    }
+    render();
+    const inp = document.getElementById(`picker-input-${field}`);
+    if (inp) inp.focus();
   }
 
   function selectPickerOption(field, opt) {
@@ -604,7 +638,8 @@
       return;
     }
     if (opt.kind === "item") {
-      addPickedItem(field, opt.item);
+      if (isListeningUnitItem(opt.item)) togglePickedItem(field, opt.item);
+      else addPickedItem(field, opt.item);
       return;
     }
     if (opt.kind === "custom") {
@@ -636,19 +671,33 @@
     const subObj = pk.subSkill ? activeCat.SUBSKILLS.find(s => s.id === pk.subSkill) : null;
     const grpObj = pk.group ? (activeCat.SUBSKILL_GROUPS || []).find(g => g.id === pk.group) : null;
     const hasGroups = Boolean(pk.subSkill && (activeCat.SUBSKILL_GROUPS || []).some(g => g.subSkill === pk.subSkill));
+    const isLsItemStep = Boolean(grpObj && (pk.subSkill === "ls_part" || pk.subSkill === "ls_qt"));
+    const selectedIds = new Set(
+      (state.form[field === "learned" ? "learnedItems" : "homeworkItems"] || [])
+        .map(it => it.catalogId)
+        .filter(Boolean)
+    );
+    const pickedInGroup = isLsItemStep
+      ? (activeCat.ITEMS || []).filter(it => it.group === pk.group && isListeningUnitItem(it) && selectedIds.has(it.id)).length
+      : 0;
     const groupKindLabel = pk.subSkill === "wr1" ? "dạng thư" : pk.subSkill === "ls_qt" ? "dạng câu hỏi" : pk.subSkill === "ls_part" ? "Part" : "nhóm chủ đề";
     const groupItemLabel = pk.subSkill === "wr1" ? "đề cụ thể" : (pk.subSkill === "ls_qt" || pk.subSkill === "ls_part") ? "ví dụ / bài tập" : "chủ đề";
-    const header = grpObj
-      ? `Chọn ${groupItemLabel} trong ${escapeHtml(grpObj.label)} (Enter để chọn)`
-      : (subObj
-          ? (hasGroups ? `Chọn ${groupKindLabel} trong ${escapeHtml(subObj.label)}` : `Chọn chủ đề / bài học trong ${escapeHtml(subObj.label)} (Enter để chọn)`)
-          : (isIeltsClass(state.activeClass)
-              ? `Gõ mã nhanh: sp, ls, rd, wr, w1 hoặc tên bài học`
-              : `Gõ mã nhanh: fn, sp, wr, rd, ls hoặc tên bài học`));
+    const header = isLsItemStep
+      ? `Chọn ${groupItemLabel} trong ${escapeHtml(grpObj.label)} (tích chọn nhiều)`
+      : (grpObj
+          ? `Chọn ${groupItemLabel} trong ${escapeHtml(grpObj.label)} (Enter để chọn)`
+          : (subObj
+              ? (hasGroups ? `Chọn ${groupKindLabel} trong ${escapeHtml(subObj.label)}` : `Chọn chủ đề / bài học trong ${escapeHtml(subObj.label)} (Enter để chọn)`)
+              : (isIeltsClass(state.activeClass)
+                  ? `Gõ mã nhanh: sp, ls, rd, wr, w1 hoặc tên bài học`
+                  : `Gõ mã nhanh: fn, sp, wr, rd, ls hoặc tên bài học`)));
 
     return `
       <div class="smart-dropdown">
-        <div class="smart-dropdown-header">${header}</div>
+        <div class="smart-dropdown-header">
+          <span>${header}</span>
+          ${isLsItemStep ? `<button type="button" class="smart-done-btn" data-close-picker="${field}">Xong${pickedInGroup > 0 ? ` (${pickedInGroup})` : ""}</button>` : ""}
+        </div>
         ${opts.map((opt, idx) => {
           const hiClass = idx === pk.hi ? "highlighted" : "";
           if (opt.kind === "subskill") {
@@ -674,16 +723,19 @@
             `;
           }
           if (opt.kind === "item") {
+            const isCheckable = isLsItemStep && isListeningUnitItem(opt.item);
+            const isPicked = isCheckable && selectedIds.has(opt.item.id);
             return `
-              <button type="button" class="smart-option ${hiClass}" data-picker-opt="${field}" data-opt-idx="${idx}">
+              <button type="button" class="smart-option ${hiClass} ${isPicked ? "is-selected" : ""}" data-picker-opt="${field}" data-opt-idx="${idx}">
                 <div class="smart-option-main">
+                  ${isCheckable ? `<span class="smart-check ${isPicked ? "checked" : ""}" aria-hidden="true">${isPicked ? "✓" : ""}</span>` : ""}
                   ${!pk.subSkill || (hasGroups && !pk.group) ? renderSkillTag(opt.item.skill, opt.item.groupLabel || opt.item.subLabel) : ""}
                   <div>
                     <div class="smart-option-title">${escapeHtml(opt.item.title)}</div>
                     ${opt.item.subtitle ? `<div class="smart-option-sub">${escapeHtml(opt.item.subtitle)}</div>` : ""}
                   </div>
                 </div>
-                <span class="smart-option-meta">${escapeHtml(opt.item.meta || "")}</span>
+                <span class="smart-option-meta">${escapeHtml(isPicked ? "Đã chọn" : (opt.item.meta || ""))}</span>
               </button>
             `;
           }
@@ -966,12 +1018,15 @@
                   ${hwColumns.map(col => {
                     const dl = col.session.deadline_at ? formatDateTimeVi(col.session.deadline_at) : "";
                     const isOverdue = Boolean(col.session.deadline_at && isPastDeadline(col.session.deadline_at, nowMs));
+                    const colLabel = formatHwColumnLabel(col.hw);
+                    const colFullTitle = col.hw.subLabel ? `${col.hw.subLabel} — ${col.hw.title}` : col.hw.title;
                     return `
-                      <th class="col-hw">
+                      <th class="col-hw" title="${escapeHtml(colFullTitle)}">
                         <div class="hw-col-head">
                           ${renderSkillTag(col.hw.skill)}
                           ${dl ? `<span class="hw-col-meta ${isOverdue ? "overdue" : ""}">Hạn: ${dl}</span>` : ""}
                         </div>
+                        ${colLabel ? `<div class="hw-col-label">${escapeHtml(colLabel)}</div>` : ""}
                       </th>
                     `;
                   }).join("")}
@@ -1907,6 +1962,14 @@ grant select, insert, update, delete on table public.class_meta to authenticated
       }
 
       // Smart picker interactions
+      const closePickerBtn = target.closest("[data-close-picker]");
+      if (closePickerBtn) {
+        const field = closePickerBtn.getAttribute("data-close-picker");
+        state.pickers[field] = { subSkill: "", group: "", query: "", open: false, hi: 0 };
+        render();
+        return;
+      }
+
       const optBtn = target.closest("[data-picker-opt]");
       if (optBtn) {
         const field = optBtn.getAttribute("data-picker-opt");

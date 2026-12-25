@@ -3502,8 +3502,12 @@ window.VSTEP_CATALOG = {
       "title": "VD 1: Nhắc nhở thời điểm thoa kem chống nắng trước buổi tập",
       "subtitle": "Dạng 01: Địa điểm, Giờ & Cách thức · Ví dụ 1",
       "source": "reading_listening",
-      "match": null,
-      "meta": "Check thủ công"
+      "match": {
+        "table": "reading_submissions",
+        "testId": "ls-qtype-ls-qt-location",
+        "partId": "ls-item-lqt-loc-ex2"
+      },
+      "meta": "Tự chấm"
     },
     {
       "id": "lsqt:ls-qt-location:lqt-loc-ex1",
@@ -3515,8 +3519,12 @@ window.VSTEP_CATALOG = {
       "title": "VD 2: Thông báo ga tàu sẽ bỏ qua trên tuyến đi biển",
       "subtitle": "Dạng 01: Địa điểm, Giờ & Cách thức · Ví dụ 2",
       "source": "reading_listening",
-      "match": null,
-      "meta": "Check thủ công"
+      "match": {
+        "table": "reading_submissions",
+        "testId": "ls-qtype-ls-qt-location",
+        "partId": "ls-item-lqt-loc-ex1"
+      },
+      "meta": "Tự chấm"
     },
     {
       "id": "lsqt:ls-qt-location:lqt-loc-ex3",
@@ -3528,8 +3536,12 @@ window.VSTEP_CATALOG = {
       "title": "VD 3: Phân công tình nguyện viên dọn vệ sinh Công viên Pine",
       "subtitle": "Dạng 01: Địa điểm, Giờ & Cách thức · Ví dụ 3",
       "source": "reading_listening",
-      "match": null,
-      "meta": "Check thủ công"
+      "match": {
+        "table": "reading_submissions",
+        "testId": "ls-qtype-ls-qt-location",
+        "partId": "ls-item-lqt-loc-ex3"
+      },
+      "meta": "Tự chấm"
     },
     {
       "id": "lsqt:ls-qt-location:lqt-loc-pr2",
@@ -3541,8 +3553,13 @@ window.VSTEP_CATALOG = {
       "title": "BT 1: Cách nạp tiền điện thoại để nhận ưu đãi hoàn tiền 20%",
       "subtitle": "Dạng 01: Địa điểm, Giờ & Cách thức · Bài tập 1",
       "source": "reading_listening",
-      "match": null,
-      "meta": "Check thủ công"
+      "match": {
+        "table": "reading_submissions",
+        "testId": "ls-qtype-ls-qt-location",
+        "partId": "ls-item-lqt-loc-pr2",
+        "fallbackPartId": "ls-practice"
+      },
+      "meta": "Tự chấm"
     },
     {
       "id": "lsqt:ls-qt-location:lqt-loc-pr1",
@@ -3554,8 +3571,13 @@ window.VSTEP_CATALOG = {
       "title": "BT 2: Thông báo đổi phòng học tầng trệt lên tầng hai do mưa lớn",
       "subtitle": "Dạng 01: Địa điểm, Giờ & Cách thức · Bài tập 2",
       "source": "reading_listening",
-      "match": null,
-      "meta": "Check thủ công"
+      "match": {
+        "table": "reading_submissions",
+        "testId": "ls-qtype-ls-qt-location",
+        "partId": "ls-item-lqt-loc-pr1",
+        "fallbackPartId": "ls-practice"
+      },
+      "meta": "Tự chấm"
     },
     {
       "id": "lsqt:ls-qt-location:lqt-loc-pr3",
@@ -3567,8 +3589,13 @@ window.VSTEP_CATALOG = {
       "title": "BT 3: Quy định mới về cách nhận bưu kiện tại chung cư",
       "subtitle": "Dạng 01: Địa điểm, Giờ & Cách thức · Bài tập 3",
       "source": "reading_listening",
-      "match": null,
-      "meta": "Check thủ công"
+      "match": {
+        "table": "reading_submissions",
+        "testId": "ls-qtype-ls-qt-location",
+        "partId": "ls-item-lqt-loc-pr3",
+        "fallbackPartId": "ls-practice"
+      },
+      "meta": "Tự chấm"
     },
     {
       "id": "lsqt:ls-qtype-ls-qt-action",
@@ -3597,8 +3624,12 @@ window.VSTEP_CATALOG = {
       "title": "VD 1: Kiểm tra lại mã QR trước khi thanh toán hóa đơn",
       "subtitle": "Dạng 02: Hướng dẫn & Hành động · Ví dụ 1",
       "source": "reading_listening",
-      "match": null,
-      "meta": "Check thủ công"
+      "match": {
+        "table": "reading_submissions",
+        "testId": "ls-qtype-ls-qt-action",
+        "partId": "ls-item-lqt-action-ex1"
+      },
+      "meta": "Tự chấm"
     },
     {
       "id": "lsqt:ls-qt-action:lqt-action-ex3",
@@ -3610,8 +3641,12 @@ window.VSTEP_CATALOG = {
       "title": "VD 2: Hỏi nhân viên bãi biển về chuyến đi tàu buổi chiều",
       "subtitle": "Dạng 02: Hướng dẫn & Hành động · Ví dụ 2",
       "source": "reading_listening",
-      "match": null,
-      "meta": "Check thủ công"
+      "match": {
+        "table": "reading_submissions",
+        "testId": "ls-qtype-ls-qt-action",
+        "partId": "ls-item-lqt-action-ex3"
+      },
+      "meta": "Tự chấm"
     },
     {
       "id": "lsqt:ls-qt-action:lqt-action-ex2",
@@ -3623,8 +3658,12 @@ window.VSTEP_CATALOG = {
       "title": "VD 3: Thủ thư gợi ý cách mượn giáo trình bản điện tử",
       "subtitle": "Dạng 02: Hướng dẫn & Hành động · Ví dụ 3",
       "source": "reading_listening",
-      "match": null,
-      "meta": "Check thủ công"
+      "match": {
+        "table": "reading_submissions",
+        "testId": "ls-qtype-ls-qt-action",
+        "partId": "ls-item-lqt-action-ex2"
+      },
+      "meta": "Tự chấm"
     },
     {
       "id": "lsqt:ls-qt-action:lqt-action-pr1",
@@ -3636,8 +3675,13 @@ window.VSTEP_CATALOG = {
       "title": "BT 1: Thông báo hủy chuyến đi thực tế ở sông do nước dâng",
       "subtitle": "Dạng 02: Hướng dẫn & Hành động · Bài tập 1",
       "source": "reading_listening",
-      "match": null,
-      "meta": "Check thủ công"
+      "match": {
+        "table": "reading_submissions",
+        "testId": "ls-qtype-ls-qt-action",
+        "partId": "ls-item-lqt-action-pr1",
+        "fallbackPartId": "ls-practice"
+      },
+      "meta": "Tự chấm"
     },
     {
       "id": "lsqt:ls-qt-action:lqt-action-pr2",
@@ -3649,8 +3693,13 @@ window.VSTEP_CATALOG = {
       "title": "BT 2: Nhân viên IT hướng dẫn khắc phục lỗi kết nối máy in",
       "subtitle": "Dạng 02: Hướng dẫn & Hành động · Bài tập 2",
       "source": "reading_listening",
-      "match": null,
-      "meta": "Check thủ công"
+      "match": {
+        "table": "reading_submissions",
+        "testId": "ls-qtype-ls-qt-action",
+        "partId": "ls-item-lqt-action-pr2",
+        "fallbackPartId": "ls-practice"
+      },
+      "meta": "Tự chấm"
     },
     {
       "id": "lsqt:ls-qt-action:lqt-action-pr3",
@@ -3662,8 +3711,13 @@ window.VSTEP_CATALOG = {
       "title": "BT 3: Hướng dẫn đặt vé buổi hòa nhạc nghệ sĩ vĩ cầm Wan-Chul Shin",
       "subtitle": "Dạng 02: Hướng dẫn & Hành động · Bài tập 3",
       "source": "reading_listening",
-      "match": null,
-      "meta": "Check thủ công"
+      "match": {
+        "table": "reading_submissions",
+        "testId": "ls-qtype-ls-qt-action",
+        "partId": "ls-item-lqt-action-pr3",
+        "fallbackPartId": "ls-practice"
+      },
+      "meta": "Tự chấm"
     },
     {
       "id": "lsqt:ls-qtype-ls-qt-detail",
@@ -3692,8 +3746,12 @@ window.VSTEP_CATALOG = {
       "title": "VD 1: Hỏi giá táo đỏ theo cân tại cửa hàng trái cây",
       "subtitle": "Dạng 03: Chi tiết & Bẫy đổi ý · Ví dụ 1",
       "source": "reading_listening",
-      "match": null,
-      "meta": "Check thủ công"
+      "match": {
+        "table": "reading_submissions",
+        "testId": "ls-qtype-ls-qt-detail",
+        "partId": "ls-item-lqt-detail-ex1"
+      },
+      "meta": "Tự chấm"
     },
     {
       "id": "lsqt:ls-qt-detail:lqt-detail-ex2-v2",
@@ -3705,8 +3763,12 @@ window.VSTEP_CATALOG = {
       "title": "VD 2: Cải tạo thư viện cũ thành trung tâm thanh thiếu niên",
       "subtitle": "Dạng 03: Chi tiết & Bẫy đổi ý · Ví dụ 2",
       "source": "reading_listening",
-      "match": null,
-      "meta": "Check thủ công"
+      "match": {
+        "table": "reading_submissions",
+        "testId": "ls-qtype-ls-qt-detail",
+        "partId": "ls-item-lqt-detail-ex2-v2"
+      },
+      "meta": "Tự chấm"
     },
     {
       "id": "lsqt:ls-qt-detail:lqt-detail-ex3-v2",
@@ -3718,8 +3780,12 @@ window.VSTEP_CATALOG = {
       "title": "VD 3: Kết quả thi các môn học của lớp",
       "subtitle": "Dạng 03: Chi tiết & Bẫy đổi ý · Ví dụ 3",
       "source": "reading_listening",
-      "match": null,
-      "meta": "Check thủ công"
+      "match": {
+        "table": "reading_submissions",
+        "testId": "ls-qtype-ls-qt-detail",
+        "partId": "ls-item-lqt-detail-ex3-v2"
+      },
+      "meta": "Tự chấm"
     },
     {
       "id": "lsqt:ls-qt-detail:lqt-detail-pr1",
@@ -3731,8 +3797,13 @@ window.VSTEP_CATALOG = {
       "title": "BT 1: Thông báo quy định trả phòng muộn của khách sạn",
       "subtitle": "Dạng 03: Chi tiết & Bẫy đổi ý · Bài tập 1",
       "source": "reading_listening",
-      "match": null,
-      "meta": "Check thủ công"
+      "match": {
+        "table": "reading_submissions",
+        "testId": "ls-qtype-ls-qt-detail",
+        "partId": "ls-item-lqt-detail-pr1",
+        "fallbackPartId": "ls-practice"
+      },
+      "meta": "Tự chấm"
     },
     {
       "id": "lsqt:ls-qt-detail:lqt-detail-pr2-v2",
@@ -3744,8 +3815,13 @@ window.VSTEP_CATALOG = {
       "title": "BT 2: Giới hạn số chỗ workshop viết CV",
       "subtitle": "Dạng 03: Chi tiết & Bẫy đổi ý · Bài tập 2",
       "source": "reading_listening",
-      "match": null,
-      "meta": "Check thủ công"
+      "match": {
+        "table": "reading_submissions",
+        "testId": "ls-qtype-ls-qt-detail",
+        "partId": "ls-item-lqt-detail-pr2-v2",
+        "fallbackPartId": "ls-practice"
+      },
+      "meta": "Tự chấm"
     },
     {
       "id": "lsqt:ls-qt-detail:lqt-detail-pr3",
@@ -3757,8 +3833,13 @@ window.VSTEP_CATALOG = {
       "title": "BT 3: Chọn mang áo mưa hay ô khi trời sắp nổi gió",
       "subtitle": "Dạng 03: Chi tiết & Bẫy đổi ý · Bài tập 3",
       "source": "reading_listening",
-      "match": null,
-      "meta": "Check thủ công"
+      "match": {
+        "table": "reading_submissions",
+        "testId": "ls-qtype-ls-qt-detail",
+        "partId": "ls-item-lqt-detail-pr3",
+        "fallbackPartId": "ls-practice"
+      },
+      "meta": "Tự chấm"
     },
     {
       "id": "lsqt:ls-qtype-ls-qt-purpose",
@@ -3787,8 +3868,12 @@ window.VSTEP_CATALOG = {
       "title": "VD 1: Lịch trình đi chơi thứ Bảy ra biển",
       "subtitle": "Dạng 04: Mục đích & Ý chính · Ví dụ 1",
       "source": "reading_listening",
-      "match": null,
-      "meta": "Check thủ công"
+      "match": {
+        "table": "reading_submissions",
+        "testId": "ls-qtype-ls-qt-purpose",
+        "partId": "ls-item-lqt-purpose-ex3-v2"
+      },
+      "meta": "Tự chấm"
     },
     {
       "id": "lsqt:ls-qt-purpose:lqt-purpose-ex1",
@@ -3800,8 +3885,12 @@ window.VSTEP_CATALOG = {
       "title": "VD 2: Thông báo nhận lại đồ thất lạc tại nhà ga",
       "subtitle": "Dạng 04: Mục đích & Ý chính · Ví dụ 2",
       "source": "reading_listening",
-      "match": null,
-      "meta": "Check thủ công"
+      "match": {
+        "table": "reading_submissions",
+        "testId": "ls-qtype-ls-qt-purpose",
+        "partId": "ls-item-lqt-purpose-ex1"
+      },
+      "meta": "Tự chấm"
     },
     {
       "id": "lsqt:ls-qt-purpose:lqt-purpose-ex2-v2",
@@ -3813,8 +3902,12 @@ window.VSTEP_CATALOG = {
       "title": "VD 3: Tuyến xe buýt mới ra sân bay",
       "subtitle": "Dạng 04: Mục đích & Ý chính · Ví dụ 3",
       "source": "reading_listening",
-      "match": null,
-      "meta": "Check thủ công"
+      "match": {
+        "table": "reading_submissions",
+        "testId": "ls-qtype-ls-qt-purpose",
+        "partId": "ls-item-lqt-purpose-ex2-v2"
+      },
+      "meta": "Tự chấm"
     },
     {
       "id": "lsqt:ls-qt-purpose:lqt-purpose-ex2",
@@ -3826,8 +3919,13 @@ window.VSTEP_CATALOG = {
       "title": "BT 1: Vanessa gọi công ty du lịch nhờ lên kế hoạch nghỉ thu",
       "subtitle": "Dạng 04: Mục đích & Ý chính · Bài tập 1",
       "source": "reading_listening",
-      "match": null,
-      "meta": "Check thủ công"
+      "match": {
+        "table": "reading_submissions",
+        "testId": "ls-qtype-ls-qt-purpose",
+        "partId": "ls-item-lqt-purpose-ex2",
+        "fallbackPartId": "ls-practice"
+      },
+      "meta": "Tự chấm"
     },
     {
       "id": "lsqt:ls-qt-purpose:lqt-purpose-pr1",
@@ -3839,8 +3937,13 @@ window.VSTEP_CATALOG = {
       "title": "BT 2: Siêu thị Franklin Fresh Market khuyến mãi cuối tuần",
       "subtitle": "Dạng 04: Mục đích & Ý chính · Bài tập 2",
       "source": "reading_listening",
-      "match": null,
-      "meta": "Check thủ công"
+      "match": {
+        "table": "reading_submissions",
+        "testId": "ls-qtype-ls-qt-purpose",
+        "partId": "ls-item-lqt-purpose-pr1",
+        "fallbackPartId": "ls-practice"
+      },
+      "meta": "Tự chấm"
     },
     {
       "id": "lsqt:ls-qt-purpose:lqt-purpose-pr3-v2",
@@ -3852,8 +3955,13 @@ window.VSTEP_CATALOG = {
       "title": "BT 3: Mục đích xây dựng Vạn Lý Trường Thành",
       "subtitle": "Dạng 04: Mục đích & Ý chính · Bài tập 3",
       "source": "reading_listening",
-      "match": null,
-      "meta": "Check thủ công"
+      "match": {
+        "table": "reading_submissions",
+        "testId": "ls-qtype-ls-qt-purpose",
+        "partId": "ls-item-lqt-purpose-pr3-v2",
+        "fallbackPartId": "ls-practice"
+      },
+      "meta": "Tự chấm"
     },
     {
       "id": "lsqt:ls-qtype-ls-qt-infer",
@@ -3882,8 +3990,12 @@ window.VSTEP_CATALOG = {
       "title": "VD 1: Thay đổi thói quen đi làm buổi sáng",
       "subtitle": "Dạng 05: Nhân vật, Nguyên nhân & Suy luận · Ví dụ 1",
       "source": "reading_listening",
-      "match": null,
-      "meta": "Check thủ công"
+      "match": {
+        "table": "reading_submissions",
+        "testId": "ls-qtype-ls-qt-infer",
+        "partId": "ls-item-lqt-infer-ex1-v2"
+      },
+      "meta": "Tự chấm"
     },
     {
       "id": "lsqt:ls-qt-infer:lqt-infer-ex2-v2",
@@ -3895,8 +4007,12 @@ window.VSTEP_CATALOG = {
       "title": "VD 2: Người đưa thư ở ngôi làng nhỏ",
       "subtitle": "Dạng 05: Nhân vật, Nguyên nhân & Suy luận · Ví dụ 2",
       "source": "reading_listening",
-      "match": null,
-      "meta": "Check thủ công"
+      "match": {
+        "table": "reading_submissions",
+        "testId": "ls-qtype-ls-qt-infer",
+        "partId": "ls-item-lqt-infer-ex2-v2"
+      },
+      "meta": "Tự chấm"
     },
     {
       "id": "lsqt:ls-qt-infer:lqt-infer-ex3-v2",
@@ -3908,8 +4024,12 @@ window.VSTEP_CATALOG = {
       "title": "VD 3: Rủ bạn đi học vẽ cuối tuần",
       "subtitle": "Dạng 05: Nhân vật, Nguyên nhân & Suy luận · Ví dụ 3",
       "source": "reading_listening",
-      "match": null,
-      "meta": "Check thủ công"
+      "match": {
+        "table": "reading_submissions",
+        "testId": "ls-qtype-ls-qt-infer",
+        "partId": "ls-item-lqt-infer-ex3-v2"
+      },
+      "meta": "Tự chấm"
     },
     {
       "id": "lsqt:ls-qt-infer:lqt-infer-pr2-v2",
@@ -3921,8 +4041,13 @@ window.VSTEP_CATALOG = {
       "title": "BT 1: Bà hàng xóm tốt bụng Mrs. Chen",
       "subtitle": "Dạng 05: Nhân vật, Nguyên nhân & Suy luận · Bài tập 1",
       "source": "reading_listening",
-      "match": null,
-      "meta": "Check thủ công"
+      "match": {
+        "table": "reading_submissions",
+        "testId": "ls-qtype-ls-qt-infer",
+        "partId": "ls-item-lqt-infer-pr2-v2",
+        "fallbackPartId": "ls-practice"
+      },
+      "meta": "Tự chấm"
     },
     {
       "id": "lsqt:ls-qt-infer:lqt-infer-pr1",
@@ -3934,8 +4059,13 @@ window.VSTEP_CATALOG = {
       "title": "BT 2: Nhận diện tin nhắn lừa đảo trúng thưởng điện thoại",
       "subtitle": "Dạng 05: Nhân vật, Nguyên nhân & Suy luận · Bài tập 2",
       "source": "reading_listening",
-      "match": null,
-      "meta": "Check thủ công"
+      "match": {
+        "table": "reading_submissions",
+        "testId": "ls-qtype-ls-qt-infer",
+        "partId": "ls-item-lqt-infer-pr1",
+        "fallbackPartId": "ls-practice"
+      },
+      "meta": "Tự chấm"
     },
     {
       "id": "lsqt:ls-qt-infer:lqt-infer-pr3",
@@ -3947,8 +4077,13 @@ window.VSTEP_CATALOG = {
       "title": "BT 3: Khách hàng hủy đơn đặt đồ ăn vì giao hàng quá chậm",
       "subtitle": "Dạng 05: Nhân vật, Nguyên nhân & Suy luận · Bài tập 3",
       "source": "reading_listening",
-      "match": null,
-      "meta": "Check thủ công"
+      "match": {
+        "table": "reading_submissions",
+        "testId": "ls-qtype-ls-qt-infer",
+        "partId": "ls-item-lqt-infer-pr3",
+        "fallbackPartId": "ls-practice"
+      },
+      "meta": "Tự chấm"
     },
     {
       "id": "lspart:ls-part-part-1",
@@ -3977,8 +4112,12 @@ window.VSTEP_CATALOG = {
       "title": "VD 1: Chọn nhạc theo hoạt động",
       "subtitle": "Part 1 · Thông báo ngắn · Ví dụ 1",
       "source": "reading_listening",
-      "match": null,
-      "meta": "Check thủ công"
+      "match": {
+        "table": "reading_submissions",
+        "testId": "ls-part-part-1",
+        "partId": "ls-item-ls-p1-ex1"
+      },
+      "meta": "Tự chấm"
     },
     {
       "id": "lspart:part-1:ls-p1-ex2",
@@ -3990,8 +4129,12 @@ window.VSTEP_CATALOG = {
       "title": "VD 2: Thông báo thư viện đóng cửa sớm",
       "subtitle": "Part 1 · Thông báo ngắn · Ví dụ 2",
       "source": "reading_listening",
-      "match": null,
-      "meta": "Check thủ công"
+      "match": {
+        "table": "reading_submissions",
+        "testId": "ls-part-part-1",
+        "partId": "ls-item-ls-p1-ex2"
+      },
+      "meta": "Tự chấm"
     },
     {
       "id": "lspart:part-1:ls-p1-ex3",
@@ -4003,8 +4146,12 @@ window.VSTEP_CATALOG = {
       "title": "VD 3: Gọi món ăn Ý",
       "subtitle": "Part 1 · Thông báo ngắn · Ví dụ 3",
       "source": "reading_listening",
-      "match": null,
-      "meta": "Check thủ công"
+      "match": {
+        "table": "reading_submissions",
+        "testId": "ls-part-part-1",
+        "partId": "ls-item-ls-p1-ex3"
+      },
+      "meta": "Tự chấm"
     },
     {
       "id": "lspart:part-1:ls-p1-pr1",
@@ -4016,8 +4163,13 @@ window.VSTEP_CATALOG = {
       "title": "BT 1: Hộp đựng dùng lại ở căng tin",
       "subtitle": "Part 1 · Thông báo ngắn · Bài tập 1",
       "source": "reading_listening",
-      "match": null,
-      "meta": "Check thủ công"
+      "match": {
+        "table": "reading_submissions",
+        "testId": "ls-part-part-1",
+        "partId": "ls-item-ls-p1-pr1",
+        "fallbackPartId": "ls-practice"
+      },
+      "meta": "Tự chấm"
     },
     {
       "id": "lspart:part-1:ls-p1-pr2",
@@ -4029,8 +4181,13 @@ window.VSTEP_CATALOG = {
       "title": "BT 2: Bài học về loài bạch tuộc",
       "subtitle": "Part 1 · Thông báo ngắn · Bài tập 2",
       "source": "reading_listening",
-      "match": null,
-      "meta": "Check thủ công"
+      "match": {
+        "table": "reading_submissions",
+        "testId": "ls-part-part-1",
+        "partId": "ls-item-ls-p1-pr2",
+        "fallbackPartId": "ls-practice"
+      },
+      "meta": "Tự chấm"
     },
     {
       "id": "lspart:part-1:ls-p1-pr3",
@@ -4042,8 +4199,13 @@ window.VSTEP_CATALOG = {
       "title": "BT 3: Quảng cáo cho thuê căn hộ Centerville",
       "subtitle": "Part 1 · Thông báo ngắn · Bài tập 3",
       "source": "reading_listening",
-      "match": null,
-      "meta": "Check thủ công"
+      "match": {
+        "table": "reading_submissions",
+        "testId": "ls-part-part-1",
+        "partId": "ls-item-ls-p1-pr3",
+        "fallbackPartId": "ls-practice"
+      },
+      "meta": "Tự chấm"
     },
     {
       "id": "lspart:part-1:ls-p1-pr4",
@@ -4055,8 +4217,13 @@ window.VSTEP_CATALOG = {
       "title": "BT 4: Buổi đào tạo trực tuyến Data Analysis 101",
       "subtitle": "Part 1 · Thông báo ngắn · Bài tập 4",
       "source": "reading_listening",
-      "match": null,
-      "meta": "Check thủ công"
+      "match": {
+        "table": "reading_submissions",
+        "testId": "ls-part-part-1",
+        "partId": "ls-item-ls-p1-pr4",
+        "fallbackPartId": "ls-practice"
+      },
+      "meta": "Tự chấm"
     },
     {
       "id": "lspart:ls-part-part-2",
@@ -4085,8 +4252,12 @@ window.VSTEP_CATALOG = {
       "title": "VD 1: Tìm hiểu buổi trị liệu bằng âm nhạc",
       "subtitle": "Part 2 · Hội thoại ngắn · Ví dụ 1",
       "source": "reading_listening",
-      "match": null,
-      "meta": "Check thủ công"
+      "match": {
+        "table": "reading_submissions",
+        "testId": "ls-part-part-2",
+        "partId": "ls-item-ls-p2-ex3"
+      },
+      "meta": "Tự chấm"
     },
     {
       "id": "lspart:part-2:ls-p2-ex2",
@@ -4098,8 +4269,12 @@ window.VSTEP_CATALOG = {
       "title": "VD 2: Tư vấn chọn phòng ở cho sinh viên",
       "subtitle": "Part 2 · Hội thoại ngắn · Ví dụ 2",
       "source": "reading_listening",
-      "match": null,
-      "meta": "Check thủ công"
+      "match": {
+        "table": "reading_submissions",
+        "testId": "ls-part-part-2",
+        "partId": "ls-item-ls-p2-ex2"
+      },
+      "meta": "Tự chấm"
     },
     {
       "id": "lspart:part-2:ls-p2-ex1",
@@ -4111,8 +4286,12 @@ window.VSTEP_CATALOG = {
       "title": "VD 3: Kế hoạch tổ chức hoạt động gắn kết đội nhóm",
       "subtitle": "Part 2 · Hội thoại ngắn · Ví dụ 3",
       "source": "reading_listening",
-      "match": null,
-      "meta": "Check thủ công"
+      "match": {
+        "table": "reading_submissions",
+        "testId": "ls-part-part-2",
+        "partId": "ls-item-ls-p2-ex1"
+      },
+      "meta": "Tự chấm"
     },
     {
       "id": "lspart:part-2:ls-p2-pr1",
@@ -4124,8 +4303,13 @@ window.VSTEP_CATALOG = {
       "title": "BT 1: Sở thích cuối tuần của đôi bạn (Leo núi trong nhà & làm gốm)",
       "subtitle": "Part 2 · Hội thoại ngắn · Bài tập 1",
       "source": "reading_listening",
-      "match": null,
-      "meta": "Check thủ công"
+      "match": {
+        "table": "reading_submissions",
+        "testId": "ls-part-part-2",
+        "partId": "ls-item-ls-p2-pr1",
+        "fallbackPartId": "ls-practice"
+      },
+      "meta": "Tự chấm"
     },
     {
       "id": "lspart:part-2:ls-p2-pr4",
@@ -4137,8 +4321,13 @@ window.VSTEP_CATALOG = {
       "title": "BT 2: Đặt vé xem phim và thiết bị hỗ trợ phụ đề",
       "subtitle": "Part 2 · Hội thoại ngắn · Bài tập 2",
       "source": "reading_listening",
-      "match": null,
-      "meta": "Check thủ công"
+      "match": {
+        "table": "reading_submissions",
+        "testId": "ls-part-part-2",
+        "partId": "ls-item-ls-p2-pr4",
+        "fallbackPartId": "ls-practice"
+      },
+      "meta": "Tự chấm"
     },
     {
       "id": "lspart:part-2:ls-p2-pr3",
@@ -4150,8 +4339,13 @@ window.VSTEP_CATALOG = {
       "title": "BT 3: Lịch bơi buổi sáng và lớp cải thiện kỹ thuật bơi",
       "subtitle": "Part 2 · Hội thoại ngắn · Bài tập 3",
       "source": "reading_listening",
-      "match": null,
-      "meta": "Check thủ công"
+      "match": {
+        "table": "reading_submissions",
+        "testId": "ls-part-part-2",
+        "partId": "ls-item-ls-p2-pr3",
+        "fallbackPartId": "ls-practice"
+      },
+      "meta": "Tự chấm"
     },
     {
       "id": "lspart:part-2:ls-p2-pr2",
@@ -4163,8 +4357,13 @@ window.VSTEP_CATALOG = {
       "title": "BT 4: Tìm hiểu gói thẻ thành viên gia đình tại bảo tàng",
       "subtitle": "Part 2 · Hội thoại ngắn · Bài tập 4",
       "source": "reading_listening",
-      "match": null,
-      "meta": "Check thủ công"
+      "match": {
+        "table": "reading_submissions",
+        "testId": "ls-part-part-2",
+        "partId": "ls-item-ls-p2-pr2",
+        "fallbackPartId": "ls-practice"
+      },
+      "meta": "Tự chấm"
     },
     {
       "id": "lspart:ls-part-part-3",
@@ -4193,8 +4392,12 @@ window.VSTEP_CATALOG = {
       "title": "VD 1: Các bước đầu khi trẻ nhỏ học giao tiếp và tập nói",
       "subtitle": "Part 3 · Bài nói & Bài giảng · Ví dụ 1",
       "source": "reading_listening",
-      "match": null,
-      "meta": "Check thủ công"
+      "match": {
+        "table": "reading_submissions",
+        "testId": "ls-part-part-3",
+        "partId": "ls-item-ls-p3-ex3"
+      },
+      "meta": "Tự chấm"
     },
     {
       "id": "lspart:part-3:ls-p3-ex2",
@@ -4206,8 +4409,12 @@ window.VSTEP_CATALOG = {
       "title": "VD 2: Giới thiệu cách trưng bày và bảo tồn nhà cổ Ashford House",
       "subtitle": "Part 3 · Bài nói & Bài giảng · Ví dụ 2",
       "source": "reading_listening",
-      "match": null,
-      "meta": "Check thủ công"
+      "match": {
+        "table": "reading_submissions",
+        "testId": "ls-part-part-3",
+        "partId": "ls-item-ls-p3-ex2"
+      },
+      "meta": "Tự chấm"
     },
     {
       "id": "lspart:part-3:ls-p3-ex1",
@@ -4219,8 +4426,12 @@ window.VSTEP_CATALOG = {
       "title": "VD 3: Phiên chợ cuối tuần Riverside gây quỹ cho bệnh viện",
       "subtitle": "Part 3 · Bài nói & Bài giảng · Ví dụ 3",
       "source": "reading_listening",
-      "match": null,
-      "meta": "Check thủ công"
+      "match": {
+        "table": "reading_submissions",
+        "testId": "ls-part-part-3",
+        "partId": "ls-item-ls-p3-ex1"
+      },
+      "meta": "Tự chấm"
     },
     {
       "id": "lspart:part-3:ls-p3-pr3",
@@ -4232,8 +4443,13 @@ window.VSTEP_CATALOG = {
       "title": "BT 1: Thói quen ngủ nghỉ và ảnh hưởng đến việc học",
       "subtitle": "Part 3 · Bài nói & Bài giảng · Bài tập 1",
       "source": "reading_listening",
-      "match": null,
-      "meta": "Check thủ công"
+      "match": {
+        "table": "reading_submissions",
+        "testId": "ls-part-part-3",
+        "partId": "ls-item-ls-p3-pr3",
+        "fallbackPartId": "ls-practice"
+      },
+      "meta": "Tự chấm"
     },
     {
       "id": "lspart:part-3:ls-p3-pr4",
@@ -4245,8 +4461,13 @@ window.VSTEP_CATALOG = {
       "title": "BT 2: Lớp học chung hay tách riêng nam nữ tại trường học Mỹ",
       "subtitle": "Part 3 · Bài nói & Bài giảng · Bài tập 2",
       "source": "reading_listening",
-      "match": null,
-      "meta": "Check thủ công"
+      "match": {
+        "table": "reading_submissions",
+        "testId": "ls-part-part-3",
+        "partId": "ls-item-ls-p3-pr4",
+        "fallbackPartId": "ls-practice"
+      },
+      "meta": "Tự chấm"
     },
     {
       "id": "lspart:part-3:ls-p3-pr2",
@@ -4258,8 +4479,13 @@ window.VSTEP_CATALOG = {
       "title": "BT 3: Trang phục công sở và hình ảnh doanh nghiệp",
       "subtitle": "Part 3 · Bài nói & Bài giảng · Bài tập 3",
       "source": "reading_listening",
-      "match": null,
-      "meta": "Check thủ công"
+      "match": {
+        "table": "reading_submissions",
+        "testId": "ls-part-part-3",
+        "partId": "ls-item-ls-p3-pr2",
+        "fallbackPartId": "ls-practice"
+      },
+      "meta": "Tự chấm"
     },
     {
       "id": "lspart:part-3:ls-p3-pr1",
@@ -4271,8 +4497,13 @@ window.VSTEP_CATALOG = {
       "title": "BT 4: Chương trình đọc sách mùa hè của Thư viện Thành phố",
       "subtitle": "Part 3 · Bài nói & Bài giảng · Bài tập 4",
       "source": "reading_listening",
-      "match": null,
-      "meta": "Check thủ công"
+      "match": {
+        "table": "reading_submissions",
+        "testId": "ls-part-part-3",
+        "partId": "ls-item-ls-p3-pr1",
+        "fallbackPartId": "ls-practice"
+      },
+      "meta": "Tự chấm"
     }
   ],
   "SUBSKILL_GROUPS": [

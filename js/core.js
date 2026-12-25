@@ -230,7 +230,8 @@
         const directInSub = (cat.ITEMS || []).filter(it => {
           if (it.subSkill !== activeSubSkillId) return false;
           const hay = normalizeText([it.groupLabel || "", it.title, it.subtitle, it.id].join(" "));
-          return tokens.every(t => hay.includes(t));
+          const compactHay = hay.replace(/\s+/g, "");
+          return tokens.every(t => hay.includes(t) || compactHay.includes(t));
         }).slice(0, 8);
         directInSub.forEach(item => results.push({ kind: "item", item }));
       }
@@ -254,7 +255,8 @@
       if (activeGroupId && it.group !== activeGroupId) return false;
       if (!q) return true;
       const hay = normalizeText([it.title, it.subtitle, it.meta, it.id].join(" "));
-      return tokens.every(t => hay.includes(t));
+      const compactHay = hay.replace(/\s+/g, "");
+      return tokens.every(t => hay.includes(t) || compactHay.includes(t));
     });
     filtered.slice(0, 24).forEach(item => results.push({ kind: "item", item }));
 
@@ -374,6 +376,18 @@
           manual: false,
           submittedAt: exactRow.submitted_at ? new Date(exactRow.submitted_at).getTime() : null
         };
+      }
+      if (m.fallbackPartId) {
+        const fallbackRow = mine.find(r => r.part_id === m.fallbackPartId);
+        if (fallbackRow) {
+          return {
+            status: "done",
+            label: "Xong",
+            subtext: "Đã xong cả bài",
+            manual: false,
+            submittedAt: fallbackRow.submitted_at ? new Date(fallbackRow.submitted_at).getTime() : null
+          };
+        }
       }
       return { status: "missing", label: "Chưa làm", subtext: "Chưa nộp", manual: false, submittedAt: null };
     }

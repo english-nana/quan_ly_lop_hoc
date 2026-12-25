@@ -105,6 +105,47 @@ assert.strictEqual(lsPart1Items[0].item.id, "lspart:ls-part-part-1");
 assert.strictEqual(lsPart1Items[1].item.title.startsWith("VD 1:"), true);
 assert.strictEqual(lsPart1Items[7].item.title.startsWith("BT 4:"), true);
 
+// Compact shorthand ("vd3", "bt1") and per-item auto-matching for Listening VD/BT
+assert.ok(core.querySuggestions("vd3", "ls_part", catalog, "lspart_1").some(o => o.kind === "item" && o.item.id === "lspart:part-1:ls-p1-ex3"));
+assert.ok(core.querySuggestions("bt1", "ls_part", catalog, "lspart_1").some(o => o.kind === "item" && o.item.id === "lspart:part-1:ls-p1-pr1"));
+assert.ok(core.querySuggestions("vd3", "ls_part", catalog).some(o => o.kind === "item" && o.item.id === "lspart:part-1:ls-p1-ex3"));
+
+const lsUnitItems = catalog.ITEMS.filter(i => (i.subSkill === "ls_part" || i.subSkill === "ls_qt") && !i.title.startsWith("Cả "));
+assert.strictEqual(lsUnitItems.length, 51);
+lsUnitItems.forEach(it => {
+  assert.ok(it.match && it.match.table === "reading_submissions", `Missing match on ${it.id}`);
+  assert.ok(it.match.partId.startsWith("ls-item-"), `Expected ls-item-* partId on ${it.id}`);
+  assert.strictEqual(it.meta, "Tự chấm");
+  if (/^VD\s+\d+:/i.test(it.title)) {
+    assert.strictEqual(it.match.fallbackPartId, undefined, `VD item should not fall back to ls-practice: ${it.id}`);
+  } else {
+    assert.strictEqual(it.match.fallbackPartId, "ls-practice", `BT item should fall back to ls-practice: ${it.id}`);
+  }
+});
+
+// Evaluate per-item Listening Part 1 homework (only VD3 and BT1 assigned)
+const p1Vd3 = catalog.ITEMS.find(i => i.id === "lspart:part-1:ls-p1-ex3");
+const p1Bt1 = catalog.ITEMS.find(i => i.id === "lspart:part-1:ls-p1-pr1");
+const lsItemSubs = {
+  reading: [
+    { user_id: "u1", test_id: "ls-part-part-1", part_id: "ls-item-ls-p1-ex3", score: 6, total: 8, score_10: 7.5, submitted_at: "2026-12-25T10:00:00Z" },
+    { user_id: "u1", test_id: "ls-part-part-1", part_id: "ls-item-ls-p1-pr1", score: 7, total: 8, score_10: 9.0, submitted_at: "2026-12-25T10:15:00Z" },
+    { user_id: "u2", test_id: "ls-part-part-1", part_id: "ls-item-ls-p1-ex3", score: 5, total: 8, score_10: 6.5, submitted_at: "2026-12-25T10:00:00Z" },
+    { user_id: "u3", test_id: "ls-part-part-1", part_id: "ls-practice", score: 26, total: 32, score_10: 8.0, submitted_at: "2026-12-24T10:00:00Z" },
+    { user_id: "u4", test_id: "ls-part-part-1", part_id: "ls-item-ls-p1-ex1", score: 8, total: 8, score_10: 10, submitted_at: "2026-12-25T10:00:00Z" },
+    { user_id: "u4", test_id: "ls-part-part-1", part_id: "ls-item-ls-p1-pr2", score: 7, total: 8, score_10: 9.0, submitted_at: "2026-12-25T10:05:00Z" }
+  ]
+};
+assert.strictEqual(core.evaluateHomeworkStatus("u1", p1Vd3, {}, lsItemSubs).status, "done");
+assert.strictEqual(core.evaluateHomeworkStatus("u1", p1Bt1, {}, lsItemSubs).status, "done");
+assert.strictEqual(core.evaluateHomeworkStatus("u2", p1Vd3, {}, lsItemSubs).status, "done");
+assert.strictEqual(core.evaluateHomeworkStatus("u2", p1Bt1, {}, lsItemSubs).status, "missing");
+assert.strictEqual(core.evaluateHomeworkStatus("u3", p1Vd3, {}, lsItemSubs).status, "missing");
+assert.strictEqual(core.evaluateHomeworkStatus("u3", p1Bt1, {}, lsItemSubs).status, "done");
+assert.strictEqual(core.evaluateHomeworkStatus("u3", p1Bt1, {}, lsItemSubs).subtext, "Đã xong cả bài");
+assert.strictEqual(core.evaluateHomeworkStatus("u4", p1Vd3, {}, lsItemSubs).status, "missing");
+assert.strictEqual(core.evaluateHomeworkStatus("u4", p1Bt1, {}, lsItemSubs).status, "missing");
+
 const fnOpts = core.querySuggestions("fn", "", catalog);
 assert.deepEqual(fnOpts.filter(o => o.kind === "subskill").map(o => o.sub.id), ["fn_word", "fn_sent"]);
 const fnNoun = core.querySuggestions("danh tu", "fn_word", catalog);
